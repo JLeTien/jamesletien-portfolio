@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
-*{
-  font-family: "Outfit";
+@theme {
+  --color-lightHover: #fcf4ff;
+  --color-darkHover: #2a004a;
+  --color-darkTheme: #11001F;
+}
+
+@theme inline {
+  --font-Outfit: var(--next-font-outfit), sans-serif;
+  --font-Ovo: var(--next-font-ovo), serif;
+}
+
+@layer base {
+  *{
+    font-family: var(--font-Outfit);
+  }
 }
