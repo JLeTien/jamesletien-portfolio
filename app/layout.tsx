@@ -19,9 +19,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${ovo.variable} antialiased`}
+      className='scroll-smooth'
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className={`${outfit.variable} ${ovo.variable} antialiased leading-8
+      overflow-x-hidden`}>{children}</body>
     </html>
   );
 }
