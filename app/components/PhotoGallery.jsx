@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { photos, colours } from '@/app/data/photos'
+import { colours } from '@/app/data/photos'
 
 const categories = [
     { key: 'country', label: 'Country' },
@@ -17,7 +17,7 @@ const views = [
 ]
 
 // A category's options in the order they first appear, with how many photos each has.
-const optionsFor = (key) => {
+const optionsFor = (photos, key) => {
     const counts = new Map()
     photos.forEach((photo) => counts.set(photo[key], (counts.get(photo[key]) ?? 0) + 1))
     return [...counts].map(([value, count]) => ({ value, count }))
@@ -27,7 +27,7 @@ const swatch = (name) => colours.find((colour) => colour.name === name)?.hex ?? 
 
 const row = 'flex w-full items-center gap-2 py-1 text-left transition-colors hover:text-ink'
 
-const PhotoGallery = () => {
+const PhotoGallery = ({ photos }) => {
     const [view, setView] = useState('grid')
     const [open, setOpen] = useState(null)      // category whose subfilters are showing
     const [filter, setFilter] = useState(null)  // { key, value }, or null for all photos
@@ -71,7 +71,7 @@ const PhotoGallery = () => {
                                 {/* subfilters slide open beneath their category */}
                                 <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                                     <ul className='overflow-hidden border-l border-step pl-3' inert={!expanded}>
-                                        {optionsFor(key).map(({ value, count }) => {
+                                        {optionsFor(photos, key).map(({ value, count }) => {
                                             const active = chosen && filter.value === value
                                             return (
                                                 <li key={value}>
@@ -101,12 +101,10 @@ const PhotoGallery = () => {
                 <ul key={`${view}-${filter?.key}-${filter?.value}`}
                 className={view === 'grid' ? 'columns-2 gap-[clamp(10px,1.4vw,22px)] lg:columns-3' : 'mx-auto max-w-[720px]'}>
                     {shown.map((photo, i) => (
-                        <li key={photo.title} className='mb-[clamp(28px,3vw,48px)] animate-tile-in break-inside-avoid' style={{ animationDelay: `${i * 45}ms` }}>
+                        <li key={photo.src} className='mb-[clamp(28px,3vw,48px)] animate-tile-in break-inside-avoid' style={{ animationDelay: `${i * 45}ms` }}>
                             <figure>
-                                {photo.src
-                                    ? <Image src={photo.src} alt={photo.title} width={1600} height={Math.round(1600 * photo.ratio)} className='h-auto w-full rounded-sm'/>
-                                    : <span role='img' aria-label={`Placeholder for ${photo.title}`} className='block w-full rounded-sm'
-                                    style={{ aspectRatio: 1 / photo.ratio, background: `color-mix(in srgb, ${swatch(photo.colour)} 16%, var(--color-step))` }}/>}
+                                <Image src={photo.src} alt={photo.title} width={photo.width} height={photo.height} placeholder={photo.blur}
+                                sizes={view === 'grid' ? '(min-width: 1024px) 30vw, 45vw' : '720px'} className='h-auto w-full rounded-sm'/>
                                 <figcaption className='pt-3 text-[13px] leading-[1.4]'>
                                     <span className='block'>{photo.title}</span>
                                     <span className='block text-muted'>{photo.trip} · {photo.camera}</span>
