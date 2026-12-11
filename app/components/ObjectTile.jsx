@@ -50,7 +50,7 @@ const ObjectTile = ({ tile, index }) => {
 
                         {/* a second view of the object fades in on hover, centred and a touch larger than the first */}
                         {hoverImage &&
-                            <Image src={hoverImage} alt='' width={1200} height={1200} sizes='(min-width: 900px) 50vw, 55vw'
+                            <Image src={hoverImage} alt='' width={1200} height={824} sizes='(min-width: 900px) 50vw, 55vw'
                             className='absolute top-1/2 left-1/2 h-auto w-[108%] max-w-none -translate-1/2 opacity-0 transition-opacity duration-300 group-hover:opacity-100'/>}
                     </span>
                     : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: 1 / ratio }}/>}
