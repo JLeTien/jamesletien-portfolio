@@ -8,7 +8,7 @@ const navLinks = [
 
 const Navbar = () => {
     return (
-        <nav className='sticky top-0 z-50 h-[38px] bg-ground pt-5 pl-2.5 pr-3 text-[13px] font-medium leading-[1.4] text-ink whitespace-nowrap'>
+        <nav className='sticky top-0 z-50 h-[60px] bg-ground px-5 pt-7 text-[13px] min-[900px]:px-8 font-medium leading-[1.4] text-ink whitespace-nowrap'>
             <div className='relative'>
                 <Link href='/' className='absolute left-0 top-0 font-Inter font-bold'>James Le Tien</Link>
 
