@@ -26,10 +26,10 @@ export const journal = []
 // For a book, set `pages` to [left, right] photos of it open and the cover will swing open on hover.
 // `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
-// `width` shrinks a tile to a fraction of its column (default 1).
+// `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left'.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
 export const objects = [
-    { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.8, object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
+    { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.8, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
     { href: '/info', image: null, ratio: 1.03, object: 'Your camera', detail: 'camera', section: 'Info', note: 'who I am' },
     { href: '/photos', image: null, ratio: 1.25, object: 'Your phone', detail: 'phone', section: 'Photos', note: 'from my camera roll' },
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.35, object: 'Hobonichi Journal', detail: 'techo weeks, black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },

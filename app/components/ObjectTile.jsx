@@ -35,10 +35,10 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
-    const { href, image, hoverImage, pages, ribbons, ratio, width = 1, object, detail, section, note } = tile
+    const { href, image, hoverImage, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
-        className={`group mx-auto block animate-tile-in ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
+        className={`group block animate-tile-in ${align === 'left' ? 'mr-auto' : 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
         style={{ width: `${width * 100}%`, animationDelay: `${index * 55}ms` }}>
             <span className='block transition-transform duration-300 ease-out group-hover:-translate-y-[3px] group-hover:scale-[1.025]'>
                 {image && pages
