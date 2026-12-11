@@ -32,7 +32,7 @@ export const objects = [
     { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.8, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
     { href: '/info', image: null, ratio: 1.03, object: 'Your camera', detail: 'camera', section: 'Info', note: 'who I am' },
     { href: '/photos', image: null, ratio: 1.25, object: 'Your phone', detail: 'phone', section: 'Photos', note: 'from my camera roll' },
-    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.35, object: 'Hobonichi Journal', detail: 'techo weeks, black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
+    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.35, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
     { href: '/listening', image: null, ratio: 0.5, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },
     { href: '/films', image: null, ratio: 1.45, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
     { href: '/reading', image: null, ratio: 1.3, object: 'Your current book', detail: 'book', section: 'Reading', note: `${books.length} on the go` },
