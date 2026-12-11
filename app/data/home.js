@@ -23,7 +23,8 @@ export const journal = []
 // Caption shows `object`/`detail`, and swaps to `section`/`note` on hover.
 // Add a cut-out photo (transparent PNG) to /public and set `image` to its path.
 // Set `hoverImage` to fade to a second photo of the object on hover,
-// or `tucked` to a card hidden behind the object that slides up out of it.
+// `tucked` to a card hidden behind the object that slides up out of it,
+// or `record` to a vinyl hidden in its sleeve that slides half out and spins.
 // For a book, set `pages` to [left, right] photos of it open and the cover will swing open on hover.
 // `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
@@ -36,7 +37,7 @@ export const objects = [
     { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.35, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
     { href: '/reading', image: '/book-beyond-good-and-evil.png', ratio: 1.6, width: 0.58, object: 'Beyond Good and Evil', detail: 'friedrich nietzsche', section: 'Reading', note: `${books.length} on the go` },
     { href: '/films', image: null, ratio: 1.4, width: 0.55, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
-    { href: '/listening', image: '/listening-cover.jpg', ratio: 1, width: 0.55, object: 'Album title', detail: 'artist', section: 'Listening', note: 'on repeat' },
+    { href: '/listening', image: '/listening-cover.jpg', record: '/vinyl-never-enough.png', ratio: 1, width: 0.55, object: 'Never Enough', detail: 'daniel caesar', section: 'Listening', note: 'on repeat' },
 ]
 
 export const contact = [

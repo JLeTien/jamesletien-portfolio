@@ -35,7 +35,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
-    const { href, image, hoverImage, tucked, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, record, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${align === 'left' ? 'mr-auto' : 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -49,6 +49,13 @@ const ObjectTile = ({ tile, index }) => {
                         {tucked &&
                             <Image src={tucked} alt='' width={1200} height={756} sizes='(min-width: 900px) 25vw, 50vw'
                             className='absolute top-[6%] left-[8%] h-auto w-[84%] transition-transform duration-500 ease-out group-hover:-translate-y-[65%] motion-reduce:transition-none'/>}
+
+                        {/* a record hidden in its sleeve slides half out on hover and spins at 33⅓ rpm while it's out */}
+                        {record &&
+                            <span className='absolute top-[2%] left-[2%] block w-[96%] transition-transform duration-700 ease-out group-hover:translate-x-1/2 motion-reduce:transition-none'>
+                                <Image src={record} alt='' width={800} height={800} sizes='(min-width: 900px) 25vw, 50vw'
+                                className='h-auto w-full animate-[spin_1.8s_linear_infinite] [animation-play-state:paused] group-hover:[animation-play-state:running] motion-reduce:animate-none'/>
+                            </span>}
 
                         <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
                         className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-500 group-hover:opacity-0' : ''}`}/>
