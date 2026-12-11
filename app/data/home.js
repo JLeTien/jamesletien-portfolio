@@ -22,7 +22,8 @@ export const journal = []
 // Each tile is an object you own that links to a section of the site.
 // Caption shows `object`/`detail`, and swaps to `section`/`note` on hover.
 // Add a cut-out photo (transparent PNG) to /public and set `image` to its path.
-// Set `hoverImage` to fade to a second photo of the object on hover.
+// Set `hoverImage` to fade to a second photo of the object on hover,
+// or `tucked` to a card hidden behind the object that slides up out of it.
 // For a book, set `pages` to [left, right] photos of it open and the cover will swing open on hover.
 // `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
@@ -30,7 +31,7 @@ export const journal = []
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
 export const objects = [
     { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.8, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
-    { href: '/about', image: null, ratio: 1.03, object: 'Your camera', detail: 'camera', section: 'About', note: 'who I am' },
+    { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.55, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
     { href: '/photos', image: '/iphone-16-pro-max.png', ratio: 2.07, width: 0.35, object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.28, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
     { href: '/listening', image: null, ratio: 0.5, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },

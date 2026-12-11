@@ -35,7 +35,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
-    const { href, image, hoverImage, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${align === 'left' ? 'mr-auto' : 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -45,8 +45,13 @@ const ObjectTile = ({ tile, index }) => {
                     ? <OpeningBook cover={image} pages={pages} ribbons={ribbons} ratio={ratio}/>
                     : image
                     ? <span className='relative block'>
+                        {/* a card hidden behind the object slides up out of it on hover */}
+                        {tucked &&
+                            <Image src={tucked} alt='' width={1200} height={756} sizes='(min-width: 900px) 25vw, 50vw'
+                            className='absolute top-[6%] left-[8%] h-auto w-[84%] transition-transform duration-500 ease-out group-hover:-translate-y-[65%] motion-reduce:transition-none'/>}
+
                         <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
-                        className={`h-auto w-full ${hoverImage ? 'transition-opacity duration-500 group-hover:opacity-0' : ''}`}/>
+                        className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-500 group-hover:opacity-0' : ''}`}/>
 
                         {/* a second view of the object fades in on hover, filling exactly the same box as the first */}
                         {hoverImage &&
