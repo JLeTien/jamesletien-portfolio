@@ -8,10 +8,10 @@ const inside = 'opacity-0 transition-opacity duration-0 delay-[1200ms] group-hov
 const ribbon = 'opacity-0 transition-opacity duration-150 delay-[1200ms] group-hover:opacity-100 group-hover:duration-300 group-hover:delay-0 motion-reduce:transition-none'
 
 // A book that opens on hover: the cover swings round its spine to show the left page on its back,
-// the right page waits underneath, and the spread grows from the bottom, centred over the closed book.
+// the right page waits underneath, and the spread slides to sit centred over the closed book, each page the cover's size.
 // The cover is stretched to the pages' height, and reaches a little past the spine, so no page edge peeks out from under it.
 const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [], ratio }) => (
-    <span className={`relative block origin-bottom-left [perspective:1600px] group-hover:[transform:translateX(50%)_scale(1.1)] ${turn}`}>
+    <span className={`relative block origin-bottom-left [perspective:1600px] group-hover:[transform:translateX(50%)] ${turn}`}>
         <Image src={right} alt='' width={600} height={1207} sizes='(min-width: 900px) 25vw, 50vw'
         className={`absolute top-0 left-0 h-auto w-full ${inside}`}/>
 
