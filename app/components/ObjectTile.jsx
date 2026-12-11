@@ -2,10 +2,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 // Opening waits a beat for the bookmarks to appear; closing starts straight away.
-const turn = 'transition-transform duration-[1200ms] ease-in-out group-hover:delay-300 motion-reduce:transition-none'
+const turn = 'transition-transform duration-[900ms] ease-in-out group-hover:delay-300 motion-reduce:transition-none'
 // The pages only exist while open: shown at once on hover, hidden the instant the cover has shut.
-const inside = 'opacity-0 transition-opacity duration-0 delay-[1200ms] group-hover:opacity-100 group-hover:delay-0 motion-reduce:delay-0'
-const ribbon = 'opacity-0 transition-opacity duration-150 delay-[1200ms] group-hover:opacity-100 group-hover:duration-300 group-hover:delay-0 motion-reduce:transition-none'
+const inside = 'opacity-0 transition-opacity duration-0 delay-[900ms] group-hover:opacity-100 group-hover:delay-0 motion-reduce:delay-0'
+const ribbon = 'opacity-0 transition-opacity duration-150 delay-[900ms] group-hover:opacity-100 group-hover:duration-300 group-hover:delay-0 motion-reduce:transition-none'
 
 // A book that opens on hover: the cover swings round its spine to show the left page on its back,
 // the right page waits underneath, and the spread slides to sit centred over the closed book, each page the cover's size.
