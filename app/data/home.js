@@ -1,0 +1,45 @@
+// Everything shown on the home page lives here — swap the placeholders for your own details.
+
+export const profile = {
+    name: 'James Le Tien',
+    role: 'Software engineer',
+    location: 'Australia',
+    current: 'currently at Boeing Defence Australia',
+    email: 'jamesletien3@gmail.com',
+    resume: '/James_LeTien_CV_2026.pdf',
+}
+
+// Books I'm currently reading. Add a cover image to /public and set `cover` to its path.
+// `progress` is how far through you are, from 0 to 1 — leave it out to hide the bar.
+export const books = [
+    { title: 'Book title', author: 'Author name', cover: null, progress: 0.4 },
+    { title: 'Book title', author: 'Author name', cover: null, progress: 0.1 },
+]
+
+// Journal entries — the journal tile counts these.
+export const journal = []
+
+// Each tile is an object you own that links to a section of the site.
+// Caption shows `object`/`detail`, and swaps to `section`/`note` on hover.
+// Add a cut-out photo (transparent PNG) to /public and set `image` to its path.
+// For a book, set `pages` to [left, right] photos of it open and the cover will swing open on hover.
+// `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
+// one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
+// `width` shrinks a tile to a fraction of its column (default 1).
+// `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
+export const objects = [
+    { href: '/skills', image: '/laptop.png', ratio: 0.72, object: 'MacBook Pro', detail: 'laptop', section: 'Skills', note: 'what I work with' },
+    { href: '/info', image: null, ratio: 1.03, object: 'Your camera', detail: 'camera', section: 'Info', note: 'who I am' },
+    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.65, object: 'Hobonichi Journal', detail: 'techo weeks, black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
+    { href: '/listening', image: null, ratio: 0.5, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },
+    { href: '/films', image: null, ratio: 1.45, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
+    { href: '/photos', image: null, ratio: 1.25, object: 'Your phone', detail: 'phone', section: 'Photos', note: 'from my camera roll' },
+    { href: '/reading', image: null, ratio: 1.3, object: 'Your current book', detail: 'book', section: 'Reading', note: `${books.length} on the go` },
+]
+
+export const contact = [
+    { href: `mailto:${profile.email}`, label: 'Mail' },
+    { href: 'https://github.com/JLeTien', label: 'GitHub' },
+    { href: 'https://www.linkedin.com/in/JamesLeTien', label: 'LinkedIn' },
+    { href: profile.resume, label: 'Résumé' },
+]

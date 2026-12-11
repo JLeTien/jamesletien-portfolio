@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { Outfit, Ovo } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 
-const outfit = Outfit({
-  subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--next-font-outfit"
-});
-
-const ovo = Ovo({
-  subsets: ["latin"], weight: ["400"], variable: "--next-font-ovo"
+const inter = Inter({
+  subsets: ["latin"], variable: "--next-font-inter"
 });
 
 export const metadata: Metadata = {
@@ -21,8 +19,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className='scroll-smooth'
     >
-      <body className={`${outfit.variable} ${ovo.variable} antialiased leading-8
-      overflow-x-hidden`}>{children}</body>
+      <body className={`${inter.variable} bg-ground text-ink text-[15px] antialiased leading-normal
+      overflow-x-hidden`}>
+        <Navbar />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }
