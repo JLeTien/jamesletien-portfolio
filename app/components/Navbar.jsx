@@ -1,9 +1,9 @@
 import Link from 'next/link'
 
 const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/skills', label: 'Skills' },
-    { href: '/info', label: 'Info' },
+    { href: '/', label: 'Work' },
+    { href: '/journal', label: 'Journal' },
+    { href: '/about', label: 'About' },
 ]
 
 const Navbar = () => {
