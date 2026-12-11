@@ -15,7 +15,7 @@ const narrow = [{ grow: 1, offset: 0 }, { grow: 1, offset: 56 }]
 const Columns = ({ layout, className }) => (
     <div className={`items-start gap-[clamp(10px,1.4vw,22px)] ${className}`}>
         {toColumns(layout.length).map((column, i) => (
-            <div key={i} className='flex min-w-0 flex-col gap-[clamp(32px,3.4vw,56px)]'
+            <div key={i} className='flex min-w-0 flex-col gap-[clamp(56px,6.5vw,112px)]'
             style={{ flex: `${layout[i].grow} 1 0`, marginTop: layout[i].offset }}>
                 {column.map(({ tile, index }) => <ObjectTile key={index} tile={tile} index={index}/>)}
             </div>
