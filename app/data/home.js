@@ -12,7 +12,7 @@ export const profile = {
 // Books I'm currently reading. Add a cover image to /public and set `cover` to its path.
 // `progress` is how far through you are, from 0 to 1 — leave it out to hide the bar.
 export const books = [
-    { title: 'Book title', author: 'Author name', cover: null, progress: 0.4 },
+    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: null, progress: 0.4 },
     { title: 'Book title', author: 'Author name', cover: null, progress: 0.1 },
 ]
 
@@ -34,7 +34,7 @@ export const objects = [
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.45, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
     { href: '/photos', image: '/iphone-16-pro-max.png', ratio: 2.07, width: 0.39, object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
     { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.35, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
-    { href: '/reading', image: null, ratio: 1.5, width: 0.52, object: 'Your current book', detail: 'book', section: 'Reading', note: `${books.length} on the go` },
+    { href: '/reading', image: '/book-beyond-good-and-evil.png', ratio: 1.6, width: 0.58, object: 'Beyond Good and Evil', detail: 'friedrich nietzsche', section: 'Reading', note: `${books.length} on the go` },
     { href: '/films', image: null, ratio: 1.4, width: 0.55, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
     { href: '/listening', image: null, ratio: 0.9, width: 0.55, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },
 ]
