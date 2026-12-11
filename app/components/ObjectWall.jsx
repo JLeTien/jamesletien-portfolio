@@ -9,7 +9,7 @@ const toColumns = (count) => {
 }
 
 // Columns get different widths and starting heights so the wall feels hung by hand.
-const wide = [{ grow: 780, offset: 0 }, { grow: 355, offset: 72 }, { grow: 475, offset: 16 }]
+const wide = [{ grow: 520, offset: 0 }, { grow: 400, offset: 72 }, { grow: 400, offset: 120 }]
 const narrow = [{ grow: 1, offset: 0 }, { grow: 1, offset: 56 }]
 
 const Columns = ({ layout, className }) => (

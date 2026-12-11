@@ -30,13 +30,13 @@ export const journal = []
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left'.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
 export const objects = [
-    { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.8, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
-    { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.55, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
-    { href: '/photos', image: '/iphone-16-pro-max.png', ratio: 2.07, width: 0.35, object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
-    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.28, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
-    { href: '/listening', image: null, ratio: 0.5, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },
-    { href: '/films', image: null, ratio: 1.45, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
-    { href: '/reading', image: null, ratio: 1.3, object: 'Your current book', detail: 'book', section: 'Reading', note: `${books.length} on the go` },
+    { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.95, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
+    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.45, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
+    { href: '/photos', image: '/iphone-16-pro-max.png', ratio: 2.07, width: 0.39, object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
+    { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.35, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
+    { href: '/reading', image: null, ratio: 1.5, width: 0.52, object: 'Your current book', detail: 'book', section: 'Reading', note: `${books.length} on the go` },
+    { href: '/films', image: null, ratio: 1.4, width: 0.55, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
+    { href: '/listening', image: null, ratio: 0.9, width: 0.55, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },
 ]
 
 export const contact = [
