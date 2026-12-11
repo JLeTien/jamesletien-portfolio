@@ -36,7 +36,7 @@ export const objects = [
     { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.35, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
     { href: '/reading', image: '/book-beyond-good-and-evil.png', ratio: 1.6, width: 0.58, object: 'Beyond Good and Evil', detail: 'friedrich nietzsche', section: 'Reading', note: `${books.length} on the go` },
     { href: '/films', image: null, ratio: 1.4, width: 0.55, object: 'A favourite film', detail: 'year', section: 'Films', note: 'last watched' },
-    { href: '/listening', image: null, ratio: 0.9, width: 0.55, object: 'Your headphones', detail: 'headphones', section: 'Listening', note: 'on repeat' },
+    { href: '/listening', image: '/listening-cover.jpg', ratio: 1, width: 0.55, object: 'Album title', detail: 'artist', section: 'Listening', note: 'on repeat' },
 ]
 
 export const contact = [
