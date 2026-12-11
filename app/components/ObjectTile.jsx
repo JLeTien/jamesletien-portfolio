@@ -35,7 +35,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
-    const { href, image, pages, ribbons, ratio, width = 1, object, detail, section, note } = tile
+    const { href, image, hoverImage, pages, ribbons, ratio, width = 1, object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group mx-auto block animate-tile-in ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -44,7 +44,15 @@ const ObjectTile = ({ tile, index }) => {
                 {image && pages
                     ? <OpeningBook cover={image} pages={pages} ribbons={ribbons} ratio={ratio}/>
                     : image
-                    ? <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)} className='h-auto w-full'/>
+                    ? <span className='relative block'>
+                        <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
+                        className={`h-auto w-full ${hoverImage ? 'transition-opacity duration-300 group-hover:opacity-0' : ''}`}/>
+
+                        {/* a second view of the object fades in on hover, fitted inside the first one's footprint */}
+                        {hoverImage &&
+                            <Image src={hoverImage} alt='' fill sizes='(min-width: 900px) 50vw, 50vw'
+                            className='object-contain opacity-0 transition-opacity duration-300 group-hover:opacity-100'/>}
+                    </span>
                     : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: 1 / ratio }}/>}
             </span>
 
