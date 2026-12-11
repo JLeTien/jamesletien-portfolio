@@ -12,7 +12,7 @@ export const profile = {
 // Books I'm currently reading. Add a cover image to /public and set `cover` to its path.
 // `progress` is how far through you are, from 0 to 1 — leave it out to hide the bar.
 export const books = [
-    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: null, progress: 0.4 },
+    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil.jpg', progress: 0.4 },
     { title: 'Book title', author: 'Author name', cover: null, progress: 0.1 },
 ]
 
