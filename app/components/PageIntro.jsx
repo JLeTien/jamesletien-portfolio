@@ -1,5 +1,5 @@
 // One-line description under a page title, with a status for pages that aren't filled in yet.
-const PageIntro = ({ description, status }) => {
+const PageIntro = ({ description, status = '' }) => {
     return (
         <div className='text-[13px] leading-[1.45]'>
             <p className='text-muted'>{description}</p>
