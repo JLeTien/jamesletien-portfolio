@@ -31,6 +31,22 @@ export const projects = [
         ],
     },
     {
+        slug: 'skin-classifier',
+        title: 'Skin condition classifier',
+        summary: 'My honours thesis: a neural network that identifies ten skin conditions from a photo.',
+        role: 'Honours thesis, UQ',
+        timeline: '2024',
+        stack: ['Python', 'TensorFlow', 'Keras', 'scikit-learn', 'Jupyter'],
+        cover: null,
+        links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/REIT4841' }],
+        sections: [
+            { heading: 'Overview', body: 'For my honours thesis I trained an image classifier to recognise common skin conditions from photos, exploring how far a compact convolutional neural network can go as a first-pass screening aid.' },
+            { heading: 'Pilot study', body: 'A prototype trained on 2,392 images across six conditions (acne, carcinoma, eczema, keratosis, milia and rosacea) to test the pipeline and model design before scaling up.' },
+            { heading: 'Principal study', body: 'The full model was trained on 27,146 images across ten conditions, from melanoma and basal cell carcinoma to eczema, psoriasis and fungal infections. It is a three-layer CNN in Keras on 180×180 images, using random flips, rotation, zoom and contrast for augmentation, L2 regularisation and dropout to curb overfitting, and a learning rate that halves whenever progress stalls, over 50 epochs.' },
+            { heading: 'Results', body: 'The model reached 64% accuracy on 5,429 held-out validation images (weighted F1 score 0.64), with precision, recall and F1 reported for each condition alongside a confusion matrix.' },
+        ],
+    },
+    {
         slug: 'ark-energy',
         title: 'Ark Energy',
         summary: 'A tool that builds Ark Energy’s monthly market report automatically, made through 180 Degrees Consulting.',
