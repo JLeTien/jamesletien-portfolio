@@ -120,6 +120,30 @@ export const projects = [
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/asciify' }],
         sections: [
             { heading: 'Overview', body: 'asciify is a standalone Python script: point it at a video and it exports the same clip as an MP4 drawn entirely in ASCII characters, each one coloured to match the original footage and played back at the source frame rate.' },
+            {
+                heading: 'How it fits together',
+                diagram: {
+                    title: 'Every frame of the video takes the same path, from pixels to coloured characters and back to video.',
+                    columns: [
+                        { label: 'Read', nodes: [
+                            { span: true, title: 'OpenCV', detail: 'Splits the video into frames at its frame rate' },
+                        ] },
+                        { label: 'Shrink', nodes: [
+                            { span: true, title: 'Pillow', detail: 'Resizes each frame to 75 characters wide' },
+                        ] },
+                        { label: 'Map', nodes: [
+                            { lane: 0, title: 'Brightness', detail: 'Picks a character from the ramp, space . : - = + * # % @ &' },
+                            { lane: 1, title: 'Colour', detail: 'Keeps each pixel’s colour for its character' },
+                        ] },
+                        { label: 'Render', nodes: [
+                            { span: true, title: 'imgkit', detail: 'Writes the characters as coloured HTML and renders it to an image with wkhtmltoimage', accent: true },
+                        ] },
+                        { label: 'Stitch', nodes: [
+                            { span: true, title: 'OpenCV', detail: 'Joins the images back into an MP4 at the source frame rate' },
+                        ] },
+                    ],
+                },
+            },
             { heading: 'How it works', body: 'OpenCV splits the video into frames. Each frame is shrunk to 75 characters wide with Pillow, and every pixel’s brightness picks a character from a ramp running from a space through . : - = + * # % @ to &, so darker areas stay sparse and brighter ones fill in. The characters are written out as coloured HTML, rendered back to images with imgkit and wkhtmltoimage, and stitched into the final MP4 with OpenCV.' },
             { heading: 'What’s next', body: 'For now it runs from the command line. The plan is to turn it into a website, so anyone can drop in a video and get their ASCII version back without installing anything.' },
         ],
