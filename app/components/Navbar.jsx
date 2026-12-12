@@ -12,7 +12,8 @@ const Navbar = () => {
             <div className='relative'>
                 <Link href='/' className='absolute left-0 top-0 font-Inter font-bold'>James Le Tien</Link>
 
-                <ul className='absolute left-1/2 top-0 flex items-center gap-[18px] py-[3px]'>
+                {/* right-aligned on phones so the links never run off narrow screens */}
+                <ul className='absolute right-0 top-0 flex items-center gap-[18px] py-[3px] min-[900px]:left-1/2 min-[900px]:right-auto'>
                     {navLinks.map(({ href, label }) => (
                         <li key={href}>
                             <Link className='font-Inter text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-ink hover:decoration-blue-600'
