@@ -16,6 +16,9 @@ const stages = [
 ]
 const order = ['read', 'reading', 'tbr']
 
+// `read` is the year a book was finished (or just `true`); the newest years come first.
+const finished = (book) => (typeof book.read === 'number' ? book.read : 0)
+
 // The tallest book on the shelf stands this tall; every book with a real `size` is scaled to match it.
 // Books without one stand this tall too, with widths from their cover's shape.
 const shelfHeight = 360
@@ -36,7 +39,7 @@ const Covers = ({ books }) => {
     const tallest = Math.max(...books.map(({ width, height }) => height / width))
     return (
     <ul className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-4 lg:grid-cols-6'>
-        {books.map(({ title, author, cover, width, height, progress }, i) => (
+        {books.map(({ title, author, cover, width, height, progress, read }, i) => (
             <li key={i} className='animate-tile-in' style={{ animationDelay: `${i * 55}ms` }}>
                 <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                     {cover
@@ -47,6 +50,7 @@ const Covers = ({ books }) => {
                 <p className='pt-3.5 text-[13px] leading-[1.4]'>
                     <span className='block'>{title}</span>
                     <span className='block text-muted'>{author}</span>
+                    {typeof read === 'number' && <span className='mt-1.5 block text-muted'>Finished {read}</span>}
                 </p>
 
                 <Progress progress={progress}/>
@@ -66,7 +70,7 @@ const ShelfBook = ({ title, author, cover, width, height, spine, spineText, thic
     const [bookHeight, coverWidth, depth] = (size && mm ? size.map((v) => v * mm) : [shelfHeight, shelfHeight * width / height, thickness]).map(Math.round)
     const titleSize = Math.min(12, Math.floor(depth * 0.62))
     return (
-        <li tabIndex={0} aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? ', read' : ''}`}
+        <li tabIndex={0} aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? `, read${typeof read === 'number' ? ` in ${read}` : ''}` : ''}`}
         className={`group relative shrink-0 outline-none [perspective:1400px] transition-[width] ${turn}
         w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]`}
         style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight }}>
@@ -104,6 +108,7 @@ const Reading = ({ books }) => {
     const sections = order
         .map((key) => stages.find((stage) => stage.key === key))
         .map((stage) => ({ ...stage, books: books.filter((book) => stages.find((s) => s.has(book)) === stage) }))
+        .map((section) => section.key === 'read' ? { ...section, books: [...section.books].sort((a, b) => finished(b) - finished(a)) } : section)
         .filter((section) => section.books.length > 0)
     return (
         <section aria-label='Books' className='px-[clamp(16px,5.5vw,88px)] pb-24'>

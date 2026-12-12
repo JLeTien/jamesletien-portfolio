@@ -12,15 +12,16 @@ export const profile = {
 // Books I'm currently reading. Add a cover image to /public and set `cover` to its path.
 // `progress` is how far through you are, from 0 to 1 — leave it out to hide the bar.
 // Set `tbr: true` for a book you haven't started yet: it's labelled "To be read" and isn't counted as on the go.
-// Set `read: true` for a book you've finished: it's labelled "Read" and isn't counted as on the go either.
+// Set `read` to the year you finished a book (e.g. `read: 2025`): it's listed under Read with that year, newest first,
+// and isn't counted as on the go either.
 // On the Reading page's shelf, `size` is the book's real [height, width, thickness] in mm, and books are scaled
 // to it; without one, `thickness` is the spine width in pixels (default 32). `spine` sets the spine's colour
 // (by default it's taken from the cover).
 export const books = [
     { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-v3.jpg', progress: 0.4, size: [174, 113, 33] },
-    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: true, size: [236, 160, 36] },
-    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-penguin.jpg', read: true, size: [181, 111, 10] },
-    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety.jpg', read: true, size: [203, 132, 18] },
+    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, size: [236, 160, 36] },
+    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-penguin.jpg', read: 2026, size: [181, 111, 10] },
+    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety.jpg', read: 2026, size: [203, 132, 18] },
     { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', tbr: true, size: [197, 129, 13] },
     { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics.jpg', tbr: true, size: [198, 129, 8] },
 ]
