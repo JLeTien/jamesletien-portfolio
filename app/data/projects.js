@@ -8,7 +8,7 @@ export const projects = [
         role: 'Co-founder & CTO',
         timeline: 'Nov 2023 – present',
         stack: ['React Native', 'Expo', 'TypeScript', 'Firebase', 'PostgreSQL', 'Google Cloud'],
-        cover: '/project-fortus-cover.jpg',
+        cover: '/project-fortus-cover-2x.jpg',
         links: [
             { label: 'Instagram', href: 'https://www.instagram.com/fortus.fit/' },
             { label: 'LinkedIn', href: 'https://www.linkedin.com/company/96279723/' },
@@ -28,7 +28,7 @@ export const projects = [
         role: 'Design & development',
         timeline: '2025 – present',
         stack: ['Next.js', 'React', 'Tailwind CSS', 'Vercel'],
-        cover: '/project-portfolio-cover-v2.jpg',
+        cover: '/project-portfolio-cover-v3.png',
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/jamesletien-portfolio' }],
         sections: [
             { heading: 'Overview', body: 'Instead of a list of links, the home page is a wall of objects I use every day. Each one opens a section of the site and has its own small interaction: the journal opens, the record spins out of its sleeve, and an ID slides out of the card holder.' },
@@ -72,7 +72,7 @@ export const projects = [
         role: 'Tech team lead, 180 Degrees Consulting UQ',
         timeline: 'Mar – Jul 2024',
         stack: ['Python', 'Scrapy', 'python-pptx', 'yfinance', 'Gemini API'],
-        cover: '/project-ark-energy-cover.jpg',
+        cover: '/project-ark-energy-cover-2x.png',
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/ArkEnergy' }],
         sections: [
             { heading: 'The problem', body: 'Every month, Ark Energy’s board meets to decide where to put its money next: which projects to fund, which partnerships to pursue, and where to invest. To prepare, the company paid an analyst to collect the latest industry news and market data by hand and turn it into a presentation, a slow and costly job repeated every month.' },
