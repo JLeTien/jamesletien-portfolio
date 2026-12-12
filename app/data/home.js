@@ -11,9 +11,18 @@ export const profile = {
 
 // Books I'm currently reading. Add a cover image to /public and set `cover` to its path.
 // `progress` is how far through you are, from 0 to 1 — leave it out to hide the bar.
+// Set `tbr: true` for a book you haven't started yet: it's labelled "To be read" and isn't counted as on the go.
+// Set `read: true` for a book you've finished: it's labelled "Read" and isn't counted as on the go either.
+// On the Reading page's shelf, `size` is the book's real [height, width, thickness] in mm, and books are scaled
+// to it; without one, `thickness` is the spine width in pixels (default 32). `spine` sets the spine's colour
+// (by default it's taken from the cover).
 export const books = [
-    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil.jpg', progress: 0.4 },
-    { title: 'Book title', author: 'Author name', cover: null, progress: 0.1 },
+    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-v3.jpg', progress: 0.4, size: [174, 113, 33] },
+    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: true, size: [236, 160, 36] },
+    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-penguin.jpg', read: true, size: [181, 111, 10] },
+    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety.jpg', read: true, size: [203, 132, 18] },
+    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', tbr: true, size: [197, 129, 13] },
+    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics.jpg', tbr: true, size: [198, 129, 8] },
 ]
 
 // Journal entries — the journal tile counts these.
@@ -36,7 +45,7 @@ export const objects = [
     { href: '/photos', image: '/iphone-16-pro-max-landscape-v3.png', ratio: 0.485, width: 0.72, align: 'right', object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.33, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
     { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.6, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
-    { href: '/reading', image: '/cover-i-who-have-never-known-men.webp', ratio: 1.524, width: 0.5, object: 'I Who Have Never Known Men', detail: 'jacqueline harpman', section: 'Reading', note: `${books.filter((book) => !book.tbr).length} on the go` },
+    { href: '/reading', image: '/cover-i-who-have-never-known-men.webp', ratio: 1.524, width: 0.5, object: 'I Who Have Never Known Men', detail: 'jacqueline harpman', section: 'Reading', note: `${books.filter((book) => !book.tbr && !book.read).length} on the go` },
 ]
 
 export const contact = [
