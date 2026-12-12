@@ -28,7 +28,7 @@ export const projects = [
         role: 'Design & development',
         timeline: '2025 – present',
         stack: ['Next.js', 'React', 'Tailwind CSS', 'Vercel'],
-        cover: '/project-portfolio-cover.jpg',
+        cover: '/project-portfolio-cover-v2.jpg',
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/jamesletien-portfolio' }],
         sections: [
             { heading: 'Overview', body: 'Instead of a list of links, the home page is a wall of objects I use every day. Each one opens a section of the site and has its own small interaction: the journal opens, the record spins out of its sleeve, and an ID slides out of the card holder.' },
