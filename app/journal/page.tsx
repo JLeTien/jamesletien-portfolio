@@ -5,7 +5,7 @@ export default function JournalPage() {
   return (
     <main className="min-h-screen">
       <PageHead title="Journal">
-        <PageIntro description="Entries from my Hobonichi Techo Weeks" status="To be completed" />
+        <PageIntro description="Entries from my Hobonichi Techo Weeks" status="Work in progress" />
       </PageHead>
     </main>
   );
