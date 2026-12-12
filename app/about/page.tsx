@@ -46,7 +46,7 @@ export default function AboutPage() {
         </ScrollLit>
 
         <a href={profile.resume} target="_blank" rel="noopener noreferrer"
-        className="group mt-8 inline-block text-[13px] leading-[1.45] underline decoration-transparent underline-offset-[3px] transition-[text-decoration-color] duration-200 hover:decoration-current">
+        className="group mt-8 inline-block text-[13px] leading-[1.45] underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600">
           The full story is in my résumé <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
         </a>
       </section>

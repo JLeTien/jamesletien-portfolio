@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return project ? { title: `${project.title} · James Le Tien`, description: project.summary } : {};
 }
 
-const backLink = <Link href="/projects" className="mb-4 block text-[13px] text-muted transition-colors hover:text-ink">← All projects</Link>;
+const backLink = <Link href="/projects" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All projects</Link>;
 
 // The slug is read inside Suspense so every project link can share one prefetched shell;
 // this placeholder mirrors the page's layout so nothing jumps when the project streams in.
