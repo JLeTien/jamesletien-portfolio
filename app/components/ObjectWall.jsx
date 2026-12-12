@@ -25,7 +25,7 @@ const Columns = ({ layout, className }) => (
 
 const ObjectWall = () => {
     return (
-        <section aria-label='Objects' className='overflow-x-clip px-[clamp(12px,1.6vw,24px)] min-[900px]:px-20'>
+        <section aria-label='Objects' className='overflow-x-clip px-[clamp(16px,5.5vw,88px)] min-[900px]:px-20'>
             <Columns layout={wide} className='mx-auto hidden max-w-[1620px] min-[900px]:flex min-[900px]:gap-[68px]'/>
             <Columns layout={narrow} className='flex min-[900px]:hidden'/>
         </section>
