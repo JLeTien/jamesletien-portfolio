@@ -8,7 +8,7 @@ export const projects = [
         role: 'Co-founder & CTO',
         timeline: 'Nov 2023 – present',
         stack: ['React Native', 'Expo', 'TypeScript', 'Firebase', 'PostgreSQL', 'Google Cloud'],
-        cover: null,
+        cover: '/project-fortus-cover.jpg',
         links: [
             { label: 'Instagram', href: 'https://www.instagram.com/fortus.fit/' },
             { label: 'LinkedIn', href: 'https://www.linkedin.com/company/96279723/' },
