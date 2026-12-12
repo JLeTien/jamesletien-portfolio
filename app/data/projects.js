@@ -31,6 +31,21 @@ export const projects = [
         ],
     },
     {
+        slug: 'ark-energy',
+        title: 'Ark Energy',
+        summary: 'A tool that builds Ark Energy’s monthly market report automatically, made through 180 Degrees Consulting.',
+        role: 'Team lead, 180 Degrees Consulting',
+        timeline: 'Mar – Jul 2024',
+        stack: ['Python', 'Scrapy', 'python-pptx', 'yfinance', 'Gemini API'],
+        cover: null,
+        links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/ArkEnergy' }],
+        sections: [
+            { heading: 'Overview', body: 'Ark Energy, an Australian renewable energy company, was a client of 180 Degrees Consulting. I led a team of three building a tool that turns a month of industry news and market data into a ready-to-present PowerPoint report with one command.' },
+            { heading: 'How it works', body: 'Scrapy spiders collect the latest articles from Energy Magazine and RenewEconomy, and Google’s Gemini model summarises each one into five dot points (an earlier version used OpenAI). Share prices for five peer companies come from Yahoo Finance via yfinance, with week-on-week and month-on-month changes and market cap.' },
+            { heading: 'The report', body: 'python-pptx assembles it all into a branded deck: a title slide, two news slides, a competitor table, key commodities, projects, grants, a disclaimer and references, saved straight to a Monthly Reports folder.' },
+        ],
+    },
+    {
         slug: 'luxe-sneakers',
         title: 'Luxe Sneakers',
         summary: 'A digital marketplace for sneakers, built for UQ’s Web Information Systems course.',
