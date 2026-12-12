@@ -40,7 +40,7 @@ const ObjectTile = ({ tile, index }) => {
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
         style={{ width: `${width * 100}%`, animationDelay: `${index * 55}ms` }}>
-            <span className='block transition-transform duration-300 ease-out group-hover:-translate-y-[3px] group-hover:scale-[1.025]'>
+            <span className='block transition-transform duration-[225ms] ease-out group-hover:-translate-y-[3px] group-hover:scale-[1.025]'>
                 {image && pages
                     ? <OpeningBook cover={image} pages={pages} ribbons={ribbons} ratio={ratio}/>
                     : image
@@ -48,11 +48,11 @@ const ObjectTile = ({ tile, index }) => {
                         {/* a card hidden behind the object slides up out of it on hover */}
                         {tucked &&
                             <Image src={tucked} alt='' width={1200} height={756} sizes='(min-width: 900px) 25vw, 50vw'
-                            className='absolute top-[6%] left-[8%] h-auto w-[84%] transition-transform duration-500 ease-out group-hover:-translate-y-[65%] motion-reduce:transition-none'/>}
+                            className='absolute top-[6%] left-[8%] h-auto w-[84%] transition-transform duration-[375ms] ease-out group-hover:-translate-y-[65%] motion-reduce:transition-none'/>}
 
                         {/* a record hidden in its sleeve slides half out on hover and spins at 33⅓ rpm while it's out */}
                         {record &&
-                            <span className='absolute top-[2%] left-[2%] block w-[96%] transition-transform duration-700 ease-out group-hover:translate-x-1/2 motion-reduce:transition-none'>
+                            <span className='absolute top-[2%] left-[2%] block w-[96%] transition-transform duration-[525ms] ease-out group-hover:translate-x-1/2 motion-reduce:transition-none'>
                                 <Image src={record} alt='' width={800} height={800} sizes='(min-width: 900px) 25vw, 50vw'
                                 className='h-auto w-full animate-[spin_1.8s_linear_infinite] [animation-play-state:paused] group-hover:[animation-play-state:running] motion-reduce:animate-none'/>
                             </span>}
@@ -70,11 +70,11 @@ const ObjectTile = ({ tile, index }) => {
 
             {/* caption: names the object, swaps to the section it opens on hover */}
             <span className='relative grid pt-3.5 text-[13px] leading-[1.4]'>
-                <span className='col-start-1 row-start-1 transition duration-200 group-hover:-translate-y-[5px] group-hover:opacity-0'>
+                <span className='col-start-1 row-start-1 transition duration-150 group-hover:-translate-y-[5px] group-hover:opacity-0'>
                     <span className='block'>{object}</span>
                     <span className='block text-muted'>{detail}</span>
                 </span>
-                <span aria-hidden='true' className='col-start-1 row-start-1 translate-y-[5px] opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100'>
+                <span aria-hidden='true' className='col-start-1 row-start-1 translate-y-[5px] opacity-0 transition duration-150 group-hover:translate-y-0 group-hover:opacity-100'>
                     <span className='block'>{section}</span>
                     <span className='block text-muted'>{note}</span>
                 </span>
