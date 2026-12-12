@@ -1,32 +1,134 @@
+'use client'
+
+import { useState } from 'react'
 import Image from 'next/image'
-import { books } from '@/app/data/home'
 
-const Reading = () => {
+const views = [
+    { key: 'covers', label: 'Covers' },
+    { key: 'shelf', label: 'Shelf' },
+]
+
+// The page is split into these, in this order; each book belongs to the first whose test it passes.
+const stages = [
+    { key: 'read', label: 'Read', has: (book) => book.read },
+    { key: 'tbr', label: 'To be read', has: (book) => book.tbr },
+    { key: 'reading', label: 'Currently reading', has: () => true },
+]
+const order = ['read', 'reading', 'tbr']
+
+// The tallest book on the shelf stands this tall; every book with a real `size` is scaled to match it.
+// Books without one stand this tall too, with widths from their cover's shape.
+const shelfHeight = 360
+
+const Progress = ({ progress }) => {
+    if (progress == null) return null
     return (
-        <section aria-label='Currently reading' className='px-[clamp(16px,5.5vw,88px)]'>
+        <span role='progressbar' aria-label={`${Math.round(progress * 100)}% read`}
+        aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}
+        className='mt-2 block h-0.5 w-full bg-step'>
+            <span className='block h-full bg-blue-600' style={{ width: `${progress * 100}%` }}/>
+        </span>
+    )
+}
 
-            <ul className='grid grid-cols-2 gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-4 lg:grid-cols-6'>
-                {books.map(({ title, author, cover, progress }, i) => (
-                    <li key={i}>
-                        {cover
-                            ? <Image src={cover} alt='' width={600} height={900} className='aspect-[2/3] h-auto w-full rounded-sm object-cover'/>
-                            : <span className='block aspect-[2/3] w-full rounded-sm bg-step'/>}
+// Every cover sits in a box as tall as the tallest book, bottom aligned, so the books stand on one level.
+const Covers = ({ books }) => {
+    const tallest = Math.max(...books.map(({ width, height }) => height / width))
+    return (
+    <ul className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-4 lg:grid-cols-6'>
+        {books.map(({ title, author, cover, width, height, progress }, i) => (
+            <li key={i} className='animate-tile-in' style={{ animationDelay: `${i * 55}ms` }}>
+                <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
+                    {cover
+                        ? <Image src={cover} alt='' width={width} height={height} className='h-auto w-full rounded-sm'/>
+                        : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
+                </span>
 
-                        <p className='pt-3.5 text-[13px] leading-[1.4]'>
-                            <span className='block'>{title}</span>
-                            <span className='block text-muted'>{author}</span>
-                        </p>
+                <p className='pt-3.5 text-[13px] leading-[1.4]'>
+                    <span className='block'>{title}</span>
+                    <span className='block text-muted'>{author}</span>
+                </p>
 
-                        {progress != null && (
-                            <span role='progressbar' aria-label={`${Math.round(progress * 100)}% read`}
-                            aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}
-                            className='mt-2 block h-0.5 w-full bg-step'>
-                                <span className='block h-full bg-blue-600' style={{ width: `${progress * 100}%` }}/>
-                            </span>
-                        )}
-                    </li>
+                <Progress progress={progress}/>
+            </li>
+        ))}
+    </ul>
+    )
+}
+
+const turn = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-0'
+
+// A book standing spine out. On hover or focus it swings round on its spine to face you,
+// and its slot widens so the cover slides out from between its neighbours.
+// `size` is the book's real [height, width, thickness] in mm and `mm` is pixels per mm on this shelf.
+// Thin spines get a smaller title, and room for the author only once they're wide enough; the title wins when space is short.
+const ShelfBook = ({ title, author, cover, width, height, spine, spineText, thickness = 32, size, mm, tbr, read }) => {
+    const [bookHeight, coverWidth, depth] = (size && mm ? size.map((v) => v * mm) : [shelfHeight, shelfHeight * width / height, thickness]).map(Math.round)
+    const titleSize = Math.min(12, Math.floor(depth * 0.62))
+    return (
+        <li tabIndex={0} aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? ', read' : ''}`}
+        className={`group relative shrink-0 outline-none [perspective:1400px] transition-[width] ${turn}
+        w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]`}
+        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight }}>
+            <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-transform ${turn}
+            [transform:translateX(calc(var(--d)/2))_rotateY(90deg)]
+            group-hover:[transform:translateX(0)_rotateY(0deg)] group-focus-visible:[transform:translateX(0)_rotateY(0deg)]`}>
+                {cover
+                    ? <Image src={cover} alt='' width={width} height={height} sizes={`${coverWidth}px`}
+                    className='absolute inset-0 h-full w-full [backface-visibility:hidden] [transform:translateZ(calc(var(--d)/2))]'/>
+                    : <span className='absolute inset-0 bg-step [backface-visibility:hidden] [transform:translateZ(calc(var(--d)/2))]'/>}
+
+                <div aria-hidden='true'
+                className='absolute top-0 left-0 flex h-full w-[var(--d)] items-center justify-between overflow-hidden pt-6 pb-6 [writing-mode:vertical-rl] [backface-visibility:hidden] [transform:rotateY(-90deg)_translateZ(calc(var(--d)/2))]'
+                style={{ background: `linear-gradient(to right, rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.08) 35%, rgb(0 0 0 / 0.12)), ${spine}`, color: spineText }}>
+                    <span className='max-h-full shrink-0 truncate leading-none font-medium tracking-[0.01em]' style={{ fontSize: titleSize }}>{title}</span>
+                    {depth >= 20 && <span className='mt-4 min-h-0 truncate text-[10px] leading-none opacity-75'>{author}</span>}
+                </div>
+            </div>
+        </li>
+    )
+}
+
+const Shelf = ({ books }) => {
+    const tallest = Math.max(0, ...books.map((book) => book.size?.[0] ?? 0))
+    const mm = tallest ? shelfHeight / tallest : 0
+    return (
+        <ul className='flex items-end gap-1 overflow-x-auto border-b border-step pt-2 pb-px'>
+            {books.map((book, i) => <ShelfBook key={i} {...book} mm={mm}/>)}
+        </ul>
+    )
+}
+
+const Reading = ({ books }) => {
+    const [view, setView] = useState('covers')
+    const sections = order
+        .map((key) => stages.find((stage) => stage.key === key))
+        .map((stage) => ({ ...stage, books: books.filter((book) => stages.find((s) => s.has(book)) === stage) }))
+        .filter((section) => section.books.length > 0)
+    return (
+        <section aria-label='Books' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
+            <div role='group' aria-label='Layout' className='mb-8 inline-flex rounded-full bg-step p-0.5 text-[13px] leading-[1.4]'>
+                {views.map(({ key, label }) => (
+                    <button key={key} type='button' aria-pressed={view === key} onClick={() => setView(key)}
+                    className={`rounded-full px-3.5 py-1 transition-colors ${view === key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>
+                        {label}
+                    </button>
                 ))}
-            </ul>
+            </div>
+
+            {/* covers are split into sections; the shelf keeps every book on one shelf */}
+            {view === 'covers'
+                ? <div className='grid gap-16'>
+                    {sections.map(({ key, label, books }) => (
+                        <section key={key} aria-labelledby={`books-${key}`}>
+                            <h2 id={`books-${key}`} className='mb-5 flex items-baseline gap-2 text-[13px] leading-[1.4] font-medium'>
+                                {label} <span className='font-normal text-muted'>{books.length}</span>
+                            </h2>
+                            <Covers books={books}/>
+                        </section>
+                    ))}
+                </div>
+                : <Shelf books={sections.flatMap((section) => section.books)}/>}
         </section>
     )
 }

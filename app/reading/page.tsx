@@ -1,13 +1,16 @@
 import PageHead from "../components/PageHead";
 import Reading from "../components/Reading";
+import { getBooks } from "../data/getBooks";
 
-export default function ReadingPage() {
+export default async function ReadingPage() {
+  const books = await getBooks();
+
   return (
     <main>
       <PageHead title="Reading">
-        <p className="text-[13px] leading-[1.45] text-muted">Books I’m currently reading</p>
+        <p className="text-[13px] leading-[1.45] text-muted">Books I’ve read, am currently reading, or want to read</p>
       </PageHead>
-      <Reading />
+      <Reading books={books} />
     </main>
   );
 }
