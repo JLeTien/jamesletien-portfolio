@@ -35,7 +35,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
-    const { href, image, hoverImage, tucked, record, spread = [], pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -65,7 +65,7 @@ const ObjectTile = ({ tile, index }) => {
                         ))}
 
                         <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
-                        className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-[375ms] group-hover:opacity-0' : ''}`}/>
+                        className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-[375ms] group-hover:opacity-0' : ''} ${shake ? 'origin-bottom group-hover:animate-shake motion-reduce:animate-none' : ''}`}/>
 
                         {/* a second view of the object fades in on hover, filling exactly the same box as the first */}
                         {hoverImage &&

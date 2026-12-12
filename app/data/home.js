@@ -41,6 +41,7 @@ const readingCover = '/cover-i-who-have-never-known-men.webp'
 // `tucked` to a card hidden behind the object that slides up out of it,
 // or `record` to a vinyl hidden in its sleeve that slides half out and spins.
 // `spread` is a list of book covers stacked behind the object that fan out to its right on hover.
+// Set `shake` to rattle the object on hover, like shaking a blind box to guess what's inside.
 // For a book, set `pages` to [left, right] photos of it open and the cover will swing open on hover.
 // `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
@@ -53,7 +54,7 @@ export const objects = [
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.33, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
     { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.6, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
     { href: '/reading', image: readingCover, spread: onTheGo.map((book) => book.cover).filter((cover) => cover && cover !== readingCover), ratio: 1.524, width: 0.5, object: 'I Who Have Never Known Men', detail: 'jacqueline harpman', section: 'Reading', note: `${onTheGo.length} on the go` },
-    { href: '/collection', image: '/hirono-le-petit-prince-box.png', ratio: 1.271, width: 0.42, object: 'Hirono × Le Petit Prince', detail: 'pop mart blind box', section: 'Collection', note: 'figures I’ve collected' },
+    { href: '/collection', image: '/hirono-le-petit-prince-box.png', shake: true, ratio: 1.271, width: 0.42, object: 'Hirono × Le Petit Prince', detail: 'pop mart blind box', section: 'Collection', note: 'figures I’ve collected' },
 ]
 
 export const contact = [
