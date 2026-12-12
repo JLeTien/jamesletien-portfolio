@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHead from "../../components/PageHead";
@@ -16,7 +17,35 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return project ? { title: `${project.title} · James Le Tien`, description: project.summary } : {};
 }
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+const backLink = <Link href="/projects" className="mb-4 block text-[13px] text-muted transition-colors hover:text-ink">← All projects</Link>;
+
+// The slug is read inside Suspense so every project link can share one prefetched shell;
+// this placeholder mirrors the page's layout so nothing jumps when the project streams in.
+function ProjectSkeleton() {
+  return (
+    <>
+      <PageHead title={<span className="inline-block h-[0.8em] w-[5ch] rounded-sm bg-step" />}>
+        {backLink}
+        <span className="block h-[1.45em] w-[32ch] max-w-full rounded-sm bg-step text-[13px]" />
+      </PageHead>
+      <div className="grid gap-x-[clamp(24px,3vw,48px)] px-[clamp(16px,5.5vw,88px)] pb-24 min-[900px]:grid-cols-[200px_1fr]">
+        <span className="block aspect-[16/10] w-full rounded-sm bg-step min-[900px]:col-start-2" />
+      </div>
+    </>
+  );
+}
+
+export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  return (
+    <main className="min-h-screen">
+      <Suspense fallback={<ProjectSkeleton />}>
+        <Project params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">) {
   const { slug } = await params;
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
@@ -31,9 +60,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   ];
 
   return (
-    <main className="min-h-screen">
+    <>
       <PageHead title={title}>
-        <Link href="/projects" className="mb-4 block text-[13px] text-muted transition-colors hover:text-ink">← All projects</Link>
+        {backLink}
         <PageIntro description={summary} />
       </PageHead>
 
@@ -86,6 +115,6 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           )}
         </div>
       </article>
-    </main>
+    </>
   );
 }
