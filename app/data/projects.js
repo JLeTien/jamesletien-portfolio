@@ -9,7 +9,10 @@ export const projects = [
         timeline: 'Nov 2023 – present',
         stack: ['React Native', 'JavaScript', 'CSS', 'AWS'],
         cover: null,
-        links: [],
+        links: [
+            { label: 'Instagram', href: 'https://www.instagram.com/fortus.fit/' },
+            { label: 'LinkedIn', href: 'https://www.linkedin.com/company/96279723/' },
+        ],
         sections: [
             { heading: 'Overview', body: 'Fortus is a start-up I co-founded in 2023. As CTO I own the technical side end to end, from gathering requirements through to deploying to production.' },
             { heading: 'What I built', body: 'A mobile app written in React Native, JavaScript and CSS, hosted on AWS.' },
