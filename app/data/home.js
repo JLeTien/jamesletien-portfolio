@@ -18,13 +18,13 @@ export const profile = {
 // to it; without one, `thickness` is the spine width in pixels (default 32). `spine` sets the spine's colour
 // (by default it's taken from the cover).
 export const books = [
-    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-v3.jpg', progress: 0.4, size: [174, 113, 33] },
+    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-hq.jpg', progress: 0.4, size: [174, 113, 33] },
     { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, size: [236, 160, 36] },
-    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-penguin.jpg', read: 2026, size: [181, 111, 10] },
-    { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits.jpg', read: 2025, size: [234, 152, 25] },
-    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-penguin.jpg', read: 2026, size: [198, 129, 18] },
+    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-hq.jpg', read: 2026, size: [181, 111, 10] },
+    { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits-hq.jpg', read: 2025, size: [234, 152, 25] },
+    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, size: [198, 129, 18] },
     { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', tbr: true, size: [197, 129, 13] },
-    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics.jpg', tbr: true, size: [198, 129, 8] },
+    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, size: [198, 129, 8] },
 ]
 
 // Journal entries — the journal tile counts these.
