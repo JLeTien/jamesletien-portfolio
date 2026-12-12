@@ -1,0 +1,31 @@
+import Image from 'next/image'
+import Link from 'next/link'
+
+// Surface-level view of a project — the whole card links through to its own page.
+const ProjectCard = ({ project, index }) => {
+    const { slug, title, summary, timeline, stack, cover } = project
+    return (
+        <Link href={`/projects/${slug}`}
+        className='group block animate-tile-in focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink'
+        style={{ animationDelay: `${index * 55}ms` }}>
+            <span className='block overflow-hidden rounded-sm'>
+                {cover
+                    ? <Image src={cover} alt='' width={1200} height={900} className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
+                    : <span className='block aspect-[4/3] w-full bg-step transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>}
+            </span>
+
+            <span className='block pt-3.5 text-[13px] leading-[1.4]'>
+                <span className='flex items-baseline justify-between gap-4'>
+                    <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover:decoration-blue-600'>{title}</span>
+                    <span className='shrink-0 text-muted'>{timeline}</span>
+                </span>
+                <span className='mt-1 block max-w-[38ch] text-muted'>{summary}</span>
+                <span className='mt-2.5 flex flex-wrap gap-1.5'>
+                    {stack.map((tool) => <span key={tool} className='rounded-full bg-step px-2 py-0.5 text-[12px] text-muted'>{tool}</span>)}
+                </span>
+            </span>
+        </Link>
+    )
+}
+
+export default ProjectCard

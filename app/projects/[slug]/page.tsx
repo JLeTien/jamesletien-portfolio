@@ -1,0 +1,86 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import PageHead from "../../components/PageHead";
+import PageIntro from "../../components/PageIntro";
+import { projects } from "../../data/projects";
+
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  return project ? { title: `${project.title} · James Le Tien`, description: project.summary } : {};
+}
+
+export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index === -1) notFound();
+
+  const { title, summary, role, timeline, stack, cover, links, sections } = projects[index];
+  const next = projects[(index + 1) % projects.length];
+
+  const facts = [
+    { label: "Role", value: role },
+    { label: "Timeline", value: timeline },
+    { label: "Built with", value: stack.join(", ") },
+  ];
+
+  return (
+    <main className="min-h-screen">
+      <PageHead title={title}>
+        <Link href="/projects" className="mb-4 block text-[13px] text-muted transition-colors hover:text-ink">← All projects</Link>
+        <PageIntro description={summary} />
+      </PageHead>
+
+      <article className="grid gap-x-[clamp(24px,3vw,48px)] gap-y-10 px-[clamp(16px,5.5vw,88px)] pb-24 min-[900px]:grid-cols-[200px_1fr]">
+        {/* at-a-glance facts sit beside the write-up on wide screens */}
+        <dl className="grid content-start gap-4 text-[13px] leading-[1.4] min-[900px]:sticky min-[900px]:top-[84px]">
+          {facts.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-muted">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+          {links.length > 0 && (
+            <div>
+              <dt className="text-muted">Links</dt>
+              {links.map(({ label, href }) => (
+                <dd key={href}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600">{label} ↗</a>
+                </dd>
+              ))}
+            </div>
+          )}
+        </dl>
+
+        <div className="min-w-0">
+          {cover
+            ? <Image src={cover} alt={title} width={1600} height={1000} className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
+            : <span role="img" aria-label={`Placeholder for ${title} screenshot`} className="block aspect-[16/10] w-full rounded-sm bg-step" />}
+
+          <div className="mt-14 grid max-w-[38rem] gap-10 text-[15px] leading-[1.6]">
+            {sections.map(({ heading, body }) => (
+              <section key={heading}>
+                <h2 className="mb-2 text-[13px] font-medium text-muted">{heading}</h2>
+                <p>{body}</p>
+              </section>
+            ))}
+          </div>
+
+          {projects.length > 1 && (
+            <Link href={`/projects/${next.slug}`} className="group mt-20 block max-w-[38rem] border-t border-step pt-5 text-[13px]">
+              <span className="block text-muted">Next project</span>
+              <span className="mt-1 inline-block text-xl font-medium tracking-[-0.01em]">
+                {next.title} <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
+              </span>
+            </Link>
+          )}
+        </div>
+      </article>
+    </main>
+  );
+}
