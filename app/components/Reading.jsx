@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 
 const views = [
@@ -34,13 +34,34 @@ const Progress = ({ progress }) => {
     )
 }
 
+// Fades each child of the returned ref up as it scrolls into view; children that arrive together follow one another.
+const useReveal = () => {
+    const ref = useRef(null)
+    useEffect(() => {
+        const observer = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach((entry, i) => {
+                entry.target.style.transitionDelay = `${i * 70}ms`
+                entry.target.dataset.shown = ''
+                observer.unobserve(entry.target)
+            })
+        }, { rootMargin: '0px 0px -8% 0px' })
+        for (const item of ref.current.children) observer.observe(item)
+        return () => observer.disconnect()
+    }, [])
+    return ref
+}
+
+const reveal = `translate-y-4 opacity-0 transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
+data-[shown]:translate-y-0 data-[shown]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none`
+
 // Every cover sits in a box as tall as the tallest book, bottom aligned, so the books stand on one level.
 const Covers = ({ books }) => {
     const tallest = Math.max(...books.map(({ width, height }) => height / width))
+    const ref = useReveal()
     return (
-    <ul className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-5 lg:grid-cols-7'>
+    <ul ref={ref} className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-5 lg:grid-cols-7'>
         {books.map(({ title, author, cover, width, height, progress, read }, i) => (
-            <li key={i} className='animate-tile-in' style={{ animationDelay: `${i * 55}ms` }}>
+            <li key={i} className={reveal}>
                 <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                     {cover
                         ? <Image src={cover} alt='' width={width} height={height} className='h-auto w-full rounded-sm'/>
