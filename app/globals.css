@@ -38,3 +38,11 @@
     font-family: var(--font-Inter);
   }
 }
+
+/* On wider screens the whole site renders at 90%, the scale it was designed at in the browser:
+   everything (text, spacing, images) shrinks together, exactly like browser zoom. Phones keep 100%. */
+@media (min-width: 900px) {
+  html {
+    zoom: 0.9;
+  }
+}
