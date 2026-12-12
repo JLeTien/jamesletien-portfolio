@@ -38,7 +38,7 @@ const ObjectTile = ({ tile, index }) => {
     const { href, image, hoverImage, tucked, record, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
-        className={`group block animate-tile-in ${align === 'left' ? 'mr-auto' : 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
+        className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
         style={{ width: `${width * 100}%`, animationDelay: `${index * 55}ms` }}>
             <span className='block transition-transform duration-300 ease-out group-hover:-translate-y-[3px] group-hover:scale-[1.025]'>
                 {image && pages
