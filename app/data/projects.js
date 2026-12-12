@@ -61,18 +61,4 @@ export const projects = [
             { heading: 'The report', body: 'python-pptx assembles it all into a branded deck: a title slide, two news slides, a competitor table, key commodities, projects, grants, a disclaimer and references, saved straight to a Monthly Reports folder.' },
         ],
     },
-    {
-        slug: 'luxe-sneakers',
-        title: 'Luxe Sneakers',
-        summary: 'A digital marketplace for sneakers, built for UQ’s Web Information Systems course.',
-        role: 'University project',
-        timeline: 'Jun – Nov 2023',
-        stack: ['PHP', 'CodeIgniter', 'MySQL', 'JavaScript', 'Bootstrap', 'jQuery'],
-        cover: null,
-        links: [],
-        sections: [
-            { heading: 'Overview', body: 'An online marketplace for sneakers, built as the main project for the Web Information Systems course at the University of Queensland.' },
-            { heading: 'How it’s built', body: 'The front end uses HTML, CSS and JavaScript with Bootstrap and jQuery. The back end is built on the CodeIgniter PHP framework following an MVC architecture, with MySQL for data.' },
-        ],
-    },
 ]
