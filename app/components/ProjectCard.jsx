@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import Link from 'next/link'
+import ProjectCover from './ProjectCover'
 
 // Surface-level view of a project — the whole card links through to its own page.
 const ProjectCard = ({ project, index }) => {
@@ -10,7 +10,7 @@ const ProjectCard = ({ project, index }) => {
         style={{ animationDelay: `${index * 55}ms` }}>
             <span className='block overflow-hidden rounded-sm'>
                 {cover
-                    ? <Image src={cover} alt='' width={1200} height={900} className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
+                    ? <ProjectCover src={cover} width={1200} height={900} className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
                     : <span className='block aspect-[4/3] w-full bg-step transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>}
             </span>
 

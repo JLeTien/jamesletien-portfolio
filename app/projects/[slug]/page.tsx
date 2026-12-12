@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHead from "../../components/PageHead";
 import PageIntro from "../../components/PageIntro";
+import ProjectCover from "../../components/ProjectCover";
 import { projects } from "../../data/projects";
 
 export function generateStaticParams() {
@@ -59,7 +59,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
         <div className="min-w-0">
           {cover
-            ? <Image src={cover} alt={title} width={1600} height={1000} className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
+            ? <ProjectCover src={cover} alt={title} width={1600} height={1000} className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
             : <span role="img" aria-label={`Placeholder for ${title} screenshot`} className="block aspect-[16/10] w-full rounded-sm bg-step" />}
 
           <div className="mt-14 grid max-w-[38rem] gap-10 text-[15px] leading-[1.6]">

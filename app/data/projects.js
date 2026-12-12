@@ -1,5 +1,5 @@
 // Projects I've built outside of my day job — each gets a card on /projects and its own page at /projects/[slug].
-// Add a screenshot to /public and set `cover` to its path. `sections` are the write-up on the project's own page.
+// Add a screenshot to /public and set `cover` to its path (an .mp4 plays as a silent loop). `sections` are the write-up on the project's own page.
 export const projects = [
     {
         slug: 'fortus',
@@ -62,6 +62,21 @@ export const projects = [
             { heading: 'Overview', body: 'Ark Energy, an Australian renewable energy company, was a client of 180 Degrees Consulting. I led a team of three building a tool that turns a month of industry news and market data into a ready-to-present PowerPoint report with one command.' },
             { heading: 'How it works', body: 'Scrapy spiders collect the latest articles from Energy Magazine and RenewEconomy, and Google’s Gemini model summarises each one into five dot points (an earlier version used OpenAI). Share prices for five peer companies come from Yahoo Finance via yfinance, with week-on-week and month-on-month changes and market cap.' },
             { heading: 'The report', body: 'python-pptx assembles it all into a branded deck: a title slide, two news slides, a competitor table, key commodities, projects, grants, a disclaimer and references, saved straight to a Monthly Reports folder.' },
+        ],
+    },
+    {
+        slug: 'asciify',
+        title: 'asciify',
+        summary: 'A standalone Python script that turns any video into a coloured ASCII art animation.',
+        role: 'Personal project',
+        timeline: 'Feb 2026',
+        stack: ['Python', 'OpenCV', 'Pillow', 'imgkit', 'wkhtmltoimage'],
+        cover: '/project-asciify-cover.mp4',
+        links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/asciify' }],
+        sections: [
+            { heading: 'Overview', body: 'asciify is a standalone Python script: point it at a video and it exports the same clip as an MP4 drawn entirely in ASCII characters, each one coloured to match the original footage and played back at the source frame rate.' },
+            { heading: 'How it works', body: 'OpenCV splits the video into frames. Each frame is shrunk to 75 characters wide with Pillow, and every pixel’s brightness picks a character from a ramp running from a space through . : - = + * # % @ to &, so darker areas stay sparse and brighter ones fill in. The characters are written out as coloured HTML, rendered back to images with imgkit and wkhtmltoimage, and stitched into the final MP4 with OpenCV.' },
+            { heading: 'What’s next', body: 'For now it runs from the command line. The plan is to turn it into a website, so anyone can drop in a video and get their ASCII version back without installing anything.' },
         ],
     },
 ]
