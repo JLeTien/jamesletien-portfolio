@@ -4,10 +4,10 @@ export const projects = [
     {
         slug: 'fortus',
         title: 'Fortus',
-        summary: 'A mobile app I co-founded and built, from first requirements through to production.',
+        summary: 'A social fitness app I co-founded and built, from first requirements through to the App Store.',
         role: 'Co-founder & CTO',
         timeline: 'Nov 2023 – present',
-        stack: ['React Native', 'JavaScript', 'CSS', 'AWS'],
+        stack: ['React Native', 'Expo', 'TypeScript', 'Firebase', 'PostgreSQL', 'Google Cloud'],
         cover: null,
         links: [
             { label: 'Instagram', href: 'https://www.instagram.com/fortus.fit/' },
@@ -15,7 +15,9 @@ export const projects = [
         ],
         sections: [
             { heading: 'Overview', body: 'Fortus is a start-up I co-founded in 2023. As CTO I own the technical side end to end, from gathering requirements through to deploying to production.' },
-            { heading: 'What I built', body: 'A mobile app written in React Native, JavaScript and CSS, hosted on AWS.' },
+            { heading: 'The app', body: 'A React Native app built with Expo and written in TypeScript. React Navigation handles the screens, TanStack Query fetches and caches data so it still works offline, and Zustand holds app state. People sign in with Apple or Google through Firebase Auth, search runs on Algolia, and photos and videos are compressed before uploading to Firebase Storage. Builds ship through Expo’s EAS, with over-the-air updates and push notifications.' },
+            { heading: 'The backend', body: 'TypeScript Cloud Functions on Firebase, backed by PostgreSQL 16 on Google Cloud SQL in Sydney. Queries are written in SQL and turned into type-safe TypeScript with sqlc, schema changes run as versioned migrations, and a Jest test suite runs against a Postgres database in Docker, with GitHub Actions and Codecov checking every change.' },
+            { heading: 'The team', body: 'I’ve written most of the code, around 1,200 of the app’s 1,900+ commits, and review pull requests alongside a team of around ten contributors.' },
             { heading: 'Along the way', body: 'Fortus has been through three venture programs: UQ Ventures Validate (2023) for market research and pitch refinement, Blackbird Giants Cohort 7 (2023) for mentorship from founders and VCs, and Folklore Ventures (2024) on a pre-Series A funding track.' },
         ],
     },
