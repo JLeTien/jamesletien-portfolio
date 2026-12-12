@@ -116,7 +116,7 @@ export const projects = [
         role: 'Personal project',
         timeline: 'Feb 2026',
         stack: ['Python', 'OpenCV', 'Pillow', 'imgkit', 'wkhtmltoimage'],
-        cover: '/project-asciify-cover.mp4',
+        cover: '/project-asciify-cover-split.mp4',
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/asciify' }],
         sections: [
             { heading: 'Overview', body: 'asciify is a standalone Python script: point it at a video and it exports the same clip as an MP4 drawn entirely in ASCII characters, each one coloured to match the original footage and played back at the source frame rate.' },
