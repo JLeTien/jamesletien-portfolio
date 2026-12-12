@@ -36,7 +36,7 @@ export const objects = [
     { href: '/photos', image: '/iphone-16-pro-max-landscape-v3.png', ratio: 0.485, width: 0.72, align: 'right', object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.33, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
     { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.6, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
-    { href: '/reading', image: '/book-beyond-good-and-evil.png', ratio: 1.6, width: 0.54, object: 'Beyond Good and Evil', detail: 'friedrich nietzsche', section: 'Reading', note: `${books.length} on the go` },
+    { href: '/reading', image: '/cover-i-who-have-never-known-men.webp', ratio: 1.524, width: 0.5, object: 'I Who Have Never Known Men', detail: 'jacqueline harpman', section: 'Reading', note: `${books.filter((book) => !book.tbr).length} on the go` },
 ]
 
 export const contact = [
