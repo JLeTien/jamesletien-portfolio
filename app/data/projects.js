@@ -116,7 +116,7 @@ export const projects = [
         role: 'Personal project',
         timeline: 'Feb 2026 – present',
         stack: ['JavaScript', 'Vite', 'WebCodecs', 'Python', 'OpenCV', 'NumPy'],
-        cover: '/project-asciify-site.mp4',
+        cover: '/project-asciify-site-v2.mp4',
         links: [
             { label: 'Try it in your browser', href: 'https://asciify-murex.vercel.app' },
             { label: 'Source on GitHub', href: 'https://github.com/JLeTien/asciify' },
