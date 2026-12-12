@@ -46,15 +46,16 @@ const readingCover = '/cover-i-who-have-never-known-men.webp'
 // `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left' or 'right'.
+// On phones the wall is one column, and `mobile` overrides `width` and `align` there.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
 export const objects = [
-    { href: '/projects', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.95, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
-    { href: '/listening', image: '/listening-cover.jpg', record: '/vinyl-never-enough.png', ratio: 1, width: 0.85, align: 'left', object: 'Never Enough', detail: 'daniel caesar', section: 'Listening', note: 'on repeat' },
-    { href: '/photos', image: '/iphone-16-pro-max-landscape-v3.png', ratio: 0.485, width: 0.72, align: 'right', object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
-    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.33, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
-    { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.6, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am' },
-    { href: '/reading', image: readingCover, spread: onTheGo.map((book) => book.cover).filter((cover) => cover && cover !== readingCover), ratio: 1.524, width: 0.5, object: 'I Who Have Never Known Men', detail: 'jacqueline harpman', section: 'Reading', note: `${onTheGo.length} on the go` },
-    { href: '/collection', image: '/hirono-le-petit-prince-box.png', shake: true, ratio: 1.271, width: 0.42, object: 'Hirono × Le Petit Prince', detail: 'pop mart blind box', section: 'Collection', note: 'figures I’ve collected' },
+    { href: '/projects', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.95, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built', mobile: { width: 0.85, align: 'left' } },
+    { href: '/listening', image: '/listening-cover.jpg', record: '/vinyl-never-enough.png', ratio: 1, width: 0.85, align: 'left', object: 'Never Enough', detail: 'daniel caesar', section: 'Listening', note: 'on repeat', mobile: { width: 0.62, align: 'left' } },
+    { href: '/photos', image: '/iphone-16-pro-max-landscape-v3.png', ratio: 0.485, width: 0.72, align: 'right', object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James', mobile: { width: 0.7, align: 'right' } },
+    { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.33, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}`, mobile: { width: 0.36, align: 'left' } },
+    { href: '/about', image: '/card-holder.png', tucked: '/id-card.png', ratio: 0.73, width: 0.6, object: 'Card holder', detail: 'thom browne, pebble grain', section: 'About', note: 'who I am', mobile: { width: 0.58, align: 'right' } },
+    { href: '/reading', image: readingCover, spread: onTheGo.map((book) => book.cover).filter((cover) => cover && cover !== readingCover), ratio: 1.524, width: 0.5, object: 'I Who Have Never Known Men', detail: 'jacqueline harpman', section: 'Reading', note: `${onTheGo.length} on the go`, mobile: { width: 0.48, align: 'left' } },
+    { href: '/collection', image: '/hirono-le-petit-prince-box.png', shake: true, ratio: 1.271, width: 0.42, object: 'Hirono × Le Petit Prince', detail: 'pop mart blind box', section: 'Collection', note: 'figures I’ve collected', mobile: { width: 0.44, align: 'right' } },
 ]
 
 export const contact = [
