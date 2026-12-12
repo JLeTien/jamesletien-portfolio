@@ -31,8 +31,8 @@ export const projects = [
         ],
     },
     {
-        slug: 'skin-classifier',
-        title: 'Skin condition classifier',
+        slug: 'dermalens',
+        title: 'DermaLens',
         summary: 'My honours thesis: a neural network that identifies ten skin conditions from a photo.',
         role: 'Honours thesis, UQ',
         timeline: '2024',
