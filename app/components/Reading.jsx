@@ -38,7 +38,7 @@ const Progress = ({ progress }) => {
 const Covers = ({ books }) => {
     const tallest = Math.max(...books.map(({ width, height }) => height / width))
     return (
-    <ul className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-4 lg:grid-cols-6'>
+    <ul className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-5 lg:grid-cols-7'>
         {books.map(({ title, author, cover, width, height, progress, read }, i) => (
             <li key={i} className='animate-tile-in' style={{ animationDelay: `${i * 55}ms` }}>
                 <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
