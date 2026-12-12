@@ -112,43 +112,43 @@ export const projects = [
     {
         slug: 'asciify',
         title: 'asciify',
-        summary: 'A standalone Python script that turns any video into a coloured ASCII art animation.',
+        summary: 'Turn any video into coloured ASCII art, in the browser or from the command line.',
         role: 'Personal project',
-        timeline: 'Feb 2026',
-        stack: ['Python', 'OpenCV', 'Pillow', 'imgkit', 'wkhtmltoimage'],
+        timeline: 'Feb 2026 – present',
+        stack: ['JavaScript', 'Vite', 'WebCodecs', 'Python', 'OpenCV', 'NumPy'],
         cover: '/project-asciify-site.mp4',
         links: [
             { label: 'Try it in your browser', href: 'https://asciify-murex.vercel.app' },
             { label: 'Source on GitHub', href: 'https://github.com/JLeTien/asciify' },
         ],
         sections: [
-            { heading: 'Overview', body: 'asciify is a standalone Python script: point it at a video and it exports the same clip as an MP4 drawn entirely in ASCII characters, each one coloured to match the original footage and played back at the source frame rate.' },
+            { heading: 'Overview', body: 'asciify turns a video into the same clip drawn entirely in ASCII characters, each one coloured to match the original footage. It started as a Python script and is now also a website: drop in a video, tune the look with a live preview, and download the result as an MP4 or GIF.' },
             {
                 heading: 'How it fits together',
                 diagram: {
-                    title: 'Every frame of the video takes the same path, from pixels to coloured characters and back to video.',
+                    title: 'Every frame takes the same path, from pixels to coloured characters and back to video.',
                     columns: [
                         { label: 'Read', nodes: [
-                            { span: true, title: 'OpenCV', detail: 'Splits the video into frames at its frame rate' },
+                            { span: true, title: 'Frames', detail: 'Each frame of the video, at its own frame rate' },
                         ] },
                         { label: 'Shrink', nodes: [
-                            { span: true, title: 'Pillow', detail: 'Resizes each frame to 75 characters wide' },
+                            { span: true, title: 'Pixelate', detail: 'One pixel per character, 75 columns by default' },
                         ] },
                         { label: 'Map', nodes: [
-                            { lane: 0, title: 'Brightness', detail: 'Picks a character from the ramp, space . : - = + * # % @ &' },
+                            { lane: 0, title: 'Brightness', detail: 'Lifted, then picks a character from space . : - = + * # % @ &' },
                             { lane: 1, title: 'Colour', detail: 'Keeps each pixel’s colour for its character' },
                         ] },
-                        { label: 'Render', nodes: [
-                            { span: true, title: 'imgkit', detail: 'Writes the characters as coloured HTML and renders it to an image with wkhtmltoimage', accent: true },
+                        { label: 'Draw', nodes: [
+                            { span: true, title: 'Glyphs', detail: 'Pre-drawn character stamps, tinted and placed on black', accent: true },
                         ] },
-                        { label: 'Stitch', nodes: [
-                            { span: true, title: 'OpenCV', detail: 'Joins the images back into an MP4 at the source frame rate' },
+                        { label: 'Export', nodes: [
+                            { span: true, title: 'MP4 or GIF', detail: 'H.264 through WebCodecs or imageio-ffmpeg, or a GIF' },
                         ] },
                     ],
                 },
             },
-            { heading: 'How it works', body: 'OpenCV splits the video into frames. Each frame is shrunk to 75 characters wide with Pillow, and every pixel’s brightness picks a character from a ramp running from a space through . : - = + * # % @ to &, so darker areas stay sparse and brighter ones fill in. The characters are written out as coloured HTML, rendered back to images with imgkit and wkhtmltoimage, and stitched into the final MP4 with OpenCV.' },
-            { heading: 'What’s next', body: 'For now it runs from the command line. The plan is to turn it into a website, so anyone can drop in a video and get their ASCII version back without installing anything.' },
+            { heading: 'The website', body: 'Everything runs in the browser, so videos are never uploaded. A JavaScript port of the algorithm draws each frame onto a canvas for a live preview, with sliders for columns, lift and glow, a choice of character sets, and a split view beside the original. Exports are encoded on the device: MP4 through the browser’s WebCodecs encoder and mp4-muxer, and GIF through gifenc.' },
+            { heading: 'The command line', body: 'The original Python script now draws frames directly with Pillow and NumPy instead of rendering HTML through wkhtmltoimage, which removed its temporary folders and system dependency and made it far faster: a 7-second clip converts in about 8 seconds. It takes the same options as flags, such as --columns, --lift, --glow and --split.' },
         ],
     },
 ]
