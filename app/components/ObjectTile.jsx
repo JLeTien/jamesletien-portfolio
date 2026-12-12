@@ -58,12 +58,12 @@ const ObjectTile = ({ tile, index }) => {
                             </span>}
 
                         <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
-                        className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-500 group-hover:opacity-0' : ''}`}/>
+                        className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-[375ms] group-hover:opacity-0' : ''}`}/>
 
                         {/* a second view of the object fades in on hover, filling exactly the same box as the first */}
                         {hoverImage &&
                             <Image src={hoverImage} alt='' fill sizes='(min-width: 900px) 50vw, 50vw'
-                            className='object-fill opacity-0 transition-opacity duration-500 group-hover:opacity-100'/>}
+                            className='object-fill opacity-0 transition-opacity duration-[375ms] group-hover:opacity-100'/>}
                     </span>
                     : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: 1 / ratio }}/>}
             </span>
