@@ -53,7 +53,7 @@ export const projects = [
         role: 'Team lead, 180 Degrees Consulting',
         timeline: 'Mar – Jul 2024',
         stack: ['Python', 'Scrapy', 'python-pptx', 'yfinance', 'Gemini API'],
-        cover: null,
+        cover: '/project-ark-energy-cover.jpg',
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/ArkEnergy' }],
         sections: [
             { heading: 'Overview', body: 'Ark Energy, an Australian renewable energy company, was a client of 180 Degrees Consulting. I led a team of three building a tool that turns a month of industry news and market data into a ready-to-present PowerPoint report with one command.' },
