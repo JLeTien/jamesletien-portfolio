@@ -10,7 +10,7 @@ const ProjectCard = ({ project, index }) => {
         style={{ animationDelay: `${index * 55}ms` }}>
             <span className='block overflow-hidden rounded-sm'>
                 {cover
-                    ? <ProjectCover src={cover} width={1200} height={900} className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
+                    ? <ProjectCover src={cover} width={1200} height={900} sizes='(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
                     : <span className='block aspect-[4/3] w-full bg-step transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>}
             </span>
 
