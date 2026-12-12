@@ -42,7 +42,7 @@ export const projects = [
         role: 'Honours thesis, UQ',
         timeline: '2024',
         stack: ['Python', 'TensorFlow', 'Keras', 'scikit-learn', 'Jupyter'],
-        cover: null,
+        cover: '/project-dermalens-cover.png',
         links: [{ label: 'Source on GitHub', href: 'https://github.com/JLeTien/REIT4841' }],
         sections: [
             { heading: 'Overview', body: 'For my honours thesis I trained an image classifier to recognise common skin conditions from photos, exploring how far a compact convolutional neural network can go as a first-pass screening aid.' },
