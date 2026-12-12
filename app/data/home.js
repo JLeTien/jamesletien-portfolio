@@ -22,7 +22,7 @@ export const books = [
     { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, size: [236, 160, 36] },
     { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-penguin.jpg', read: 2026, size: [181, 111, 10] },
     { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits.jpg', read: 2025, size: [234, 152, 25] },
-    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety.jpg', read: 2026, size: [203, 132, 18] },
+    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-penguin.jpg', read: 2026, size: [198, 129, 18] },
     { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', tbr: true, size: [197, 129, 13] },
     { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics.jpg', tbr: true, size: [198, 129, 8] },
 ]
