@@ -35,7 +35,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
-    const { href, image, hoverImage, tucked, record, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, record, spread = [], pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -44,7 +44,7 @@ const ObjectTile = ({ tile, index }) => {
                 {image && pages
                     ? <OpeningBook cover={image} pages={pages} ribbons={ribbons} ratio={ratio}/>
                     : image
-                    ? <span className='relative block'>
+                    ? <span className='relative isolate block'>
                         {/* a card hidden behind the object slides up out of it on hover */}
                         {tucked &&
                             <Image src={tucked} alt='' width={1200} height={756} sizes='(min-width: 900px) 25vw, 50vw'
@@ -56,6 +56,13 @@ const ObjectTile = ({ tile, index }) => {
                                 <Image src={record} alt='' width={800} height={800} sizes='(min-width: 900px) 25vw, 50vw'
                                 className='h-auto w-full animate-[spin_1.8s_linear_infinite] [animation-play-state:paused] group-hover:[animation-play-state:running] motion-reduce:animate-none'/>
                             </span>}
+
+                        {/* books stacked behind the object, each as tall as it, fan out to the right on hover, the furthest last */}
+                        {spread.map((cover, i) => (
+                            <Image key={cover} src={cover} alt='' width={600} height={900} sizes='(min-width: 900px) 15vw, 30vw'
+                            className='absolute bottom-0 left-0 h-full w-auto origin-bottom transition-transform duration-[375ms] ease-out motion-reduce:transition-none group-hover:[transform:translateX(calc(var(--fan)*38%))_rotate(calc(var(--fan)*6deg))]'
+                            style={{ '--fan': i + 1, zIndex: -1 - i, transitionDelay: `${i * 60}ms` }}/>
+                        ))}
 
                         <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
                         className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-[375ms] group-hover:opacity-0' : ''}`}/>
