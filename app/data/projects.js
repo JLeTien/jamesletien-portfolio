@@ -64,6 +64,33 @@ export const projects = [
             { heading: 'The problem', body: 'Every month, Ark Energy’s board meets to decide where to put its money next: which projects to fund, which partnerships to pursue, and where to invest. To prepare, the company paid an analyst to collect the latest industry news and market data by hand and turn it into a presentation, a slow and costly job repeated every month.' },
             { heading: 'My role', body: 'I took this on with 180 Degrees Consulting at UQ, a student society that does pro bono consulting for organisations. As its first tech team lead, I led the society’s first technical engagement, opening the door for 180DC UQ to take on tech consulting projects alongside its usual strategy work. I led a team of six that scoped, built and handed over the tool.' },
             { heading: 'What we built', body: 'A tool that turns a month of industry news and market data into a ready-to-present PowerPoint report with a single command, replacing the manual research behind each board meeting.' },
+            {
+                heading: 'How it fits together',
+                diagram: {
+                    title: 'One command runs the whole pipeline, from scraping the news to a finished deck.',
+                    columns: [
+                        { label: 'Sources', nodes: [
+                            { lane: 0, title: 'News sites', detail: 'Energy Magazine and RenewEconomy' },
+                            { lane: 1, title: 'Yahoo Finance', detail: 'Share prices for five peer companies' },
+                            { lane: 2, title: 'Report template', detail: 'Commodities, projects and grants' },
+                        ] },
+                        { label: 'Collect', nodes: [
+                            { lane: 0, title: 'Scrapy + Splash', detail: 'Two spiders crawl both sites and render each article' },
+                            { lane: 1, title: 'yfinance', detail: 'Prices now, a week ago and a month ago' },
+                        ] },
+                        { label: 'Process', nodes: [
+                            { lane: 0, title: 'Gemini', detail: 'Summarises each article into five dot points', accent: true },
+                            { lane: 1, title: 'Price changes', detail: 'Week and month change, and market cap' },
+                        ] },
+                        { label: 'Build', nodes: [
+                            { span: true, title: 'python-pptx', detail: 'Lays out the branded deck: news, competitors, commodities, projects and grants' },
+                        ] },
+                        { label: 'Present', nodes: [
+                            { span: true, title: 'Monthly report', detail: 'A ready-to-present deck for the board’s investment meeting' },
+                        ] },
+                    ],
+                },
+            },
             { heading: 'How it works', body: 'Scrapy spiders collect the latest articles from Energy Magazine and RenewEconomy, and Google’s Gemini model summarises each one into five dot points (an earlier version used OpenAI). Share prices for five peer companies come from Yahoo Finance via yfinance, with week-on-week and month-on-month changes and market cap.' },
             { heading: 'The report', body: 'python-pptx assembles it all into a branded deck: a title slide, two news slides, a competitor table, key commodities, projects, grants, a disclaimer and references, saved straight to a Monthly Reports folder.' },
         ],

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import PageHead from "../../components/PageHead";
 import PageIntro from "../../components/PageIntro";
 import ProjectCover from "../../components/ProjectCover";
+import FlowDiagram from "../../components/FlowDiagram";
 import { projects } from "../../data/projects";
 
 export function generateStaticParams() {
@@ -62,13 +63,17 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             ? <ProjectCover src={cover} alt={title} width={1600} height={1000} className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
             : <span role="img" aria-label={`Placeholder for ${title} screenshot`} className="block aspect-[16/10] w-full rounded-sm bg-step" />}
 
-          <div className="mt-14 grid max-w-[38rem] gap-10 text-[15px] leading-[1.6]">
-            {sections.map(({ heading, body }) => (
-              <section key={heading}>
-                <h2 className="mb-2 text-[13px] font-medium text-muted">{heading}</h2>
-                <p>{body}</p>
-              </section>
-            ))}
+          <div className="mt-14 grid gap-10 text-[15px] leading-[1.6]">
+            {/* text stays at a comfortable reading width; a diagram uses the full column */}
+            {sections.map((section) => {
+              const diagram = "diagram" in section ? section.diagram : null;
+              return (
+                <section key={section.heading} className={diagram ? "my-4" : "max-w-[38rem]"}>
+                  <h2 className="mb-2 text-[13px] font-medium text-muted">{section.heading}</h2>
+                  {diagram ? <FlowDiagram {...diagram} /> : <p>{"body" in section ? section.body : null}</p>}
+                </section>
+              );
+            })}
           </div>
 
           {projects.length > 1 && (
