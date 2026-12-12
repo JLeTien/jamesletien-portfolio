@@ -31,7 +31,7 @@ export const journal = []
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left'.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
 export const objects = [
-    { href: '/skills', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.95, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
+    { href: '/projects', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.95, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built' },
     { href: '/listening', image: '/listening-cover.jpg', record: '/vinyl-never-enough.png', ratio: 1, width: 0.85, align: 'left', object: 'Never Enough', detail: 'daniel caesar', section: 'Listening', note: 'on repeat' },
     { href: '/photos', image: '/iphone-16-pro-max.png', ratio: 2.07, width: 0.39, object: 'iPhone 16 Pro Max', detail: 'natural titanium', section: 'Moments captured', note: 'à travers les yeux de James' },
     { href: '/journal', image: '/journal-cover-v2.png', pages: ['/journal-page-left.png', '/journal-page-right.png'], ribbons: ['/journal-ribbon-2.png', '/journal-ribbon-black.png'], ratio: 2.01, width: 0.33, object: 'Hobonichi Techo Weeks', detail: 'black argyle', section: 'Journal', note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` },
