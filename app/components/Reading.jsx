@@ -133,7 +133,10 @@ const Reading = ({ books }) => {
                         </section>
                     ))}
                 </div>
-                : <Shelf books={sections.flatMap((section) => section.books)}/>}
+                : <Shelf books={sections.flatMap((section) => section.key === 'read'
+                    // on the shelf, books read longest ago stand on the left and the latest on the right
+                    ? books.filter((book) => section.books.includes(book)).sort((x, y) => finished(x) - finished(y))
+                    : section.books)}/>}
         </section>
     )
 }
