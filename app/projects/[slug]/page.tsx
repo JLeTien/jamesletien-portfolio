@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
-  return project ? { title: `${project.title} · James Le Tien`, description: project.summary } : {};
+  return project ? { title: `${project.title} · james le tien | swe`, description: project.summary } : {};
 }
 
 const backLink = <Link href="/projects" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All projects</Link>;

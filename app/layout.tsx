@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "James Le Tien Portfolio",
+  title: "james le tien | swe",
   description: "",
 };
 
