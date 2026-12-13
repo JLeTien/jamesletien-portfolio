@@ -1,8 +1,10 @@
 import { contact, profile } from '@/app/data/home'
+import MossRock from './MossRock'
 
 const Footer = () => {
     return (
-        <footer className='py-12'>
+        <footer className='pb-12'>
+            <MossRock/>
             <div className='flex justify-between gap-6 px-[clamp(16px,5.5vw,88px)] text-[13px] leading-[1.45]'>
                 <div>
                     <p className='mb-10 text-xl leading-tight font-medium tracking-[-0.01em]'>Get in touch</p>
