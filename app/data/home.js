@@ -23,7 +23,7 @@ export const books = [
     { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-hq.jpg', read: 2026, size: [181, 111, 10] },
     { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits-hq.jpg', read: 2025, size: [234, 152, 25] },
     { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, size: [198, 129, 18] },
-    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', tbr: true, size: [197, 129, 13] },
+    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', size: [197, 129, 13] },
     { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, size: [198, 129, 8] },
 ]
 
