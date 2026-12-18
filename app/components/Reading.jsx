@@ -8,6 +8,14 @@ const views = [
     { key: 'shelf', label: 'Shelf' },
 ]
 
+// Filters for a book's `genres`. A book can have several, so one may show up under more than one.
+const genres = [
+    { key: 'fiction', label: 'Fiction' },
+    { key: 'non-fiction', label: 'Non-fiction' },
+    { key: 'psychology', label: 'Psychology' },
+    { key: 'philosophy', label: 'Philosophy' },
+]
+
 // The page is split into these, in this order; each book belongs to the first whose test it passes.
 const stages = [
     { key: 'read', label: 'Read', has: (book) => book.read },
@@ -124,8 +132,10 @@ const Shelf = ({ books }) => {
     )
 }
 
-const Reading = ({ books }) => {
+const Reading = ({ books: allBooks }) => {
     const [view, setView] = useState('covers')
+    const [genre, setGenre] = useState(null)  // a key from `genres`, or null for every book
+    const books = genre ? allBooks.filter((book) => book.genres?.includes(genre)) : allBooks
     const sections = order
         .map((key) => stages.find((stage) => stage.key === key))
         .map((stage) => ({ ...stage, books: books.filter((book) => stages.find((s) => s.has(book)) === stage) }))
@@ -133,13 +143,29 @@ const Reading = ({ books }) => {
         .filter((section) => section.books.length > 0)
     return (
         <section aria-label='Books' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-            <div role='group' aria-label='Layout' className='mb-8 inline-flex rounded-full bg-step p-0.5 text-[13px] leading-[1.4]'>
-                {views.map(({ key, label }) => (
-                    <button key={key} type='button' aria-pressed={view === key} onClick={() => setView(key)}
-                    className={`rounded-full px-3.5 py-1 transition-colors ${view === key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>
-                        {label}
-                    </button>
-                ))}
+            <div className='mb-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
+                <div role='group' aria-label='Layout' className='inline-flex rounded-full bg-step p-0.5'>
+                    {views.map(({ key, label }) => (
+                        <button key={key} type='button' aria-pressed={view === key} onClick={() => setView(key)}
+                        className={`rounded-full px-3.5 py-1 transition-colors ${view === key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>
+                            {label}
+                        </button>
+                    ))}
+                </div>
+
+                <div role='group' aria-label='Genre' className='flex flex-wrap gap-x-5 gap-y-2'>
+                    {[{ key: null, label: 'All' }, ...genres].map(({ key, label }) => {
+                        const active = genre === key
+                        const count = key ? allBooks.filter((book) => book.genres?.includes(key)).length : allBooks.length
+                        return (
+                            <button key={label} type='button' aria-pressed={active} onClick={() => setGenre(key)}
+                            className={`flex items-baseline gap-1.5 transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                                <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-4' : ''}>{label}</span>
+                                <span className='text-muted'>{count}</span>
+                            </button>
+                        )
+                    })}
+                </div>
             </div>
 
             {/* covers are split into sections; the shelf keeps every book on one shelf */}
@@ -150,7 +176,8 @@ const Reading = ({ books }) => {
                             <h2 id={`books-${key}`} className='mb-5 flex items-baseline gap-2 text-[13px] leading-[1.4] font-medium'>
                                 {label} <span className='font-normal text-muted'>{books.length}</span>
                             </h2>
-                            <Covers books={books}/>
+                            {/* keyed by genre so a new filter replays the reveal for the covers it shows */}
+                            <Covers key={genre ?? 'all'} books={books}/>
                         </section>
                     ))}
                 </div>

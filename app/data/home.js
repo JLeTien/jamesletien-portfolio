@@ -14,18 +14,19 @@ export const profile = {
 // Set `tbr: true` for a book you haven't started yet: it's labelled "To be read" and isn't counted as on the go.
 // Set `read` to the year you finished a book (e.g. `read: 2025`): it's listed under Read with that year, newest first,
 // and isn't counted as on the go either.
+// `genres` lists any of 'fiction', 'non-fiction', 'psychology' and 'philosophy'; the Reading page filters by them.
 // On the Reading page's shelf, `size` is the book's real [height, width, thickness] in mm, and books are scaled
 // to it; without one, `thickness` is the spine width in pixels (default 32). `spine` sets the spine's colour
 // (by default it's taken from the cover).
 export const books = [
-    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-hq.jpg', progress: 0.4, size: [174, 113, 33] },
-    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, size: [236, 160, 36] },
-    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-hq.jpg', read: 2026, size: [181, 111, 10] },
-    { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits-hq.jpg', read: 2025, size: [234, 152, 25] },
-    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, size: [198, 129, 18] },
-    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', size: [197, 129, 13] },
-    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, size: [198, 129, 8] },
-    { title: 'Fight Right', author: 'Julie Schwartz Gottman & John Gottman', cover: '/cover-fight-right-hq.jpg', tbr: true, size: [234, 155, 25] },
+    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-hq.jpg', progress: 0.4, genres: ['non-fiction', 'philosophy'], size: [174, 113, 33] },
+    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, genres: ['non-fiction'], size: [236, 160, 36] },
+    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-hq.jpg', read: 2026, genres: ['fiction', 'philosophy'], size: [181, 111, 10] },
+    { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits-hq.jpg', read: 2025, genres: ['non-fiction', 'psychology'], size: [234, 152, 25] },
+    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, genres: ['non-fiction', 'philosophy', 'psychology'], size: [198, 129, 18] },
+    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', genres: ['fiction'], size: [197, 129, 13] },
+    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, genres: ['non-fiction'], size: [198, 129, 8] },
+    { title: 'Fight Right', author: 'Julie Schwartz Gottman & John Gottman', cover: '/cover-fight-right-hq.jpg', tbr: true, genres: ['non-fiction', 'psychology'], size: [234, 155, 25] },
 ]
 
 // Journal entries — the journal tile counts these.
