@@ -25,6 +25,7 @@ export const books = [
     { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, size: [198, 129, 18] },
     { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', size: [197, 129, 13] },
     { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, size: [198, 129, 8] },
+    { title: 'Fight Right', author: 'Julie Schwartz Gottman & John Gottman', cover: '/cover-fight-right-hq.jpg', tbr: true, size: [234, 155, 25] },
 ]
 
 // Journal entries — the journal tile counts these.
