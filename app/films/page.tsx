@@ -1,12 +1,16 @@
 import PageHead from "../components/PageHead";
-import PageIntro from "../components/PageIntro";
+import Films from "../components/Films";
+import { getFilms } from "../data/getFilms";
 
-export default function FilmsPage() {
+export default async function FilmsPage() {
+  const films = await getFilms();
+
   return (
     <main className="min-h-screen">
       <PageHead title="Films">
-        <PageIntro description="Films I’ve watched lately" status="Work in progress" />
+        <p className="text-[13px] leading-[1.45] text-muted">Films I’ve watched lately, from my Letterboxd diary</p>
       </PageHead>
+      <Films films={films} />
     </main>
   );
 }
