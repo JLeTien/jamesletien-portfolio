@@ -2,11 +2,10 @@
 
 import Image from 'next/image'
 import { useReveal, reveal } from './useReveal'
+import { stars } from '../data/stars'
 
 // Letterboxd posters are 2:3.
 const poster = { width: 600, height: 900 }
-
-const stars = (rating) => '★'.repeat(Math.floor(rating)) + (rating % 1 ? '½' : '')
 
 // `watched` is a plain YYYY-MM-DD day, so read it in UTC to keep it the same day everywhere.
 const day = (watched) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })

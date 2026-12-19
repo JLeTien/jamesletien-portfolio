@@ -1,8 +1,18 @@
 import { objects } from '@/app/data/home'
+import { getFilms } from '@/app/data/getFilms'
+import { stars } from '@/app/data/stars'
 import ObjectTile from './ObjectTile'
 
+// The films tile is the poster of my latest Letterboxd watch, with the few before it fanning out behind on hover.
+// It comes from the feed, so it changes whenever I log a film; with nothing logged there's no tile.
+const filmsTile = ([latest, ...earlier]) => latest && {
+    href: '/films', image: latest.poster, spread: earlier.map((film) => film.poster).filter(Boolean).slice(0, 3), ratio: 1.5,
+    width: 0.42, align: 'left', object: latest.title, detail: [latest.year, latest.rating != null && stars(latest.rating)].filter(Boolean).join(', '),
+    section: 'Films', note: 'latest watch', mobile: { width: 0.46, align: 'left' },
+}
+
 // Deal tiles across columns left to right, keeping their original order for the arrival animation.
-const toColumns = (count) => {
+const toColumns = (objects, count) => {
     const columns = Array.from({ length: count }, () => [])
     objects.forEach((tile, index) => columns[index % count].push({ tile, index }))
     return columns
@@ -13,9 +23,9 @@ const toColumns = (count) => {
 const wide = [{ grow: 520, offset: 0 }, { grow: 400, offset: 72 }, { grow: 400, offset: 120 }]
 const narrow = [{ grow: 1, offset: 0 }]
 
-const Columns = ({ layout, phone, className }) => (
+const Columns = ({ objects, layout, phone, className }) => (
     <div className={`items-start gap-[clamp(10px,1.4vw,22px)] ${className}`}>
-        {toColumns(layout.length).map((column, i) => (
+        {toColumns(objects, layout.length).map((column, i) => (
             <div key={i} className={`flex min-w-0 flex-col ${phone ? 'gap-16' : 'gap-[clamp(56px,6.5vw,112px)]'}`}
             style={{ flex: `${layout[i].grow} 1 0`, marginTop: layout[i].offset }}>
                 {column.map(({ tile, index }) => <ObjectTile key={index} tile={phone && tile.mobile ? { ...tile, ...tile.mobile } : tile} index={index}/>)}
@@ -24,11 +34,12 @@ const Columns = ({ layout, phone, className }) => (
     </div>
 )
 
-const ObjectWall = () => {
+const ObjectWall = async () => {
+    const tiles = [...objects, filmsTile(await getFilms())].filter(Boolean)
     return (
         <section aria-label='Objects' className='overflow-x-clip px-[clamp(16px,5.5vw,88px)] min-[900px]:px-20'>
-            <Columns layout={wide} className='mx-auto hidden max-w-[1620px] min-[900px]:flex min-[900px]:gap-[68px]'/>
-            <Columns layout={narrow} phone className='flex min-[900px]:hidden'/>
+            <Columns objects={tiles} layout={wide} className='mx-auto hidden max-w-[1620px] min-[900px]:flex min-[900px]:gap-[68px]'/>
+            <Columns objects={tiles} layout={narrow} phone className='flex min-[900px]:hidden'/>
         </section>
     )
 }

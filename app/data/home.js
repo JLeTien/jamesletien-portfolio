@@ -50,6 +50,7 @@ const readingCover = '/cover-i-who-have-never-known-men.webp'
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left' or 'right'.
 // On phones the wall is one column, and `mobile` overrides `width` and `align` there.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
+// The Films tile isn't listed here: ObjectWall adds it last, built from my latest Letterboxd watch.
 export const objects = [
     { href: '/projects', image: '/laptop-14-closed.png', hoverImage: '/laptop-14-open-v2.png', ratio: 0.72, width: 0.95, align: 'left', object: 'MacBook Pro', detail: 'space grey, m2, 16gb', section: 'Projects', note: 'what I’ve built', mobile: { width: 0.85, align: 'left' } },
     { href: '/listening', image: '/listening-cover.jpg', record: '/vinyl-never-enough.png', ratio: 1, width: 0.85, align: 'left', object: 'Never Enough', detail: 'daniel caesar', section: 'Listening', note: 'on repeat', mobile: { width: 0.62, align: 'left' } },
