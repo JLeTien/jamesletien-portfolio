@@ -14,7 +14,7 @@
 // And may have:
 //   updated   the day it was last changed, 'YYYY-MM-DD', shown beside the date
 //   sources   links for further reading: [{ label: 'Name of the piece', href: 'https://…' }]
-//   draft     true marks it as a placeholder; take it off once the entry is written
+//   draft     true tags it TBC; take it off once the entry is finished
 //   unlisted  true gives it a page but leaves it off the Journal page, the home tile's count and links from other
 //             entries, and asks search engines not to list it: only someone you send the link to will find it
 //

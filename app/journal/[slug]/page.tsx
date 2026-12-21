@@ -103,7 +103,7 @@ async function Entry({ params }: Pick<PageProps<"/journal/[slug]">, "params">) {
     <>
       <PageHead title={post.title}>
         {backLink}
-        <PageIntro description={post.summary} status={post.draft ? "Placeholder" : ""} />
+        <PageIntro description={post.summary} status={post.draft ? "TBC" : ""} />
       </PageHead>
 
       <article className="grid gap-x-[clamp(24px,3vw,48px)] gap-y-10 px-[clamp(16px,5.5vw,88px)] pb-24 min-[900px]:grid-cols-[200px_1fr]">

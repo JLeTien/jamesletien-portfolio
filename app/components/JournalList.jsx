@@ -27,7 +27,7 @@ const wide = [{ grow: 5, offset: 0 }, { grow: 4, offset: 110 }, { grow: 4, offse
 const tapeColour = (key) => categories.find((category) => category.key === key)?.tape ?? 'rgb(0 0 0 / 0.12)'
 
 const Draft = ({ draft }) => draft
-    ? <span className='ml-2 inline-block rounded-full bg-step px-2 py-0.5 align-middle text-[11px] leading-none font-normal tracking-normal text-muted'>Placeholder</span>
+    ? <span className='ml-2 inline-block rounded-full bg-step px-2 py-0.5 align-middle text-[11px] leading-none font-normal tracking-normal text-muted'>TBC</span>
     : null
 
 // One entry as a note. The latest gets a stamp and a bigger title.
