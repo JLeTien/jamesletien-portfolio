@@ -74,6 +74,8 @@ const BookDetails = ({ book, genres, onClose }) => {
                         <p className='mt-1.5 text-[15px] leading-[1.4] text-muted'>{book.author}</p>
                         {!book.read && !book.tbr && <Progress progress={book.progress} className='mt-5 max-w-[16rem]'/>}
 
+                        {book.summary && <p className='mt-6 max-w-[38rem] text-[15px] leading-[1.6] whitespace-pre-line'>{book.summary}</p>}
+
                         <dl className='mt-8 grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 border-t border-step pt-6 text-[13px] leading-[1.45]'>
                             <Fact label='Written by'>{book.author}</Fact>
                             <Fact label='Translated by'>{book.translator}</Fact>
