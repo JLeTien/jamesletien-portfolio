@@ -3,13 +3,10 @@
 import Image from 'next/image'
 import { useReveal, reveal } from './useReveal'
 import { stars } from '../data/stars'
+import { day } from '../data/dates'
 
 // Letterboxd posters are 2:3.
 const poster = { width: 600, height: 900 }
-
-// `watched` is a plain YYYY-MM-DD day, so read it in UTC to keep it the same day everywhere.
-const day = (watched) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-    .format(new Date(`${watched}T00:00:00Z`))
 
 // Rating, like and rewatch, then the day it was watched.
 const Details = ({ rating, liked, rewatch, watched }) => (

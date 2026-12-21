@@ -1,5 +1,8 @@
 // Everything shown on the home page lives here — swap the placeholders for your own details.
 
+// Journal entries live in journal.js; the journal tile counts them.
+import { posts as journal } from './journal'
+
 export const profile = {
     name: 'James Le Tien',
     role: 'Software engineer',
@@ -28,9 +31,6 @@ export const books = [
     { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, genres: ['non-fiction'], size: [198, 129, 8] },
     { title: 'Fight Right', author: 'Julie Schwartz Gottman & John Gottman', cover: '/cover-fight-right-hq.jpg', tbr: true, genres: ['non-fiction', 'psychology'], size: [234, 155, 25] },
 ]
-
-// Journal entries — the journal tile counts these.
-export const journal = []
 
 // Books started but not finished; the reading tile counts them and fans their covers out from behind its own.
 const onTheGo = books.filter((book) => !book.tbr && !book.read)
