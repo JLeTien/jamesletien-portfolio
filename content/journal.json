@@ -1,153 +1,151 @@
 [
   {
-    "slug": "what-shipping-a-side-project-taught-me",
-    "title": "What shipping a side project taught me",
+    "slug": "when-anyone-can-build",
+    "title": "When anyone can build, taste is what’s left",
     "category": "tech",
-    "date": "2026-12-14",
-    "summary": "Placeholder. A few lessons from taking something from an idea to something people can actually use.",
+    "date": "2026-12-21",
+    "summary": "Placeholder. Software is getting easier to make with every new model. What that means for engineers like me, and why the ones who stand out will be the ones with taste.",
     "draft": true,
     "body": [
-      "Placeholder. Open with the moment or question that made you want to write this.",
+      "Placeholder. Open with what you saw Astra 6.3 do when it came out, and how it felt to watch as a software engineer.",
       {
-        "heading": "Where it started"
+        "heading": "Building keeps getting easier"
       },
-      "Placeholder. Set the scene: what you were building, and why.",
+      "Placeholder. How each new model has made writing software quicker and cheaper, and what that’s already changed in your own work.",
       {
-        "heading": "What I got wrong"
+        "heading": "From engineer to owner"
       },
-      "Placeholder. The mistakes are usually the most useful part to read.",
+      "Placeholder. Why you think engineers are turning into something closer to product managers: people who own a product from the first idea through to launch and beyond.",
       {
-        "list": [
-          "Placeholder lesson one",
-          "Placeholder lesson two",
-          "Placeholder lesson three"
-        ]
+        "heading": "Who has taste"
       },
+      "Placeholder. When anyone can build, what makes a product stand out. What taste means to you, and whether it can be learned.",
       {
-        "heading": "What I’d do next time"
+        "heading": "The next big hit"
       },
-      "Placeholder. Close with what you’d tell someone starting the same thing."
+      "Placeholder. Your bet on where the industry goes next."
     ]
   },
   {
-    "slug": "on-arguing-well",
-    "title": "On arguing well",
-    "category": "relationships",
-    "date": "2026-11-30",
-    "summary": "Placeholder. Notes on disagreeing with people you care about without it turning into a fight.",
+    "slug": "measuring-2027-differently",
+    "title": "Measuring 2027 differently",
+    "category": "ideas",
+    "date": "2026-12-21",
+    "summary": "Placeholder. In a world afraid of being left behind, my goals for the year ahead, measured by the value I bring to myself and the people around me rather than status or money.",
     "draft": true,
     "body": [
-      "Placeholder. Start with what got you thinking about this.",
+      "Placeholder. Start with the feeling of being left behind, and where you notice it most.",
       {
-        "quote": "Placeholder. A line from something you read that stuck with you.",
-        "by": "Author, Book"
+        "heading": "What everyone seems to be chasing"
       },
-      "Placeholder. What the idea is, in your own words.",
+      "Placeholder. Status, money and keeping up, and what chasing them has cost you, or the people around you.",
       {
-        "heading": "Trying it out"
+        "heading": "A different measure"
       },
-      "Placeholder. What happened when you put it into practice."
+      "Placeholder. What it means to find value in what you do: for yourself, and for the people around you.",
+      {
+        "heading": "My goals for 2027"
+      },
+      {
+        "list": [
+          "Placeholder goal one",
+          "Placeholder goal two",
+          "Placeholder goal three"
+        ]
+      },
+      "Placeholder. How you’ll know, at the end of 2027, whether it was a good year."
+    ]
+  },
+  {
+    "slug": "the-ladder-with-no-top",
+    "title": "The ladder with no top",
+    "category": "ideas",
+    "date": "2026-12-21",
+    "summary": "Placeholder. Why we chase status, why reaching the next rung never seems to be enough, and what might be worth climbing for instead.",
+    "draft": true,
+    "body": [
+      "Placeholder. A moment when you caught yourself chasing status.",
+      {
+        "heading": "Why we want it"
+      },
+      "Placeholder. Where the urge comes from. Status Anxiety is a good place to start.",
+      {
+        "quote": "Placeholder. A line from Status Anxiety, or something else you’ve read, that frames it.",
+        "by": "Alain de Botton"
+      },
+      {
+        "heading": "Why it’s never enough"
+      },
+      "Placeholder. Why each rung only shows you the next one.",
+      {
+        "heading": "What I’d rather climb for"
+      },
+      "Placeholder. Where you’ve landed on it, for now."
+    ]
+  },
+  {
+    "slug": "love-with-endless-options",
+    "title": "Love, with endless options",
+    "category": "relationships",
+    "date": "2026-12-21",
+    "summary": "Placeholder. My take on modern relationships: how we meet, what we expect from each other, and what it takes to stay.",
+    "draft": true,
+    "body": [
+      "Placeholder. What got you thinking about modern relationships.",
+      {
+        "heading": "How we meet now"
+      },
+      "Placeholder. Apps, choice, and what changes when there always seems to be someone else.",
+      {
+        "heading": "What we expect from each other"
+      },
+      "Placeholder. What people want from a partner today, and whether that’s fair.",
+      {
+        "heading": "What makes it last"
+      },
+      "Placeholder. What you’ve learnt about staying, from your own relationships or the ones around you."
     ]
   },
   {
     "slug": "the-year-in-world-news",
-    "title": "The year in world news, and what stayed with me",
+    "title": "2026: the stories that stayed with me",
     "category": "world",
-    "date": "2026-11-12",
-    "summary": "Placeholder. The stories from around the world I kept coming back to, and why.",
+    "date": "2026-12-21",
+    "summary": "Placeholder. The news from around the world this year that I kept coming back to, and why.",
     "draft": true,
     "body": [
       "Placeholder. A short introduction to the year as you saw it.",
       {
         "heading": "The first story"
       },
-      "Placeholder. What happened, and what you took from it.",
+      "Placeholder. What happened, and why it stayed with you.",
       {
         "heading": "The second story"
       },
-      "Placeholder. What happened, and what you took from it."
-    ],
-    "sources": [
+      "Placeholder. What happened, and why it stayed with you.",
       {
-        "label": "Placeholder source",
-        "href": "https://example.com"
-      }
+        "heading": "The third story"
+      },
+      "Placeholder. What happened, and why it stayed with you.",
+      {
+        "heading": "What the year taught me"
+      },
+      "Placeholder. What, if anything, links them."
     ]
   },
   {
-    "slug": "how-i-read-the-news",
-    "title": "How I try to read the news",
-    "category": "politics",
-    "date": "2026-10-21",
-    "summary": "Placeholder. How I try to follow politics without just hearing what I already think.",
+    "slug": "unsent",
+    "title": "A letter I won’t send",
+    "category": "relationships",
+    "date": "2026-12-21",
+    "summary": "Placeholder. Some things I never got to say.",
     "draft": true,
+    "unlisted": true,
     "body": [
-      "Placeholder. Why this matters to you.",
-      {
-        "heading": "What I read"
-      },
-      {
-        "list": [
-          "Placeholder habit one",
-          "Placeholder habit two"
-        ]
-      },
-      {
-        "heading": "What I’ve stopped doing"
-      },
-      "Placeholder. Something you used to do and why you dropped it."
-    ],
-    "sources": [
-      {
-        "label": "Placeholder source",
-        "href": "https://example.com"
-      }
-    ]
-  },
-  {
-    "slug": "status-and-why-we-chase-it",
-    "title": "Status, and why we chase it",
-    "category": "ideas",
-    "date": "2026-09-08",
-    "summary": "Placeholder. Thinking out loud about ambition, comparison and what “enough” means.",
-    "draft": true,
-    "body": [
-      "Placeholder. The idea you want to explore.",
-      {
-        "quote": "Placeholder. A quote that frames it.",
-        "by": "Author"
-      },
-      "Placeholder. Where you’ve landed on it, for now."
-    ]
-  },
-  {
-    "slug": "films-that-stayed-with-me",
-    "title": "Films that stayed with me",
-    "category": "culture",
-    "date": "2026-07-19",
-    "summary": "Placeholder. The few films I keep thinking about long after watching them.",
-    "draft": true,
-    "body": [
-      "Placeholder. What makes a film stay with you.",
-      {
-        "list": [
-          "Placeholder film one",
-          "Placeholder film two",
-          "Placeholder film three"
-        ]
-      }
-    ]
-  },
-  {
-    "slug": "learning-in-public",
-    "title": "Learning in public",
-    "category": "tech",
-    "date": "2025-12-02",
-    "summary": "Placeholder. Why I’m writing any of this down, and what I hope to get out of it.",
-    "draft": true,
-    "body": [
-      "Placeholder. Why you started this journal.",
-      "Placeholder. What readers can expect from it."
+      "Placeholder. Write it as a letter, straight to them.",
+      "Placeholder. What you’re grateful for.",
+      "Placeholder. What you wish had gone differently.",
+      "Placeholder. What you hope for them now."
     ]
   }
 ]
