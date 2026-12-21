@@ -9,7 +9,7 @@ export default function JournalPage() {
       <PageHead title="Journal">
         <PageIntro description={
           <>
-            Ideas, and things I’ve learnt, on tech, relationships, the world and politics
+            Ideas, and things I’ve learnt, on tech, relationships, life, the world and politics
             <span className="mt-1 block">
               Inspired by my friend{" "}
               <a href="https://www.jaydenteo.com/blog" target="_blank" rel="noopener noreferrer"

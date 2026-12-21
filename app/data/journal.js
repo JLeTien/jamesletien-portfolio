@@ -24,6 +24,7 @@
 export const categories = [
     { key: 'tech', label: 'Tech', tape: 'rgb(37 99 235 / 0.32)' },
     { key: 'relationships', label: 'Relationships', tape: 'rgb(225 29 72 / 0.28)' },
+    { key: 'life', label: 'Life', tape: 'rgb(101 163 13 / 0.32)' },
     { key: 'world', label: 'World', tape: 'rgb(5 150 105 / 0.3)' },
     { key: 'politics', label: 'Politics', tape: 'rgb(217 119 6 / 0.34)' },
     { key: 'ideas', label: 'Ideas', tape: 'rgb(124 58 237 / 0.28)' },
