@@ -18,13 +18,14 @@
 //
 // Reading time is worked out from the body, and entries are sorted newest first, so order here doesn't matter.
 
+// `tape` is the colour of the strip of tape that pins an entry in that category to the Journal page.
 export const categories = [
-    { key: 'tech', label: 'Tech' },
-    { key: 'relationships', label: 'Relationships' },
-    { key: 'world', label: 'World' },
-    { key: 'politics', label: 'Politics' },
-    { key: 'ideas', label: 'Ideas' },
-    { key: 'culture', label: 'Culture' },
+    { key: 'tech', label: 'Tech', tape: 'rgb(37 99 235 / 0.32)' },
+    { key: 'relationships', label: 'Relationships', tape: 'rgb(225 29 72 / 0.28)' },
+    { key: 'world', label: 'World', tape: 'rgb(5 150 105 / 0.3)' },
+    { key: 'politics', label: 'Politics', tape: 'rgb(217 119 6 / 0.34)' },
+    { key: 'ideas', label: 'Ideas', tape: 'rgb(124 58 237 / 0.28)' },
+    { key: 'culture', label: 'Culture', tape: 'rgb(13 148 136 / 0.3)' },
 ]
 
 const entries = [

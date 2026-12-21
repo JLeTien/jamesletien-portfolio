@@ -6,83 +6,89 @@ import { useReveal, reveal } from './useReveal'
 import { categories, categoryLabel } from '../data/journal'
 import { day } from '../data/dates'
 
+// Entries are notes taped up by hand: each is tilted a little, sized and placed a little differently,
+// and pinned with tape in its category's colour. These lists repeat down the page, so no two neighbours match.
+const tilts = [-1.4, 0.9, -0.5, 1.6, -1, 0.4, 1.2, -1.7, 0.7]
+const widths = [1, 0.84, 0.92, 0.78, 0.9, 0.96, 0.82]
+const aligns = ['left', 'right', 'center', 'right', 'left', 'center']
+// tape across the top, or over a corner
+const tapes = [
+    'top-[-12px] left-1/2 -translate-x-1/2 rotate-[-3deg]',
+    'top-[-8px] left-[-18px] rotate-[-38deg]',
+    'top-[-12px] left-[38%] rotate-[4deg]',
+    'top-[-8px] right-[-18px] rotate-[36deg]',
+]
+// some notes are on Hobonichi grid paper (every fourth, so they land in different columns)
+const grid = '[background-image:linear-gradient(rgb(0_0_0/0.05)_1px,transparent_1px),linear-gradient(90deg,rgb(0_0_0/0.05)_1px,transparent_1px)] [background-size:14px_14px]'
+
+// Columns of different widths, each starting lower than the last, like the home page's wall.
+const wide = [{ grow: 5, offset: 0 }, { grow: 4, offset: 110 }, { grow: 4, offset: 44 }]
+
+const tapeColour = (key) => categories.find((category) => category.key === key)?.tape ?? 'rgb(0 0 0 / 0.12)'
+
 const Draft = ({ draft }) => draft
     ? <span className='ml-2 inline-block rounded-full bg-step px-2 py-0.5 align-middle text-[11px] leading-none font-normal tracking-normal text-muted'>Placeholder</span>
     : null
 
-// Category, date and reading time, in one quiet line.
-const Meta = ({ category, date, minutes, className = '' }) => (
-    <p className={`flex flex-wrap gap-x-2.5 text-[13px] leading-[1.4] text-muted ${className}`}>
-        <span className='text-ink'>{categoryLabel(category)}</span>
-        <time dateTime={date}>{day(date)}</time>
-        <span>{minutes} min read</span>
-    </p>
-)
+// One entry as a note. The latest gets a stamp and a bigger title.
+const Note = ({ post, index, latest }) => {
+    const align = { left: 'mr-auto', right: 'ml-auto' }[aligns[index % aligns.length]] ?? 'mx-auto'
+    return (
+        <li className={`${reveal} ${align}`} style={{ width: `${(latest ? 1 : widths[index % widths.length]) * 100}%` }}>
+            <Link href={`/journal/${post.slug}`}
+            className={`group relative block rounded-[2px] bg-white px-[clamp(20px,2vw,30px)] pt-7 pb-6 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_14px_30px_-18px_rgb(0_0_0/0.28)]
+            [rotate:var(--tilt)] transition-[rotate,translate,box-shadow] duration-300 ease-out hover:[rotate:0deg] hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_22px_40px_-20px_rgb(0_0_0/0.35)]
+            focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none ${index % 4 === 2 ? grid : ''}`}
+            style={{ '--tilt': `${tilts[index % tilts.length]}deg` }}>
+                <span aria-hidden='true' className={`absolute h-6 w-[72px] ${tapes[index % tapes.length]}`} style={{ background: tapeColour(post.category) }}/>
 
-// The newest entry (in the chosen category), large, with its summary.
-const Latest = ({ post }) => (
-    <Link href={`/journal/${post.slug}`} className='group block border-b border-step pb-12'>
-        <p className='mb-4 text-[13px] leading-[1.4] text-muted'>Latest</p>
-        <h2 className='max-w-[22ch] text-[clamp(1.75rem,1.2rem+1.8vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em]'>
-            <span className='underline decoration-transparent decoration-2 underline-offset-[6px] transition-[text-decoration-color] group-hover:decoration-blue-600'>{post.title}</span>
-            <Draft draft={post.draft}/>
-        </h2>
-        <p className='mt-4 max-w-[38rem] text-[15px] leading-[1.6] text-muted'>{post.summary}</p>
-        <Meta {...post} className='mt-5'/>
-    </Link>
-)
+                <p className='flex flex-wrap items-baseline gap-x-2.5 text-[12px] leading-[1.4] text-muted'>
+                    <span className='font-medium tracking-[0.04em] text-ink uppercase'>{categoryLabel(post.category)}</span>
+                    <time dateTime={post.date}>{day(post.date)}</time>
+                    {latest && <span className='ml-auto rotate-[-4deg] rounded-[3px] border border-blue-600 px-1.5 text-[11px] font-medium tracking-[0.06em] text-blue-600 uppercase'>Latest</span>}
+                </p>
 
-// One row per entry: the date on the left on wide screens, then the title and summary, then the category.
-const Row = ({ post }) => (
-    <li className={reveal}>
-        <Link href={`/journal/${post.slug}`}
-        className='group grid gap-x-[clamp(16px,2.5vw,40px)] gap-y-2 border-b border-step py-6 min-[900px]:grid-cols-[9rem_minmax(0,1fr)_10rem]'>
-            <time dateTime={post.date} className='hidden pt-1 text-[13px] leading-[1.4] text-muted min-[900px]:block'>{day(post.date)}</time>
-            <div className='min-w-0'>
-                <h3 className='text-[clamp(1.125rem,1rem+0.4vw,1.375rem)] leading-[1.25] font-medium tracking-[-0.015em]'>
-                    <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'>{post.title}</span>
+                <h2 className={`mt-3 font-medium ${latest
+                    ? 'text-[clamp(1.75rem,1.2rem+1.6vw,2.6rem)] leading-[1.06] tracking-[-0.03em]'
+                    : 'text-[clamp(1.2rem,1.05rem+0.5vw,1.5rem)] leading-[1.2] tracking-[-0.02em]'}`}>
+                    <span className='underline decoration-transparent decoration-2 underline-offset-[5px] transition-[text-decoration-color] group-hover:decoration-blue-600'>{post.title}</span>
                     <Draft draft={post.draft}/>
-                </h3>
-                <p className='mt-1.5 max-w-[38rem] text-[13px] leading-[1.5] text-muted'>{post.summary}</p>
-            </div>
-            {/* on phones the date joins the category and reading time below the summary */}
-            <Meta {...post} className='min-[900px]:hidden'/>
-            <p className='hidden pt-1 text-right text-[13px] leading-[1.4] min-[900px]:block'>
-                {categoryLabel(post.category)} <span className='block text-muted'>{post.minutes} min read</span>
-            </p>
-        </Link>
-    </li>
-)
+                </h2>
 
-const Year = ({ year, posts }) => {
+                <p className={`mt-3 text-muted ${latest ? 'text-[15px] leading-[1.6]' : 'text-[13px] leading-[1.5]'}`}>{post.summary}</p>
+                <p className='mt-4 text-[12px] leading-[1.4] text-muted'>{post.minutes} min read →</p>
+            </Link>
+        </li>
+    )
+}
+
+const Column = ({ notes, className = '', style }) => {
     const ref = useReveal()
     return (
-        <section aria-labelledby={`journal-${year}`}>
-            <h2 id={`journal-${year}`} className='flex items-baseline gap-2 border-b border-step pb-3 text-[13px] leading-[1.4] font-medium'>
-                {year} <span className='font-normal text-muted'>{posts.length}</span>
-            </h2>
-            <ul ref={ref}>{posts.map((post) => <Row key={post.slug} post={post}/>)}</ul>
-        </section>
+        <ul ref={ref} className={`flex min-w-0 flex-col gap-[clamp(40px,4.5vw,72px)] ${className}`} style={style}>
+            {notes.map(({ post, index }) => <Note key={post.slug} post={post} index={index} latest={index === 0}/>)}
+        </ul>
     )
 }
 
 const JournalList = ({ posts: allPosts }) => {
     const [category, setCategory] = useState(null)  // a key from `categories`, or null for every entry
     const posts = category ? allPosts.filter((post) => post.category === category) : allPosts
-    const [latest, ...rest] = posts
-    const years = [...new Set(rest.map((post) => post.date.slice(0, 4)))]
-        .map((year) => ({ year, posts: rest.filter((post) => post.date.startsWith(year)) }))
+    const notes = posts.map((post, index) => ({ post, index }))
+    // dealt across the columns left to right, so the newest entries sit along the top
+    const columns = wide.map((_, i) => notes.filter(({ index }) => index % wide.length === i))
     const filters = [{ key: null, label: 'All' }, ...categories]
         .map((filter) => ({ ...filter, count: filter.key ? allPosts.filter((post) => post.category === filter.key).length : allPosts.length }))
         .filter((filter) => filter.count > 0)
     return (
-        <section aria-label='Entries' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-            <div role='group' aria-label='Category' className='mb-12 flex flex-wrap gap-x-5 gap-y-2 text-[13px] leading-[1.4]'>
+        <section aria-label='Entries' className='overflow-x-clip px-[clamp(16px,5.5vw,88px)] pb-28'>
+            <div role='group' aria-label='Category' className='mb-14 flex flex-wrap gap-x-5 gap-y-2 text-[13px] leading-[1.4]'>
                 {filters.map(({ key, label, count }) => {
                     const active = category === key
                     return (
                         <button key={label} type='button' aria-pressed={active} onClick={() => setCategory(key)}
                         className={`flex items-baseline gap-1.5 transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                            {key && <span aria-hidden='true' className='inline-block h-2.5 w-3.5 rotate-[-6deg] self-center' style={{ background: tapeColour(key) }}/>}
                             <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-4' : ''}>{label}</span>
                             <span className='text-muted'>{count}</span>
                         </button>
@@ -90,13 +96,17 @@ const JournalList = ({ posts: allPosts }) => {
                 })}
             </div>
 
-            {latest
-                ? <Latest post={latest}/>
-                : <p className='text-[13px] leading-[1.4] text-muted'>Nothing written yet.</p>}
+            {posts.length === 0 && <p className='text-[13px] leading-[1.4] text-muted'>Nothing written yet.</p>}
 
-            {/* keyed by category so a new filter replays the reveal for the rows it shows */}
-            <div key={category ?? 'all'} className='mt-14 grid gap-14'>
-                {years.map(({ year, posts }) => <Year key={year} year={year} posts={posts}/>)}
+            {/* keyed by category so a new filter replays the reveal for the notes it shows */}
+            <div key={category ?? 'all'}>
+                <div className='hidden items-start gap-[clamp(28px,4vw,68px)] min-[900px]:flex'>
+                    {columns.map((column, i) => (
+                        <Column key={i} notes={column} style={{ flex: `${wide[i].grow} 1 0`, marginTop: wide[i].offset }}/>
+                    ))}
+                </div>
+                {/* phones get one column, the notes still swinging left and right */}
+                <Column notes={notes} className='min-[900px]:hidden'/>
             </div>
         </section>
     )
