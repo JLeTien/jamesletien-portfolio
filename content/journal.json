@@ -107,6 +107,39 @@
     ]
   },
   {
+    "slug": "lonely-or-out-of-practice",
+    "title": "Lonely, or out of practice?",
+    "category": "relationships",
+    "date": "2026-12-21",
+    "summary": "Placeholder. My thoughts on NOW’s take on the “male loneliness epidemic”, and what the debate says about where dating between men and women is heading.",
+    "draft": true,
+    "body": [
+      "Placeholder. Start with what made you read the article, and your first reaction to it.",
+      {
+        "heading": "What the article argues"
+      },
+      "Placeholder. Sum it up in your own words: that there isn’t a loneliness epidemic only men face (it cites a 2025 Pew survey with similar numbers for men and women), that many men lack the social skills and support intimacy takes, and that women are neither the cause nor the fix. Check these against the piece before you publish.",
+      {
+        "heading": "Where I agree"
+      },
+      "Placeholder. The parts that ring true, from your own life or the people around you.",
+      {
+        "heading": "Where I’d push back"
+      },
+      "Placeholder. What you think it misses or gets wrong.",
+      {
+        "heading": "Where dating goes from here"
+      },
+      "Placeholder. What the debate says about the future of relationships between men and women, and what you’d tell a friend who feels lonely."
+    ],
+    "sources": [
+      {
+        "label": "A new era of dating: what the male loneliness epidemic discourse signals about the future of heterosexual romance (NOW)",
+        "href": "https://now.org/blog/a-new-era-of-dating-what-the-male-loneliness-epidemic-discourse-signals-about-the-future-of-heterosexual-romance/"
+      }
+    ]
+  },
+  {
     "slug": "the-year-in-world-news",
     "title": "2026: the stories that stayed with me",
     "category": "world",
