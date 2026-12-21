@@ -184,7 +184,7 @@ export const journal = {
     label: 'Journal',
     itemName: 'entry',
     title: (entry) => entry.title || 'Untitled entry',
-    detail: (entry) => [entry.date, categories.find((c) => c.key === entry.category)?.label, entry.draft && 'Placeholder'].filter(Boolean).join(' · '),
+    detail: (entry) => [entry.date, categories.find((c) => c.key === entry.category)?.label, entry.draft && 'Placeholder', entry.unlisted && 'Unlisted'].filter(Boolean).join(' · '),
     newItem: () => ({ slug: '', title: '', category: categories[0].key, date: today(), summary: '', body: [''] }),
     // the list in the file is kept newest first, like the Journal page
     tidy: (list) => list
@@ -200,6 +200,7 @@ export const journal = {
         { key: 'sources', label: 'Further reading', type: 'list', itemName: 'Link', newItem: () => ({ label: '', href: '' }), itemTitle: (s) => s.label,
             fields: [{ key: 'label', label: 'Name', keep: true }, { key: 'href', label: 'Link', type: 'url', keep: true, placeholder: 'https://' }] },
         { key: 'draft', label: 'Placeholder (not written yet)', type: 'checkbox' },
+        { key: 'unlisted', label: 'Unlisted (only people with the link)', type: 'checkbox' },
         { key: 'slug', label: 'Address', lowercase: true, hint: 'The end of its link, like on-arguing-well. Left empty, it’s made from the title.' },
     ],
     check: (list) => [

@@ -15,6 +15,8 @@
 //   updated   the day it was last changed, 'YYYY-MM-DD', shown beside the date
 //   sources   links for further reading: [{ label: 'Name of the piece', href: 'https://…' }]
 //   draft     true marks it as a placeholder; take it off once the entry is written
+//   unlisted  true gives it a page but leaves it off the Journal page, the home tile's count and links from other
+//             entries, and asks search engines not to list it: only someone you send the link to will find it
 //
 // Reading time is worked out from the body, and entries are sorted newest first, so order here doesn't matter.
 
@@ -37,8 +39,12 @@ const words = (block) => typeof block === 'string'
     : [block.heading, block.quote, block.by, ...(block.list ?? [])].filter(Boolean).join(' ')
 const readingMinutes = (body) => Math.max(1, Math.round(body.map(words).join(' ').split(/\s+/).length / 220))
 
-export const posts = entries
+// Every entry, unlisted ones included, newest first. Only an entry's own page uses this.
+export const everyPost = entries
     .map((entry) => ({ ...entry, minutes: readingMinutes(entry.body) }))
     .sort((a, b) => b.date.localeCompare(a.date))
+
+// The entries anyone browsing the site can find.
+export const posts = everyPost.filter((entry) => !entry.unlisted)
 
 export const categoryLabel = (key) => categories.find((category) => category.key === key)?.label ?? key

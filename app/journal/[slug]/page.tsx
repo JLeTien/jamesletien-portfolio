@@ -3,20 +3,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHead from "../../components/PageHead";
 import PageIntro from "../../components/PageIntro";
-import { posts, categoryLabel } from "../../data/journal";
+import { posts, everyPost, categoryLabel } from "../../data/journal";
 import { day } from "../../data/dates";
 
 type Block = string | { heading?: string; quote?: string; by?: string; list?: string[] };
-type Post = (typeof posts)[number] & { updated?: string; sources?: { label: string; href: string }[] };
+type Post = (typeof posts)[number] & { updated?: string; sources?: { label: string; href: string }[]; unlisted?: boolean };
 
 export function generateStaticParams() {
-  return posts.map(({ slug }) => ({ slug }));
+  return everyPost.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/journal/[slug]">) {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
-  return post ? { title: `${post.title} · james le tien | swe`, description: post.summary } : {};
+  const post: Post | undefined = everyPost.find((p) => p.slug === slug);
+  if (!post) return {};
+  // an unlisted entry asks search engines to leave it out
+  return { title: `${post.title} · james le tien | swe`, description: post.summary, ...(post.unlisted && { robots: { index: false, follow: false } }) };
 }
 
 const underline = "underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600";
@@ -81,14 +83,14 @@ function EntryLink({ post, label }: { post: Post; label?: string }) {
 
 async function Entry({ params }: Pick<PageProps<"/journal/[slug]">, "params">) {
   const { slug } = await params;
-  const index = posts.findIndex((p) => p.slug === slug);
-  if (index === -1) notFound();
+  const post: Post | undefined = everyPost.find((p) => p.slug === slug);
+  if (!post) notFound();
 
-  const post: Post = posts[index];
-  // posts run newest first, so the one before this in the list is newer
-  const newer: Post | undefined = posts[index - 1];
-  const older: Post | undefined = posts[index + 1];
-  const related = posts.filter((p) => p.category === post.category && p.slug !== post.slug).slice(0, 3);
+  // posts run newest first, so the one before this in the list is newer; an unlisted entry links to nothing else
+  const index = posts.findIndex((p) => p.slug === slug);
+  const newer: Post | undefined = index === -1 ? undefined : posts[index - 1];
+  const older: Post | undefined = index === -1 ? undefined : posts[index + 1];
+  const related = post.unlisted ? [] : posts.filter((p) => p.category === post.category && p.slug !== post.slug).slice(0, 3);
 
   const facts = [
     { label: "Category", value: categoryLabel(post.category) },
