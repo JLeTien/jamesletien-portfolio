@@ -90,10 +90,10 @@ const ShelfBook = ({ book, mm, onOpen }) => {
                     : <span className='absolute inset-0 bg-step [backface-visibility:hidden] [transform:translateZ(calc(var(--d)/2))]'/>}
 
                 <div aria-hidden='true'
-                className='absolute top-0 left-0 flex h-full w-[var(--d)] items-center justify-between overflow-hidden pt-6 pb-6 [writing-mode:vertical-rl] [backface-visibility:hidden] [transform:rotateY(-90deg)_translateZ(calc(var(--d)/2))]'
-                style={{ background: `linear-gradient(to right, rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.08) 35%, rgb(0 0 0 / 0.12)), ${spine}`, color: spineText }}>
-                    <span className='max-h-full shrink-0 truncate leading-none font-medium tracking-[0.01em]' style={{ fontSize: titleSize }}>{title}</span>
-                    {depth >= 20 && <span className='mt-4 min-h-0 truncate text-[10px] leading-none opacity-75'>{author}</span>}
+                className='paperback absolute top-0 left-0 flex h-full w-[var(--d)] items-center justify-between overflow-hidden pt-6 pb-6 [writing-mode:vertical-rl] [backface-visibility:hidden] [transform:rotateY(-90deg)_translateZ(calc(var(--d)/2))]'
+                style={{ backgroundColor: spine, color: spineText }}>
+                    <span className='relative z-[1] max-h-full shrink-0 truncate leading-none font-medium tracking-[0.01em]' style={{ fontSize: titleSize }}>{title}</span>
+                    {depth >= 20 && <span className='relative z-[1] mt-4 min-h-0 truncate text-[10px] leading-none opacity-75'>{author}</span>}
                 </div>
             </div>
         </li>
