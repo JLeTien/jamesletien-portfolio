@@ -37,6 +37,7 @@ const onTheGo = books.filter((book) => !book.tbr && !book.read)
 // For a book, set `pages` to [left, right] photos of it open and the cover will swing open on hover.
 // `ribbons` are optional bookmarks: [one hanging from the spine, as wide as the open spread;
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
+// `column` is which of the three desktop columns the tile hangs in (0 left, 1 middle, 2 right).
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left' or 'right'.
 // On phones the wall is one column, and `mobile` overrides `width` and `align` there.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.

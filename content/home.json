@@ -19,6 +19,7 @@
       "detail": "space grey, m2, 16gb",
       "section": "Projects",
       "note": "what I’ve built",
+      "column": 0,
       "mobile": {
         "width": 0.85,
         "align": "left"
@@ -29,12 +30,13 @@
       "image": "/listening-cover.jpg",
       "record": "/vinyl-never-enough.png",
       "ratio": 1,
-      "width": 0.85,
+      "width": 0.74,
       "align": "left",
       "object": "Never Enough",
       "detail": "daniel caesar",
       "section": "Listening",
       "note": "on repeat",
+      "column": 1,
       "mobile": {
         "width": 0.62,
         "align": "left"
@@ -50,6 +52,7 @@
       "detail": "natural titanium",
       "section": "Moments captured",
       "note": "à travers les yeux de James",
+      "column": 2,
       "mobile": {
         "width": 0.7,
         "align": "right"
@@ -67,10 +70,11 @@
         "/journal-ribbon-black.png"
       ],
       "ratio": 2.01,
-      "width": 0.33,
+      "width": 0.38,
       "object": "Hobonichi Techo Weeks",
       "detail": "black argyle",
       "section": "Journal",
+      "column": 0,
       "mobile": {
         "width": 0.36,
         "align": "left"
@@ -81,11 +85,12 @@
       "image": "/card-holder.png",
       "tucked": "/id-card.png",
       "ratio": 0.73,
-      "width": 0.6,
+      "width": 0.56,
       "object": "Card holder",
       "detail": "thom browne, pebble grain",
       "section": "About",
       "note": "who I am",
+      "column": 1,
       "mobile": {
         "width": 0.58,
         "align": "right"
@@ -95,10 +100,11 @@
       "href": "/reading",
       "image": "/cover-i-who-have-never-known-men.webp",
       "ratio": 1.524,
-      "width": 0.5,
+      "width": 0.48,
       "object": "I Who Have Never Known Men",
       "detail": "jacqueline harpman",
       "section": "Reading",
+      "column": 2,
       "mobile": {
         "width": 0.48,
         "align": "left"
@@ -114,6 +120,7 @@
       "detail": "pop mart blind box",
       "section": "Collection",
       "note": "figures I’ve collected",
+      "column": 1,
       "mobile": {
         "width": 0.44,
         "align": "right"

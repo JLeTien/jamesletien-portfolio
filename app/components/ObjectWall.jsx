@@ -7,14 +7,15 @@ import ObjectTile from './ObjectTile'
 // It comes from the feed, so it changes whenever I log a film; with nothing logged there's no tile.
 const filmsTile = ([latest, ...earlier]) => latest && {
     href: '/films', image: latest.poster, spread: earlier.map((film) => film.poster).filter(Boolean).slice(0, 3), ratio: 1.5,
-    width: 0.42, align: 'left', object: latest.title, detail: [latest.year, latest.rating != null && stars(latest.rating)].filter(Boolean).join(', '),
+    width: 0.38, column: 2, object: latest.title, detail: [latest.year, latest.rating != null && stars(latest.rating)].filter(Boolean).join(', '),
     section: 'Films', note: 'latest watch', mobile: { width: 0.46, align: 'left' },
 }
 
-// Deal tiles across columns left to right, keeping their original order for the arrival animation.
+// On desktop each tile sits in the column its `column` sets (0 to 2), so the wall can be arranged by hand;
+// a tile without one is dealt in turn. Tiles keep their original order for the arrival animation.
 const toColumns = (objects, count) => {
     const columns = Array.from({ length: count }, () => [])
-    objects.forEach((tile, index) => columns[index % count].push({ tile, index }))
+    objects.forEach((tile, index) => columns[count > 1 && tile.column != null ? tile.column % count : index % count].push({ tile, index }))
     return columns
 }
 
