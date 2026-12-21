@@ -18,10 +18,15 @@ const readBook = async (book) => {
         const spine = book.spine ?? '#e8e8ed'
         return { ...book, width: 2, height: 3, spine, spineText: textOn(spine) }
     }
-    const image = sharp(path.join(process.cwd(), 'public', book.cover))
-    const [{ width, height }, { dominant }] = await Promise.all([image.metadata(), image.stats()])
-    const spine = book.spine ?? hex(dominant)
-    return { ...book, width, height, spine, spineText: textOn(spine) }
+    try {
+        const image = sharp(path.join(process.cwd(), 'public', book.cover))
+        const [{ width, height }, { dominant }] = await Promise.all([image.metadata(), image.stats()])
+        const spine = book.spine ?? hex(dominant)
+        return { ...book, width, height, spine, spineText: textOn(spine) }
+    } catch {
+        // a cover path that doesn't lead to an image (say, a typo in the editor) shows a blank cover, not a broken build
+        return readBook({ ...book, cover: undefined })
+    }
 }
 
 // Finished books first, then the ones on the go, then the ones still to read; list order is kept within each.

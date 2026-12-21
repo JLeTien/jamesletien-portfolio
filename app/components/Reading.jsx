@@ -4,19 +4,13 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { useReveal, reveal } from './useReveal'
 import BookDetails, { Progress } from './BookDetails'
+import { genres } from '../data/genres'
 
 const views = [
     { key: 'covers', label: 'Covers' },
     { key: 'shelf', label: 'Shelf' },
 ]
 
-// Filters for a book's `genres`. A book can have several, so one may show up under more than one.
-const genres = [
-    { key: 'fiction', label: 'Fiction' },
-    { key: 'non-fiction', label: 'Non-fiction' },
-    { key: 'psychology', label: 'Psychology' },
-    { key: 'philosophy', label: 'Philosophy' },
-]
 
 // The page is split into these, in this order; each book belongs to the first whose test it passes.
 const stages = [

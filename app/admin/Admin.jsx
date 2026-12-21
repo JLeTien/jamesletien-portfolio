@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Editor from './Editor'
+import { primary } from './buttons'
 
 const errors = {
     setup: 'Sign-in isn’t set up yet: the environment variables listed in app/api/admin/auth.js are missing.',
@@ -9,10 +11,6 @@ const errors = {
     github: 'GitHub didn’t accept the sign-in. Try again.',
     'not-allowed': 'That GitHub account can’t edit this site.',
 }
-
-export const button = 'inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium transition-colors disabled:opacity-50'
-export const primary = `${button} bg-ink text-white hover:bg-black`
-export const secondary = `${button} bg-step text-ink hover:bg-[#dcdce1]`
 
 const SignIn = ({ configured, error }) => (
     <div className='max-w-[26rem]'>
@@ -30,7 +28,7 @@ const SignIn = ({ configured, error }) => (
     </div>
 )
 
-export const SignOut = () => (
+const SignOut = () => (
     <form action='/api/admin/logout' method='post'>
         <button type='submit' className='text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600'>Sign out</button>
     </form>
@@ -52,10 +50,13 @@ const Admin = () => {
     if (!state) return <p className='text-[15px] text-muted'>Loading…</p>
     if (!state.login) return <SignIn configured={state.configured} error={error}/>
     return (
-        <div className='flex flex-wrap items-baseline justify-between gap-4'>
-            <h1 className='text-[clamp(2rem,1.2rem+2.6vw,3.75rem)] leading-none font-medium tracking-[-0.04em]'>Editor</h1>
-            <p className='flex items-baseline gap-4 text-[13px] text-muted'>Signed in as {state.login} <SignOut/></p>
-        </div>
+        <>
+            <div className='mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2'>
+                <h1 className='text-[clamp(2rem,1.2rem+2.6vw,3.75rem)] leading-none font-medium tracking-[-0.04em]'>Editor</h1>
+                <p className='flex items-baseline gap-4 text-[13px] text-muted'>Signed in as {state.login} <SignOut/></p>
+            </div>
+            <Editor/>
+        </>
     )
 }
 
