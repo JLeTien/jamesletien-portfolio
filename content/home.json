@@ -1,0 +1,123 @@
+{
+  "profile": {
+    "name": "James Le Tien",
+    "role": "Software engineer",
+    "location": "Australia",
+    "current": "currently at Boeing Defence Australia",
+    "email": "jamesletien3@gmail.com",
+    "resume": "/James_LeTien_CV_2026.pdf"
+  },
+  "objects": [
+    {
+      "href": "/projects",
+      "image": "/laptop-14-closed.png",
+      "hoverImage": "/laptop-14-open-v2.png",
+      "ratio": 0.72,
+      "width": 0.95,
+      "align": "left",
+      "object": "MacBook Pro",
+      "detail": "space grey, m2, 16gb",
+      "section": "Projects",
+      "note": "what I’ve built",
+      "mobile": {
+        "width": 0.85,
+        "align": "left"
+      }
+    },
+    {
+      "href": "/listening",
+      "image": "/listening-cover.jpg",
+      "record": "/vinyl-never-enough.png",
+      "ratio": 1,
+      "width": 0.85,
+      "align": "left",
+      "object": "Never Enough",
+      "detail": "daniel caesar",
+      "section": "Listening",
+      "note": "on repeat",
+      "mobile": {
+        "width": 0.62,
+        "align": "left"
+      }
+    },
+    {
+      "href": "/photos",
+      "image": "/iphone-16-pro-max-landscape-v3.png",
+      "ratio": 0.485,
+      "width": 0.72,
+      "align": "right",
+      "object": "iPhone 16 Pro Max",
+      "detail": "natural titanium",
+      "section": "Moments captured",
+      "note": "à travers les yeux de James",
+      "mobile": {
+        "width": 0.7,
+        "align": "right"
+      }
+    },
+    {
+      "href": "/journal",
+      "image": "/journal-cover-v2.png",
+      "pages": [
+        "/journal-page-left.png",
+        "/journal-page-right.png"
+      ],
+      "ribbons": [
+        "/journal-ribbon-2.png",
+        "/journal-ribbon-black.png"
+      ],
+      "ratio": 2.01,
+      "width": 0.33,
+      "object": "Hobonichi Techo Weeks",
+      "detail": "black argyle",
+      "section": "Journal",
+      "mobile": {
+        "width": 0.36,
+        "align": "left"
+      }
+    },
+    {
+      "href": "/about",
+      "image": "/card-holder.png",
+      "tucked": "/id-card.png",
+      "ratio": 0.73,
+      "width": 0.6,
+      "object": "Card holder",
+      "detail": "thom browne, pebble grain",
+      "section": "About",
+      "note": "who I am",
+      "mobile": {
+        "width": 0.58,
+        "align": "right"
+      }
+    },
+    {
+      "href": "/reading",
+      "image": "/cover-i-who-have-never-known-men.webp",
+      "ratio": 1.524,
+      "width": 0.5,
+      "object": "I Who Have Never Known Men",
+      "detail": "jacqueline harpman",
+      "section": "Reading",
+      "mobile": {
+        "width": 0.48,
+        "align": "left"
+      }
+    },
+    {
+      "href": "/collection",
+      "image": "/hirono-le-petit-prince-box.png",
+      "shake": true,
+      "ratio": 1.271,
+      "width": 0.42,
+      "object": "Hirono × Le Petit Prince",
+      "detail": "pop mart blind box",
+      "section": "Collection",
+      "note": "figures I’ve collected",
+      "mobile": {
+        "width": 0.44,
+        "align": "right"
+      }
+    }
+  ]
+}

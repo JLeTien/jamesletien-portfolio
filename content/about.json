@@ -1,0 +1,9 @@
+{
+  "intro": "I’m James Le Tien, a Software Engineer based in Brisbane, Australia, passionate about building applications that make a real difference in people’s everyday lives.",
+  "paragraphs": [
+    "For the past two years I’ve worked in Java and C++ on UAVs and aerospace platforms, first at Insitu Pacific and now at Boeing Defence Australia. I started out building mission software for the E-7 Wedgetail, and now work in Internal Research and Development (IRAD) on the future integration of the MQ-28 Ghost Bat, an autonomous aircraft, with the Wedgetail. It’s work where precision matters, every behaviour has to be deliberate, and the best features start by listening closely to the people who will use them.",
+    "Outside of defence, I’m drawn to startups. As co-founder and CTO of Fortus, I’ve taken a mobile app from first idea through to production, and learned from founders and investors through Blackbird Giants and Folklore Ventures along the way. It’s where I found what I enjoy most: the overlap between design and engineering, where how a product feels matters just as much as how it works.",
+    "Whatever I’m building, I care about the details: software that is thoughtful to use, quietly reliable underneath, and genuinely useful to the person on the other side of the screen."
+  ],
+  "closing": "If you’re working on something interesting, I’d love to hear about it."
+}
