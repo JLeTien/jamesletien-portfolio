@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { useReveal, reveal } from './useReveal'
+import BookDetails, { Progress } from './BookDetails'
 
 const views = [
     { key: 'covers', label: 'Covers' },
@@ -32,40 +33,37 @@ const finished = (book) => (typeof book.read === 'number' ? book.read : 0)
 // Books without one stand this tall too, with widths from their cover's shape.
 const shelfHeight = 360
 
-const Progress = ({ progress }) => {
-    if (progress == null) return null
-    return (
-        <span role='progressbar' aria-label={`${Math.round(progress * 100)}% read`}
-        aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}
-        className='mt-2 block h-0.5 w-full bg-step'>
-            <span className='block h-full bg-blue-600' style={{ width: `${progress * 100}%` }}/>
-        </span>
-    )
-}
-
 // Every cover sits in a box as tall as the tallest book, bottom aligned, so the books stand on one level.
-const Covers = ({ books }) => {
+// Clicking a book opens its details.
+const Covers = ({ books, onOpen }) => {
     const tallest = Math.max(...books.map(({ width, height }) => height / width))
     const ref = useReveal()
     return (
     <ul ref={ref} className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-5 lg:grid-cols-7'>
-        {books.map(({ title, author, cover, width, height, progress, read }, i) => (
+        {books.map((book, i) => {
+            const { title, author, cover, width, height, progress, read } = book
+            return (
             <li key={i} className={reveal}>
-                <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
-                    {cover
-                        ? <Image src={cover} alt='' width={width} height={height} className='h-auto w-full rounded-sm'/>
-                        : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
-                </span>
+                <button type='button' onClick={() => onOpen(book)} aria-haspopup='dialog'
+                className='group block w-full cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground'>
+                    <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
+                        {cover
+                            ? <Image src={cover} alt='' width={width} height={height}
+                            className='h-auto w-full rounded-sm transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_12px_24px_rgb(0_0_0/0.14)] motion-reduce:transition-none'/>
+                            : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
+                    </span>
 
-                <p className='pt-3.5 text-[13px] leading-[1.4]'>
-                    <span className='block'>{title}</span>
-                    <span className='block text-muted'>{author}</span>
-                    {typeof read === 'number' && <span className='mt-1.5 block text-muted'>Finished {read}</span>}
-                </p>
+                    <span className='block pt-3.5 text-[13px] leading-[1.4]'>
+                        <span className='block underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'>{title}</span>
+                        <span className='block text-muted'>{author}</span>
+                        {typeof read === 'number' && <span className='mt-1.5 block text-muted'>Finished {read}</span>}
+                    </span>
 
-                <Progress progress={progress}/>
+                    <Progress progress={progress}/>
+                </button>
             </li>
-        ))}
+            )
+        })}
     </ul>
     )
 }
@@ -76,12 +74,17 @@ const turn = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:dura
 // and its slot widens so the cover slides out from between its neighbours.
 // `size` is the book's real [height, width, thickness] in mm and `mm` is pixels per mm on this shelf.
 // Thin spines get a smaller title, and room for the author only once they're wide enough; the title wins when space is short.
-const ShelfBook = ({ title, author, cover, width, height, spine, spineText, thickness = 32, size, mm, tbr, read }) => {
+// Clicking it (or Enter or Space once it's focused) opens its details.
+const ShelfBook = ({ book, mm, onOpen }) => {
+    const { title, author, cover, width, height, spine, spineText, thickness = 32, size, tbr, read } = book
     const [bookHeight, coverWidth, depth] = (size && mm ? size.map((v) => v * mm) : [shelfHeight, shelfHeight * width / height, thickness]).map(Math.round)
     const titleSize = Math.min(12, Math.floor(depth * 0.62))
     return (
-        <li tabIndex={0} aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? `, read${typeof read === 'number' ? ` in ${read}` : ''}` : ''}`}
-        className={`group relative shrink-0 outline-none [perspective:1400px] transition-[width] ${turn}
+        <li tabIndex={0} role='button' aria-haspopup='dialog'
+        aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? `, read${typeof read === 'number' ? ` in ${read}` : ''}` : ''}`}
+        onClick={() => onOpen(book)}
+        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(book) } }}
+        className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width] ${turn}
         w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]`}
         style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight }}>
             <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-transform ${turn}
@@ -103,12 +106,12 @@ const ShelfBook = ({ title, author, cover, width, height, spine, spineText, thic
     )
 }
 
-const Shelf = ({ books }) => {
+const Shelf = ({ books, onOpen }) => {
     const tallest = Math.max(0, ...books.map((book) => book.size?.[0] ?? 0))
     const mm = tallest ? shelfHeight / tallest : 0
     return (
         <ul className='flex items-end gap-1 overflow-x-auto border-b border-step pt-2 pb-px'>
-            {books.map((book, i) => <ShelfBook key={i} {...book} mm={mm}/>)}
+            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} onOpen={onOpen}/>)}
         </ul>
     )
 }
@@ -116,6 +119,7 @@ const Shelf = ({ books }) => {
 const Reading = ({ books: allBooks }) => {
     const [view, setView] = useState('covers')
     const [genre, setGenre] = useState(null)  // a key from `genres`, or null for every book
+    const [open, setOpen] = useState(null)  // the book whose details are showing, or null
     const books = genre ? allBooks.filter((book) => book.genres?.includes(genre)) : allBooks
     const sections = order
         .map((key) => stages.find((stage) => stage.key === key))
@@ -158,14 +162,16 @@ const Reading = ({ books: allBooks }) => {
                                 {label} <span className='font-normal text-muted'>{books.length}</span>
                             </h2>
                             {/* keyed by genre so a new filter replays the reveal for the covers it shows */}
-                            <Covers key={genre ?? 'all'} books={books}/>
+                            <Covers key={genre ?? 'all'} books={books} onOpen={setOpen}/>
                         </section>
                     ))}
                 </div>
                 : <Shelf books={sections.flatMap((section) => section.key === 'read'
                     // on the shelf, books read longest ago stand on the left and the latest on the right
                     ? books.filter((book) => section.books.includes(book)).sort((x, y) => finished(x) - finished(y))
-                    : section.books)}/>}
+                    : section.books)} onOpen={setOpen}/>}
+
+            <BookDetails book={open} genres={genres} onClose={() => setOpen(null)}/>
         </section>
     )
 }

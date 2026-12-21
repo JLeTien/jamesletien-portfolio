@@ -21,15 +21,18 @@ export const profile = {
 // On the Reading page's shelf, `size` is the book's real [height, width, thickness] in mm, and books are scaled
 // to it; without one, `thickness` is the spine width in pixels (default 32). `spine` sets the spine's colour
 // (by default it's taken from the cover).
+// Clicking a book on the Reading page opens its details: `publisher` is the publisher of my copy, `published` the year
+// the book first came out, and `translator` who translated it, if anyone. Each one is left out if it isn't set.
+// `review` is a few lines on how I found it; a blank line starts a new paragraph.
 export const books = [
-    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-hq.jpg', progress: 0.1, genres: ['non-fiction', 'philosophy'], size: [174, 113, 33] },
-    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, genres: ['non-fiction'], size: [236, 160, 36] },
-    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-hq.jpg', read: 2026, genres: ['fiction', 'philosophy'], size: [181, 111, 10] },
-    { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits-hq.jpg', read: 2025, genres: ['non-fiction', 'psychology'], size: [234, 152, 25] },
-    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, genres: ['non-fiction', 'philosophy', 'psychology'], size: [198, 129, 18] },
-    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', progress: 0.1, genres: ['fiction'], size: [197, 129, 13] },
-    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, genres: ['non-fiction'], size: [198, 129, 8] },
-    { title: 'Fight Right', author: 'Julie Schwartz Gottman & John Gottman', cover: '/cover-fight-right-hq.jpg', tbr: true, genres: ['non-fiction', 'psychology'], size: [234, 155, 25] },
+    { title: 'Beyond Good and Evil', author: 'Friedrich Nietzsche', cover: '/cover-beyond-good-and-evil-hq.jpg', progress: 0.1, genres: ['non-fiction', 'philosophy'], publisher: 'Penguin Classics', published: 1886, translator: 'R. J. Hollingdale', review: '', size: [174, 113, 33] },
+    { title: 'Sapiens', author: 'Yuval Noah Harari', cover: '/cover-sapiens.jpg', read: 2025, genres: ['non-fiction'], publisher: 'Harvill Secker', published: 2011, review: '', size: [236, 160, 36] },
+    { title: 'The Dream of a Ridiculous Man', author: 'Fyodor Dostoevsky', cover: '/cover-dream-of-a-ridiculous-man-hq.jpg', read: 2026, genres: ['fiction', 'philosophy'], publisher: 'Penguin Archive', published: 1877, translator: 'Ronald Meyer', review: '', size: [181, 111, 10] },
+    { title: 'Atomic Habits', author: 'James Clear', cover: '/cover-atomic-habits-hq.jpg', read: 2025, genres: ['non-fiction', 'psychology'], publisher: 'Cornerstone Press', published: 2018, review: '', size: [234, 152, 25] },
+    { title: 'Status Anxiety', author: 'Alain de Botton', cover: '/cover-status-anxiety-hq.jpg', read: 2026, genres: ['non-fiction', 'philosophy', 'psychology'], publisher: 'Penguin', published: 2004, review: '', size: [198, 129, 18] },
+    { title: 'I Who Have Never Known Men', author: 'Jacqueline Harpman', cover: '/cover-i-who-have-never-known-men.webp', progress: 0.1, genres: ['fiction'], publisher: 'Transit Books', published: 1995, translator: 'Ros Schwartz', review: '', size: [197, 129, 13] },
+    { title: 'Hyperpolitics', author: 'Anton Jäger', cover: '/cover-hyperpolitics-hq.jpg', tbr: true, genres: ['non-fiction'], publisher: 'Verso', published: 2023, review: '', size: [198, 129, 8] },
+    { title: 'Fight Right', author: 'Julie Schwartz Gottman & John Gottman', cover: '/cover-fight-right-hq.jpg', tbr: true, genres: ['non-fiction', 'psychology'], publisher: 'Penguin Life', published: 2024, review: '', size: [234, 155, 25] },
 ]
 
 // Books started but not finished; the reading tile counts them and fans their covers out from behind its own.
