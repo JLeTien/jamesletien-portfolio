@@ -9,6 +9,7 @@ import { Box, Flat, INK, Patterns, points, project } from './iso'
 //              and brings in the room plans and their labels
 //   --dim-k    0 → 1 fades level k, so the level being looked at isn't hidden by the ones above it
 //   data-level which level is being looked at (the antenna glows on the roof)
+// Each level's group carries data-k, so a tap on the drawing can tell which level it landed on.
 // Rooms are drawn as plans cut just above the floor: tall walls at the back, low ones at the front, so you can
 // see in. Each has a colour and number, like the programme key on an architect's drawing.
 
@@ -65,7 +66,6 @@ const levelBox = (level, k) => {
 
 export const shots = {
     wide: bounds([...cube(levels[5].site, (G - 90), G), [20, 120, 268], [-300, -260, -60], [700, -260, -60]]),
-    house: bounds([...cube({ x: -60, y: -60, w: 480, d: 420 }, -60, 150), [20, 120, 268]]),
     overview: union(levels.map(levelBox)),
     levels: levels.map(levelBox),
 }
@@ -338,7 +338,7 @@ const Water = () => {
 }
 
 const Level = ({ k, children }) => (
-    <g style={{ transform: `translateY(calc(var(--explode, 0) * ${-lift(k)}px))`, opacity: `calc(1 - 0.88 * var(--dim-${k}, 0))` }}>{children}</g>
+    <g data-k={k} style={{ transform: `translateY(calc(var(--explode, 0) * ${-lift(k)}px))`, opacity: `calc(1 - 0.88 * var(--dim-${k}, 0))` }}>{children}</g>
 )
 
 const HouseLevel = ({ level, k }) => {
