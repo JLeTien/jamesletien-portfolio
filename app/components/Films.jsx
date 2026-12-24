@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
-import { stars } from '../data/stars'
+import Stars from './Stars'
 import { day } from '../data/dates'
 
 // Letterboxd posters are 2:3.
@@ -19,7 +19,7 @@ const runtime = (minutes) => [Math.floor(minutes / 60) && `${Math.floor(minutes 
 // Rating, like and rewatch, then the day it was watched.
 const Details = ({ rating, liked, rewatch, watched }) => (
     <p className='flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[13px] leading-[1.4] text-muted'>
-        {rating != null && <span role='img' aria-label={`Rated ${rating} out of 5`} className='tracking-[0.08em] text-ink'>{stars(rating)}</span>}
+        {rating != null && <Stars rating={rating} className='text-ink'/>}
         {liked && <span role='img' aria-label='Liked' className='text-orange-600'>♥</span>}
         {rewatch && <span>Rewatch</span>}
         {watched && <time dateTime={watched}>{day(watched)}</time>}
