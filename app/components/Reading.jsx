@@ -108,18 +108,18 @@ const ShelfBook = ({ book, mm, gap = 0, lean = 0, room = 0, onOpen }) => {
     )
 }
 
-// Books aren't lined up perfectly: the gaps between them vary (these repeat along the shelf), one in the
-// middle leans into a gap, and the last leans back against its neighbour, as the end of a row does.
-const gaps = [0, 3, 1, 7, 2, 1, 14, 2, 5, 1, 9, 3]
-const leanAt = 4
-const middleLean = -4
+// Books aren't lined up perfectly: the gaps between them vary, every book tilts a little one way or the other,
+// one in the middle leans further into a gap, and the last leans back against its neighbour, as the end of a row does.
+// Both lists repeat along the shelf; the first book never leans left, as there's nothing there to lean on.
+const gaps = [0, 3, 1, 6, 2, 1, 11, 2, 4, 1, 8, 3]
+const leans = [1.2, -1.6, 0.8, 2, -4, -1.2, 1.4, -0.8, 2.4, -1.8, 0.6, -2.2]
 const endLean = -6
 
 const Shelf = ({ books, onOpen }) => {
     const tallest = Math.max(0, ...books.map((book) => book.size?.[0] ?? 0))
     const mm = tallest ? shelfHeight / tallest : 0
     const heights = books.map((book) => measure(book, mm)[0])
-    const lean = (i) => i > 0 && i === books.length - 1 ? endLean : i === leanAt && books.length > leanAt + 2 ? middleLean : 0
+    const lean = (i) => i > 0 && i === books.length - 1 ? endLean : leans[i % leans.length]
     // a leaning book rests on its neighbour's top corner, or on its own top if the neighbour is taller
     const room = (i) => {
         const angle = lean(i)
