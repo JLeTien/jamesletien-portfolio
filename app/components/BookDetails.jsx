@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
 import Image from 'next/image'
+import Dialog from './Dialog'
 
 export const Progress = ({ progress, className = 'mt-2' }) => {
     if (progress == null) return null
@@ -33,32 +33,13 @@ const Fact = ({ label, children }) => children ? (
 ) : null
 
 // A book's details and my review, in a dialog over the page. `book` is the open book, or null when it's closed.
-// Esc, the close button or a click on the backdrop closes it, and focus goes back to the book that opened it.
 const BookDetails = ({ book, genres, onClose }) => {
-    const ref = useRef(null)
-    useEffect(() => {
-        const dialog = ref.current
-        if (book && !dialog.open) dialog.showModal()
-        if (!book && dialog.open) dialog.close()
-    }, [book])
-
     const genreLabels = book?.genres?.map((key) => genres.find((genre) => genre.key === key)?.label ?? key).join(', ')
 
     return (
-        <dialog ref={ref} onClose={onClose} aria-labelledby='book-details-title'
-        // the dialog itself has no padding, so a click that lands on it rather than its contents is on the backdrop
-        onClick={(event) => event.target === event.currentTarget && ref.current.close()}
-        className='m-auto max-h-[calc(100dvh-32px)] w-[min(880px,calc(100vw-32px))] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-ink shadow-[0_24px_80px_rgb(0_0_0/0.18)]
-        backdrop:bg-black/25 backdrop:backdrop-blur-[2px] open:animate-dialog-in motion-reduce:open:animate-none'>
+        <Dialog open={!!book} onClose={onClose} labelledBy='book-details-title' className='w-[min(880px,calc(100vw-32px))]'>
             {book && (
-                <div className='relative grid gap-8 p-6 sm:p-10 min-[720px]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] min-[720px]:gap-12'>
-                    <button type='button' aria-label='Close' onClick={() => ref.current.close()}
-                    className='absolute top-4 right-4 grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-step hover:text-ink focus-visible:bg-step focus-visible:text-ink focus-visible:outline-none'>
-                        <svg viewBox='0 0 16 16' aria-hidden='true' className='size-4'>
-                            <path d='M3.5 3.5l9 9m0-9l-9 9' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round'/>
-                        </svg>
-                    </button>
-
+                <div className='grid gap-8 p-6 sm:p-10 min-[720px]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] min-[720px]:gap-12'>
                     <div className='w-36 self-start min-[720px]:w-full'>
                         {book.cover
                             ? <Image src={book.cover} alt='' width={book.width} height={book.height} sizes='(min-width: 720px) 272px, 144px'
@@ -93,7 +74,7 @@ const BookDetails = ({ book, genres, onClose }) => {
                     </div>
                 </div>
             )}
-        </dialog>
+        </Dialog>
     )
 }
 
