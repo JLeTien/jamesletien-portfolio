@@ -1,9 +1,10 @@
 import PageHead from "../components/PageHead";
 import Films from "../components/Films";
 import { getFilms } from "../data/getFilms";
+import { withDetails } from "../data/getFilmDetails";
 
 export default async function FilmsPage() {
-  const films = await getFilms();
+  const films = await withDetails(await getFilms());
 
   return (
     <main className="min-h-screen">

@@ -40,6 +40,7 @@ const parse = (xml) => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
         return {
             id: field(item, 'guid'),
             title: field(item, 'letterboxd:filmTitle'),
+            tmdb: field(item, 'tmdb:movieId'),  // for its details from TMDB (getFilmDetails.js)
             year: field(item, 'letterboxd:filmYear'),
             link: field(item, 'link'),
             poster: description.match(/<img src="([^"]+)"/)?.[1] ?? null,
