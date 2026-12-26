@@ -6,7 +6,7 @@ import { cacheLife } from 'next/cache'
 const feed = 'https://letterboxd.com/jamesletien/rss/'
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-const decode = (text) => text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (match, code) =>
+export const decode = (text) => text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (match, code) =>
     code[0] === '#'
         ? String.fromCodePoint(code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1)))
         : entities[code.toLowerCase()] ?? match)

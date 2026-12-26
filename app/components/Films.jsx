@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { LayoutGrid, List, ChevronDown } from 'lucide-react'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import Stars from './Stars'
@@ -26,12 +27,10 @@ const Details = ({ rating, liked, rewatch, watched }) => (
     </p>
 )
 
-// The review's paragraphs, or with `short` its first four lines; one that may give the plot away stays folded until asked for.
-const Review = ({ review, spoilers, short = false }) => {
+// The review's paragraphs; one that may give the plot away stays folded until asked for.
+const Review = ({ review, spoilers }) => {
     if (!review.length) return null
-    const text = short
-        ? <p className='line-clamp-4'>{review.join(' ')}</p>
-        : <div className='grid max-w-[62ch] gap-3 text-[15px] leading-[1.6] whitespace-pre-line'>{review.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
+    const text = <div className='grid max-w-[62ch] gap-3 text-[15px] leading-[1.6] whitespace-pre-line'>{review.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
     return spoilers
         ? <details className='group'>
             <summary className='cursor-pointer list-none text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden'>
@@ -46,58 +45,119 @@ const Review = ({ review, spoilers, short = false }) => {
 const Poster = ({ src, sizes, className = '' }) => (
     <span className={`block overflow-hidden rounded-sm bg-step transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none ${className}`}>
         {src
-            ? <Image src={src} alt='' {...poster} sizes={sizes} className='h-auto w-full'/>
+            ? <Image src={src} alt='' {...poster} sizes={sizes} className='aspect-[2/3] h-auto w-full object-cover'/>
             : <span className='block aspect-[2/3]'/>}
     </span>
 )
 
-// The latest watch, large, with who directed it and my whole review; on wider screens the poster stays in view beside a long one.
-// The poster, or "About the film", opens the film's details.
-const Latest = ({ film, onOpen }) => (
-    <article aria-labelledby='film-latest' className='grid items-start gap-x-[clamp(20px,3vw,48px)] gap-y-6 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'>
-        <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog' aria-label={`About ${film.title}`}
-        className='group block w-[min(15rem,60vw)] cursor-pointer sm:sticky sm:top-24 sm:w-full'>
-            <Poster src={film.poster} sizes='(min-width: 640px) 240px, 60vw'/>
-        </button>
-        <div className='grid gap-4 sm:pt-1'>
-            <p className='text-[13px] leading-[1.4] text-muted'>Latest watch</p>
-            <div className='grid gap-1.5'>
-                <h2 id='film-latest' className='text-[clamp(1.5rem,1.1rem+1.3vw,2.25rem)] leading-[1.1] font-medium tracking-[-0.03em]'>
-                    {film.title} <span className='font-normal text-muted'>{film.year}</span>
-                </h2>
-                {film.details?.directors.length > 0 && <p className='text-[15px] leading-[1.4] text-muted'>Directed by {list(film.details.directors)}</p>}
-            </div>
-            <Details {...film}/>
-            <Review review={film.review} spoilers={film.spoilers}/>
-            <p className='flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-[1.4]'>
-                <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
-                className='cursor-pointer underline decoration-step decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-blue-600'>
-                    About the film
-                </button>
-                <a href={film.link} target='_blank' rel='noreferrer' className='text-muted transition-colors hover:text-ink'>View on Letterboxd ↗</a>
-            </p>
-        </div>
-    </article>
-)
+// The two layouts' icons are from Lucide (lucide.dev), like the Reading page's: a grid of posters, and a list.
+const icon = { size: 20, strokeWidth: 1.75, 'aria-hidden': true }
+const views = [
+    { key: 'grid', label: 'Grid', Icon: () => <LayoutGrid {...icon}/> },
+    { key: 'list', label: 'List', Icon: () => <List {...icon}/> },
+]
 
-// Every earlier watch as a poster with its details and the start of its review; the poster or title opens the film's details.
-const Earlier = ({ films, onOpen }) => {
+// How each list can be sorted; the first is how it starts.
+const byTitle = (a, b) => a.title.localeCompare(b.title)
+const byWatch = (a, b) => (b.watched ?? '').localeCompare(a.watched ?? '') || b.logged - a.logged
+const byRelease = (a, b) => (b.year ?? '').localeCompare(a.year ?? '') || byTitle(a, b)
+const sorts = {
+    watched: [
+        { key: 'watched', label: 'Date watched', compare: byWatch },
+        { key: 'rating', label: 'My rating', compare: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || byWatch(a, b) },
+        { key: 'released', label: 'Release year', compare: byRelease },
+        { key: 'title', label: 'Title', compare: byTitle },
+    ],
+    watchlist: [
+        { key: 'added', label: 'Date added', compare: (a, b) => a.added - b.added },
+        { key: 'released', label: 'Release year', compare: byRelease },
+        { key: 'title', label: 'Title', compare: byTitle },
+    ],
+}
+
+// Posters, centred, each opening the film's details. The films I've watched are shown larger, with room at the sides;
+// the watchlist is smaller, more to a row.
+const sizes = {
+    large: { list: 'gap-x-4 gap-y-10 px-[clamp(0px,4vw,72px)] sm:gap-x-[clamp(16px,2vw,28px)]', item: 'w-[calc((100%-16px)/2)] sm:w-[168px]', image: '(min-width: 640px) 168px, 45vw' },
+    small: { list: 'gap-x-3 gap-y-9 sm:gap-x-[clamp(14px,1.6vw,24px)]', item: 'w-[calc((100%-24px)/3)] sm:w-[124px]', image: '(min-width: 640px) 124px, 30vw' },
+}
+
+const Grid = ({ films, size, onOpen }) => {
     const ref = useReveal()
+    const { list, item, image } = sizes[size]
     return (
-        <ul ref={ref} className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-4 lg:grid-cols-6'>
+        <ul ref={ref} className={`flex flex-wrap justify-center ${list}`}>
             {films.map((film) => (
-                <li key={film.id} className={reveal}>
-                    <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog' className='group block w-full cursor-pointer text-left'>
-                        <Poster src={film.poster} sizes='(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 50vw'/>
-                        <span className='block pt-3.5 text-[13px] leading-[1.4]'>{film.title} <span className='text-muted'>{film.year}</span></span>
+                <li key={film.id} className={`${item} ${reveal}`}>
+                    <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog' className='group block w-full cursor-pointer text-center'>
+                        <Poster src={film.poster} sizes={image}/>
+                        <span className='mt-3 line-clamp-2 text-[13px] leading-[1.35]'>{film.title}</span>
+                        <span className='mt-1 flex flex-wrap items-center justify-center gap-x-2 text-[12px] leading-[1.4] text-muted'>
+                            {film.year}
+                            {film.rating != null && <Stars rating={film.rating} className='text-ink'/>}
+                        </span>
                     </button>
-                    <div className='grid gap-1.5 pt-1.5 text-[13px] leading-[1.4]'>
-                        <Details {...film}/>
-                        <Review review={film.review} spoilers={film.spoilers} short/>
-                    </div>
                 </li>
             ))}
         </ul>
+    )
+}
+
+// What each list's rows show beyond the poster and title: for films I've watched, when it came out, how I rated it,
+// when I watched it and whether it was a rewatch; for the watchlist, when it came out, who directed it and how long it runs.
+const columns = {
+    watched: [
+        { label: 'Released', cell: (film) => film.year },
+        { label: 'Rating', cell: (film) => (
+            <span className='inline-flex items-center gap-1.5'>
+                {film.rating != null ? <Stars rating={film.rating} className='text-ink'/> : <span className='text-muted'>Not rated</span>}
+                {film.liked && <span role='img' aria-label='Liked' className='text-orange-600'>♥</span>}
+            </span>
+        ) },
+        { label: 'Watched', cell: (film) => film.watched && <time dateTime={film.watched}>{day(film.watched)}</time> },
+        { label: 'Rewatch', cell: (film) => film.rewatch ? 'Rewatch' : 'First watch' },
+    ],
+    watchlist: [
+        { label: 'Released', cell: (film) => film.year },
+        { label: 'Directed by', cell: (film) => film.details?.directors.length > 0 && list(film.details.directors) },
+        { label: 'Runtime', cell: (film) => film.details?.runtime && runtime(film.details.runtime) },
+        { label: 'Genre', cell: (film) => film.details?.genres.slice(0, 2).join(', ') },
+    ],
+}
+const rowGrid = 'grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-4 sm:grid-cols-[44px_minmax(0,1fr)_5rem_8rem_7.5rem_7rem]'
+
+// One film to a row, its details in columns (under the title on phones); each row opens the film's details.
+const Rows = ({ films, which, onOpen }) => {
+    const ref = useReveal()
+    const cells = columns[which]
+    return (
+        <div className='text-[13px] leading-[1.4]'>
+            <p aria-hidden='true' className={`${rowGrid} hidden border-b border-step pb-2.5 text-muted sm:grid`}>
+                <span/>
+                <span>Film</span>
+                {cells.map(({ label }) => <span key={label}>{label}</span>)}
+            </p>
+            <ul ref={ref}>
+                {films.map((film) => (
+                    <li key={film.id} className={`border-b border-step ${reveal}`}>
+                        <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
+                        className={`${rowGrid} group w-full cursor-pointer py-2.5 text-left transition-colors hover:bg-step/50`}>
+                            <Poster src={film.poster} sizes='44px'/>
+                            <span className='min-w-0'>
+                                <span className='block truncate underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'>{film.title}</span>
+                                {/* on phones the columns fold into one line under the title */}
+                                <span className='mt-0.5 flex flex-wrap items-center gap-x-2.5 text-muted sm:hidden'>
+                                    {cells.map(({ label, cell }) => <span key={label}>{cell(film)}</span>)}
+                                </span>
+                            </span>
+                            {cells.map(({ label, cell }) => (
+                                <span key={label} className='hidden min-w-0 truncate sm:block'>{cell(film) || <span className='text-muted'>–</span>}</span>
+                            ))}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </div>
     )
 }
 
@@ -116,7 +176,8 @@ const Part = ({ title, children }) => (
 )
 
 // A film's details in a dialog over the page: a still across the top, what it's about and who made it, the leading cast
-// (who played whom), my review, then more stills. `film` is the open film, or null when it's closed.
+// (who played whom), my review (or, for one on my watchlist, just that it is), then more stills.
+// `film` is the open film, or null when it's closed.
 // Without TMDB's details (see getFilmDetails.js) it shows just what Letterboxd gives.
 const FilmDetails = ({ film, onClose }) => {
     const details = film?.details
@@ -140,7 +201,7 @@ const FilmDetails = ({ film, onClose }) => {
                         </div>
 
                         <div className='min-w-0'>
-                            <Details {...film}/>
+                            {film.watchlist ? <p className='text-[13px] leading-[1.4] text-muted'>On my watchlist</p> : <Details {...film}/>}
                             <h2 id='film-details-title' className='mt-2 pr-10 text-[clamp(1.5rem,1.1rem+1.3vw,2.25rem)] leading-[1.1] font-medium tracking-[-0.025em]'>
                                 {film.title} <span className='font-normal text-muted'>{film.year}</span>
                             </h2>
@@ -174,11 +235,13 @@ const FilmDetails = ({ film, onClose }) => {
                             </Part>
                         )}
 
-                        <Part title='What I thought'>
-                            {film.review.length > 0
-                                ? <Review review={film.review} spoilers={film.spoilers}/>
-                                : <p className='text-[15px] leading-[1.6] text-muted'>No review, just logged.</p>}
-                        </Part>
+                        {!film.watchlist && (
+                            <Part title='What I thought'>
+                                {film.review.length > 0
+                                    ? <Review review={film.review} spoilers={film.spoilers}/>
+                                    : <p className='text-[15px] leading-[1.6] text-muted'>No review, just logged.</p>}
+                            </Part>
+                        )}
 
                         {details?.stills.length > 0 && (
                             <Part title='Stills'>
@@ -203,27 +266,78 @@ const FilmDetails = ({ film, onClose }) => {
     )
 }
 
-const Films = ({ films }) => {
-    const [latest, ...earlier] = films
+// Films I've watched and films on my watchlist, as a grid or a list, sorted as chosen; any of them opens its details.
+const Films = ({ films, watchlist }) => {
+    const [view, setView] = useState('grid')
+    const [which, setWhich] = useState('watched')  // 'watched' or 'watchlist'
+    const [sortBy, setSortBy] = useState({ watched: 'watched', watchlist: 'added' })  // each list keeps its own
     const [open, setOpen] = useState(null)  // the film whose details are showing, or null
-    return (
-        <section aria-label='Films' className='grid gap-20 px-[clamp(16px,5.5vw,88px)] pb-24'>
-            {latest
-                ? <Latest film={latest} onOpen={setOpen}/>
-                : <p className='text-[13px] leading-[1.4] text-muted'>Nothing logged on Letterboxd yet.</p>}
 
-            {earlier.length > 0 && (
-                <section aria-labelledby='films-earlier'>
-                    <h2 id='films-earlier' className='mb-5 flex items-baseline gap-2 text-[13px] leading-[1.4] font-medium'>
-                        Earlier <span className='font-normal text-muted'>{earlier.length}</span>
-                    </h2>
-                    <Earlier films={earlier} onOpen={setOpen}/>
-                </section>
-            )}
+    // the watchlist tab only shows when there's something on it
+    const lists = [
+        { key: 'watched', label: 'Watched', films },
+        { key: 'watchlist', label: 'Watchlist', films: watchlist },
+    ].filter((entry) => entry.key === 'watched' || entry.films.length > 0)
+    const current = lists.find((entry) => entry.key === which) ?? lists[0]
+    const sort = sorts[current.key].find((option) => option.key === sortBy[current.key])
+    const shown = [...current.films].sort(sort.compare)
+
+    return (
+        <section aria-label='Films' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
+            <div className='mb-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
+                {/* two line icons; a short blue bar, like the tabs' underline, slides under the one showing */}
+                <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
+                    {views.map(({ key, label, Icon }) => (
+                        <button key={key} type='button' aria-pressed={view === key} aria-label={label} title={label} onClick={() => setView(key)}
+                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                        ${view === key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                            <Icon/>
+                        </button>
+                    ))}
+                    <span aria-hidden='true'
+                    className='absolute -bottom-1 left-[9px] h-0.5 w-4 rounded-full bg-blue-600 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                    style={{ transform: `translateX(${views.findIndex((v) => v.key === view) * 40}px)` }}/>
+                </div>
+
+                <div role='group' aria-label='Films' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                    {lists.map(({ key, label, films: inList }) => {
+                        const active = current.key === key
+                        return (
+                            <button key={key} type='button' aria-pressed={active} onClick={() => setWhich(key)}
+                            aria-label={`${label}, ${inList.length} ${inList.length === 1 ? 'film' : 'films'}`}
+                            className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                                <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
+                                {/* the count sits up by the label's top, like a footnote number */}
+                                <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{inList.length}</sup>
+                            </button>
+                        )
+                    })}
+                </div>
+
+                <label className='flex items-center gap-2 text-muted sm:ml-auto'>
+                    Sort by
+                    <span className='relative'>
+                        <select value={sort.key} onChange={(event) => setSortBy({ ...sortBy, [current.key]: event.target.value })}
+                        className='cursor-pointer appearance-none rounded-sm bg-transparent py-1 pr-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-blue-600'>
+                            {sorts[current.key].map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+                        </select>
+                        <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className='pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2'/>
+                    </span>
+                </label>
+            </div>
+
+            {/* keyed by what's showing, so a new list, layout or order replays the reveal */}
+            <div key={`${current.key}-${view}-${sort.key}`}>
+                {shown.length === 0
+                    ? <p className='text-center text-[13px] leading-[1.4] text-muted'>Nothing logged on Letterboxd yet.</p>
+                    : view === 'grid'
+                        ? <Grid films={shown} size={current.key === 'watchlist' ? 'small' : 'large'} onOpen={setOpen}/>
+                        : <Rows films={shown} which={current.key} onOpen={setOpen}/>}
+            </div>
 
             {/* TMDB asks every site using its data to say so */}
-            {films.some((film) => film.details) && (
-                <p className='max-w-[60ch] text-[12px] leading-[1.5] text-muted'>
+            {[...films, ...watchlist].some((film) => film.details) && (
+                <p className='mx-auto mt-20 max-w-[60ch] text-center text-[12px] leading-[1.5] text-muted'>
                     Synopses, cast and stills from <a href='https://www.themoviedb.org' target='_blank' rel='noreferrer' className='underline decoration-step underline-offset-[3px] transition-colors hover:text-ink'>TMDB</a>.
                     This product uses the TMDB API but is not endorsed or certified by TMDB.
                 </p>
