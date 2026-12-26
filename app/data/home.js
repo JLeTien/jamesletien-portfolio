@@ -41,9 +41,10 @@ const onTheGo = books.filter((book) => !book.tbr && !book.read)
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left' or 'right'.
 // On phones the wall is one column, and `mobile` overrides `width` and `align` there.
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
+// Set `hidden: true` to take a tile off the wall for now without losing its details.
 // The Films tile isn't listed here: ObjectWall adds it last, built from my latest Letterboxd watch.
 // The journal and reading tiles' notes, and the covers fanned out behind the reading tile, are worked out here.
-export const objects = home.objects.map((object) => {
+export const objects = home.objects.filter((object) => !object.hidden).map((object) => {
     if (object.href === '/journal') return { ...object, note: `${journal.length} ${journal.length === 1 ? 'entry' : 'entries'}` }
     if (object.href === '/reading') return {
         ...object,

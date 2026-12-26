@@ -264,6 +264,7 @@ export const home = {
                 { key: 'detail', label: 'Detail' },
                 { key: 'section', label: 'Section', keep: true },
                 { key: 'note', label: 'Note', hidden: (o) => worked[o.href] },
+                { key: 'hidden', label: 'Hidden (taken off the home page for now)', type: 'checkbox' },
                 { key: 'worked', type: 'custom', render: ({ item }) => worked[item.href]
                     ? <p className='text-[13px] leading-[1.45] text-muted'>Its note is filled in for you: it {worked[item.href]}.</p>
                     : null },

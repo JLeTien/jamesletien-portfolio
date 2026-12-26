@@ -112,6 +112,7 @@
     },
     {
       "href": "/collection",
+      "hidden": true,
       "image": "/hirono-le-petit-prince-box.png",
       "shake": true,
       "ratio": 1.271,
