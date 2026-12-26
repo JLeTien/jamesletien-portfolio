@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { LayoutGrid, List, ChevronDown } from 'lucide-react'
 import Dialog from './Dialog'
@@ -307,27 +307,81 @@ const FilmDetails = ({ film, onClose }) => {
     )
 }
 
-// Films I've watched and films on my watchlist, as a grid or a list, sorted as chosen; any of them opens its details.
+// How a list is sorted, as a small menu.
+const SortBy = ({ which, value, onChange, className = '' }) => (
+    <label className={`flex items-center gap-2 text-[13px] leading-[1.4] text-muted ${className}`}>
+        Sort by
+        <span className='relative'>
+            <select value={value} onChange={(event) => onChange(event.target.value)}
+            className='cursor-pointer appearance-none rounded-sm bg-transparent py-1 pr-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-blue-600'>
+                {sorts[which].map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+            </select>
+            <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className='pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2'/>
+        </span>
+    </label>
+)
+
+// The count sits up by the label's top, like a footnote number.
+const Count = ({ n }) => <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{n}</sup>
+
+// Films I've watched, then below them films on my watchlist, each as a grid or a list and sorted as chosen;
+// any of them opens its details. The Watched and Watchlist tabs at the top scroll down to their list.
 const Films = ({ films, watchlist }) => {
     const [view, setView] = useState('grid')
-    const [which, setWhich] = useState('watched')  // 'watched' or 'watchlist'
     const [sortBy, setSortBy] = useState({ watched: 'watched', watchlist: 'added' })  // each list keeps its own
+    const [inView, setInView] = useState('watched')  // the list on screen, whose tab is underlined
     const [open, setOpen] = useState(null)  // the film whose details are showing, or null
+    const watchlistRef = useRef(null)
 
-    // the watchlist tab only shows when there's something on it
+    // the watchlist only shows when there's something on it
     const lists = [
         { key: 'watched', label: 'Watched', films },
         { key: 'watchlist', label: 'Watchlist', films: watchlist },
     ].filter((entry) => entry.key === 'watched' || entry.films.length > 0)
-    const current = lists.find((entry) => entry.key === which) ?? lists[0]
-    const sort = sorts[current.key].find((option) => option.key === sortBy[current.key])
-    const shown = [...current.films].sort(sort.compare)
+    const sorted = (key, entries) => {
+        const sort = sorts[key].find((option) => option.key === sortBy[key])
+        return { sort, shown: [...entries].sort(sort.compare) }
+    }
+    const watched = sorted('watched', films)
+    const wanted = sorted('watchlist', watchlist)
     // On phones the latest watch leads the page, large, when the films are in the order I watched them.
-    const featured = current.key === 'watched' && sort.key === 'watched' && shown.length > 1
+    const featured = watched.sort.key === 'watched' && watched.shown.length > 1
+
+    // The watchlist counts as on screen once its top is past the middle of the window.
+    useEffect(() => {
+        const update = () => setInView(watchlistRef.current && watchlistRef.current.getBoundingClientRect().top < window.innerHeight / 2 ? 'watchlist' : 'watched')
+        update()
+        window.addEventListener('scroll', update, { passive: true })
+        window.addEventListener('resize', update)
+        return () => {
+            window.removeEventListener('scroll', update)
+            window.removeEventListener('resize', update)
+        }
+    }, [])
+
+    const jump = (event, key) => {
+        event.preventDefault()
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        document.getElementById(`films-${key}`)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+    }
+
+    const show = (key, { sort, shown }) => (
+        // keyed by the layout and order, so a change replays the reveal
+        <div key={`${view}-${sort.key}`}>
+            {shown.length === 0
+                ? <p className='text-center text-[13px] leading-[1.4] text-muted'>Nothing logged on Letterboxd yet.</p>
+                : view === 'grid'
+                    ? <>
+                        {key === 'watched' && featured && <Latest film={shown[0]} onOpen={setOpen}/>}
+                        <Grid films={shown} size={key === 'watchlist' ? 'small' : 'large'} featured={key === 'watched' && featured} onOpen={setOpen}/>
+                    </>
+                    : <Rows films={shown} which={key} onOpen={setOpen}/>}
+        </div>
+    )
 
     return (
         <section aria-label='Films' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-            <div className='mb-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
+            <div id='films-watched' className='mb-10 flex scroll-mt-[84px] flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
                 {/* two line icons; a short blue bar, like the tabs' underline, slides under the one showing */}
                 <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
                     {views.map(({ key, label, Icon }) => (
@@ -342,44 +396,36 @@ const Films = ({ films, watchlist }) => {
                     style={{ transform: `translateX(${views.findIndex((v) => v.key === view) * 40}px)` }}/>
                 </div>
 
-                <div role='group' aria-label='Films' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                <nav aria-label='Films' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
                     {lists.map(({ key, label, films: inList }) => {
-                        const active = current.key === key
+                        const active = inView === key
                         return (
-                            <button key={key} type='button' aria-pressed={active} onClick={() => setWhich(key)}
+                            <a key={key} href={`#films-${key}`} onClick={(event) => jump(event, key)} aria-current={active ? 'location' : undefined}
                             aria-label={`${label}, ${inList.length} ${inList.length === 1 ? 'film' : 'films'}`}
                             className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
                                 <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
-                                {/* the count sits up by the label's top, like a footnote number */}
-                                <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{inList.length}</sup>
-                            </button>
+                                <Count n={inList.length}/>
+                            </a>
                         )
                     })}
-                </div>
+                </nav>
 
-                <label className='flex items-center gap-2 text-muted sm:ml-auto'>
-                    Sort by
-                    <span className='relative'>
-                        <select value={sort.key} onChange={(event) => setSortBy({ ...sortBy, [current.key]: event.target.value })}
-                        className='cursor-pointer appearance-none rounded-sm bg-transparent py-1 pr-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-blue-600'>
-                            {sorts[current.key].map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-                        </select>
-                        <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className='pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2'/>
-                    </span>
-                </label>
+                <SortBy which='watched' value={watched.sort.key} onChange={(key) => setSortBy({ ...sortBy, watched: key })} className='sm:ml-auto'/>
             </div>
 
-            {/* keyed by what's showing, so a new list, layout or order replays the reveal */}
-            <div key={`${current.key}-${view}-${sort.key}`}>
-                {shown.length === 0
-                    ? <p className='text-center text-[13px] leading-[1.4] text-muted'>Nothing logged on Letterboxd yet.</p>
-                    : view === 'grid'
-                        ? <>
-                            {featured && <Latest film={shown[0]} onOpen={setOpen}/>}
-                            <Grid films={shown} size={current.key === 'watchlist' ? 'small' : 'large'} featured={featured} onOpen={setOpen}/>
-                        </>
-                        : <Rows films={shown} which={current.key} onOpen={setOpen}/>}
-            </div>
+            {show('watched', watched)}
+
+            {watchlist.length > 0 && (
+                <section ref={watchlistRef} id='films-watchlist' aria-labelledby='films-watchlist-title' className='mt-24 scroll-mt-[84px] border-t border-step pt-10'>
+                    <div className='mb-10 flex flex-wrap items-center gap-x-8 gap-y-4'>
+                        <h2 id='films-watchlist-title' className='flex items-start text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                            Watchlist<Count n={watchlist.length}/>
+                        </h2>
+                        <SortBy which='watchlist' value={wanted.sort.key} onChange={(key) => setSortBy({ ...sortBy, watchlist: key })} className='sm:ml-auto'/>
+                    </div>
+                    {show('watchlist', wanted)}
+                </section>
+            )}
 
             {/* TMDB asks every site using its data to say so */}
             {[...films, ...watchlist].some((film) => film.details) && (
