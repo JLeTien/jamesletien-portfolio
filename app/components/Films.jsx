@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { LayoutGrid, List, ChevronDown } from 'lucide-react'
+import { LayoutGrid, List, ChevronDown, RotateCw } from 'lucide-react'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import Stars from './Stars'
@@ -17,12 +17,19 @@ const list = (names) => names.length > 1 ? `${names.slice(0, -1).join(', ')} and
 // 137 minutes as "2h 17m".
 const runtime = (minutes) => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(' ')
 
+// A rewatch is marked with a circling arrow (from Lucide), as on Letterboxd.
+const Rewatched = () => (
+    <span role='img' aria-label='Rewatch' title='Rewatch' className='inline-flex self-center'>
+        <RotateCw size={13} strokeWidth={2} aria-hidden='true'/>
+    </span>
+)
+
 // Rating, like and rewatch, then the day it was watched.
 const Details = ({ rating, liked, rewatch, watched }) => (
     <p className='flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[13px] leading-[1.4] text-muted'>
         {rating != null && <Stars rating={rating} className='text-ink'/>}
         {liked && <span role='img' aria-label='Liked' className='text-orange-600'>♥</span>}
-        {rewatch && <span>Rewatch</span>}
+        {rewatch && <Rewatched/>}
         {watched && <time dateTime={watched}>{day(watched)}</time>}
     </p>
 )
@@ -107,11 +114,19 @@ const Latest = ({ film, onOpen }) => (
 )
 
 // Posters, each opening the film's details. The films I've watched are larger: on phones two to a row, left-aligned,
-// with my rating, the day and the start of my review, as before; on wider screens centred, with room at the sides.
-// The watchlist is smaller, more to a row. With `featured`, the first film is left out on phones, where Latest shows it.
+// with my rating, the day and the start of my review, as before; on wider screens four to a row, then six, filling the width
+// as the page first had them. The watchlist is smaller, more to a row. With `featured`, the first film is left out on phones, where Latest shows it.
 const sizes = {
-    large: { list: 'gap-x-[10px] gap-y-10 sm:justify-center sm:gap-x-[clamp(16px,2vw,28px)] sm:px-[clamp(0px,4vw,72px)]', item: 'w-[calc((100%-10px)/2)] sm:w-[168px]', image: '(min-width: 640px) 168px, 50vw' },
-    small: { list: 'justify-center gap-x-3 gap-y-9 sm:gap-x-[clamp(14px,1.6vw,24px)]', item: 'w-[calc((100%-24px)/3)] sm:w-[124px]', image: '(min-width: 640px) 124px, 30vw' },
+    large: {
+        list: 'gap-x-[10px] gap-y-10 sm:gap-x-[var(--gap)] sm:[--gap:clamp(10px,1.4vw,22px)]',
+        item: 'w-[calc((100%-10px)/2)] sm:w-[calc((100%-3*var(--gap))/4)] lg:w-[calc((100%-5*var(--gap))/6)]',
+        image: '(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 50vw',
+    },
+    small: {
+        list: 'justify-center gap-x-3 gap-y-9 sm:gap-x-[var(--gap)] sm:[--gap:clamp(10px,1.2vw,20px)]',
+        item: 'w-[calc((100%-24px)/3)] sm:w-[calc((100%-4*var(--gap))/5)] lg:w-[calc((100%-7*var(--gap))/8)]',
+        image: '(min-width: 1024px) 12vw, (min-width: 640px) 20vw, 30vw',
+    },
 }
 
 const Grid = ({ films, size, featured = false, onOpen }) => {
@@ -130,6 +145,7 @@ const Grid = ({ films, size, featured = false, onOpen }) => {
                         <span className={`mt-1 flex-wrap items-center justify-center gap-x-2 text-[12px] leading-[1.4] text-muted ${large ? 'hidden sm:flex' : 'flex'}`}>
                             {film.year}
                             {film.rating != null && <Stars rating={film.rating} className='text-ink'/>}
+                            {film.rewatch && <Rewatched/>}
                         </span>
                     </button>
                     {large && (
@@ -156,7 +172,7 @@ const columns = {
             </span>
         ) },
         { label: 'Watched', cell: (film) => film.watched && <time dateTime={film.watched}>{day(film.watched)}</time> },
-        { label: 'Rewatch', cell: (film) => film.rewatch ? 'Rewatch' : 'First watch' },
+        { label: 'Rewatch', cell: (film) => film.rewatch ? <Rewatched/> : <span className='sr-only'>First watch</span> },
     ],
     watchlist: [
         { label: 'Released', cell: (film) => film.year },
