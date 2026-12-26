@@ -40,6 +40,17 @@ const shape = (movie) => {
     }
 }
 
+// Ask TMDB for `path` with these `params`, and get back its JSON. The short API key goes in the address;
+// the longer read access token is sent as a bearer token.
+const ask = async (key, path, params) => {
+    const shortKey = /^[\da-f]{32}$/i.test(key)
+    const url = new URL(api + path)
+    for (const [name, value] of Object.entries({ ...params, ...(shortKey ? { api_key: key } : {}) })) url.searchParams.set(name, value)
+    const response = await fetch(url, { headers: shortKey ? {} : { Authorization: `Bearer ${key}` } })
+    if (!response.ok) throw new Error(`TMDB answered ${response.status}`)
+    return response.json()
+}
+
 // One film's details, or null when there's no key, no id or TMDB can't be reached. They hardly change, so each is kept for days.
 export async function getFilmDetails(tmdbId) {
     'use cache'
@@ -49,16 +60,32 @@ export async function getFilmDetails(tmdbId) {
         return null
     }
     try {
-        // the short API key goes in the address; the longer read access token is sent as a bearer token
-        const shortKey = /^[\da-f]{32}$/i.test(key)
-        const url = `${api}/movie/${tmdbId}?append_to_response=credits,images&include_image_language=null,en&language=en-US${shortKey ? `&api_key=${key}` : ''}`
-        const response = await fetch(url, { headers: shortKey ? {} : { Authorization: `Bearer ${key}` } })
-        if (!response.ok) throw new Error(`TMDB answered ${response.status}`)
-        const details = shape(await response.json())
+        const details = shape(await ask(key, `/movie/${tmdbId}`, { append_to_response: 'credits,images', include_image_language: 'null,en', language: 'en-US' }))
         cacheLife('days')
         return details
     } catch (error) {
         console.error(`Could not read TMDB's details for film ${tmdbId}:`, error)
+        cacheLife('minutes')
+        return null
+    }
+}
+
+// A film's TMDB id and poster, found by its title and year (for films that only come with those, like my watchlist),
+// or null when there's no key, no match or TMDB can't be reached.
+export async function findFilm(title, year) {
+    'use cache'
+    const key = process.env.TMDB_TOKEN
+    if (!key) {
+        cacheLife('hours')
+        return null
+    }
+    try {
+        const { results = [] } = await ask(key, '/search/movie', { query: title, ...(year ? { year } : {}), language: 'en-US' })
+        const film = results[0]
+        cacheLife('days')
+        return film ? { tmdb: String(film.id), poster: image('w500', film.poster_path) } : null
+    } catch (error) {
+        console.error(`Could not find "${title}" on TMDB:`, error)
         cacheLife('minutes')
         return null
     }
