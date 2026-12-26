@@ -2,23 +2,15 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { LayoutGrid, LibraryBig } from 'lucide-react'
 import { useReveal, reveal } from './useReveal'
 import BookDetails, { Progress } from './BookDetails'
 import { genres } from '../data/genres'
 
-// Line icons for the two layouts: a grid of covers, and spines standing on a shelf.
-const CoversIcon = () => (
-    <svg width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' strokeWidth='1.5' aria-hidden='true'>
-        <rect x='2.75' y='2.75' width='5.5' height='7' rx='1'/><rect x='11.75' y='2.75' width='5.5' height='7' rx='1'/>
-        <rect x='2.75' y='12.5' width='5.5' height='4.75' rx='1'/><rect x='11.75' y='12.5' width='5.5' height='4.75' rx='1'/>
-    </svg>
-)
-const ShelfIcon = () => (
-    <svg width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' strokeWidth='1.5' aria-hidden='true'>
-        <rect x='2.75' y='3.75' width='3' height='13.5' rx='0.75'/><rect x='7.5' y='6' width='3.5' height='11.25' rx='0.75'/>
-        <rect x='12.75' y='4.5' width='2.5' height='12.75' rx='0.75'/><path d='M1.5 17.25h17'/>
-    </svg>
-)
+// The two layouts' icons are from Lucide (lucide.dev): a grid of covers, and books on a shelf.
+const icon = { size: 20, strokeWidth: 1.75, 'aria-hidden': true }
+const CoversIcon = () => <LayoutGrid {...icon}/>
+const ShelfIcon = () => <LibraryBig {...icon}/>
 
 const views = [
     { key: 'covers', label: 'Covers', Icon: CoversIcon },
