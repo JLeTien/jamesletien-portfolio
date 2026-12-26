@@ -27,10 +27,12 @@ const Details = ({ rating, liked, rewatch, watched }) => (
     </p>
 )
 
-// The review's paragraphs; one that may give the plot away stays folded until asked for.
-const Review = ({ review, spoilers }) => {
+// The review's paragraphs, or with `short` its first four lines; one that may give the plot away stays folded until asked for.
+const Review = ({ review, spoilers, short = false }) => {
     if (!review.length) return null
-    const text = <div className='grid max-w-[62ch] gap-3 text-[15px] leading-[1.6] whitespace-pre-line'>{review.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
+    const text = short
+        ? <p className='line-clamp-4'>{review.join(' ')}</p>
+        : <div className='grid max-w-[62ch] gap-3 text-[15px] leading-[1.6] whitespace-pre-line'>{review.map((paragraph, i) => <p key={i}>{paragraph}</p>)}</div>
     return spoilers
         ? <details className='group'>
             <summary className='cursor-pointer list-none text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden'>
@@ -75,28 +77,67 @@ const sorts = {
     ],
 }
 
-// Posters, centred, each opening the film's details. The films I've watched are shown larger, with room at the sides;
-// the watchlist is smaller, more to a row.
+// On phones, the latest watch, large, with who directed it and my whole review, as the page used to open.
+// The poster, or "About the film", opens the film's details.
+const Latest = ({ film, onOpen }) => (
+    <article aria-labelledby='film-latest' className='mb-12 grid items-start gap-y-6 sm:hidden'>
+        <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog' aria-label={`About ${film.title}`}
+        className='group block w-[min(15rem,60vw)] cursor-pointer'>
+            <Poster src={film.poster} sizes='60vw'/>
+        </button>
+        <div className='grid gap-4'>
+            <p className='text-[13px] leading-[1.4] text-muted'>Latest watch</p>
+            <div className='grid gap-1.5'>
+                <h2 id='film-latest' className='text-[1.5rem] leading-[1.1] font-medium tracking-[-0.03em]'>
+                    {film.title} <span className='font-normal text-muted'>{film.year}</span>
+                </h2>
+                {film.details?.directors.length > 0 && <p className='text-[15px] leading-[1.4] text-muted'>Directed by {list(film.details.directors)}</p>}
+            </div>
+            <Details {...film}/>
+            <Review review={film.review} spoilers={film.spoilers}/>
+            <p className='flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-[1.4]'>
+                <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
+                className='cursor-pointer underline decoration-step decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-blue-600'>
+                    About the film
+                </button>
+                <a href={film.link} target='_blank' rel='noreferrer' className='text-muted transition-colors hover:text-ink'>View on Letterboxd ↗</a>
+            </p>
+        </div>
+    </article>
+)
+
+// Posters, each opening the film's details. The films I've watched are larger: on phones two to a row, left-aligned,
+// with my rating, the day and the start of my review, as before; on wider screens centred, with room at the sides.
+// The watchlist is smaller, more to a row. With `featured`, the first film is left out on phones, where Latest shows it.
 const sizes = {
-    large: { list: 'gap-x-4 gap-y-10 px-[clamp(0px,4vw,72px)] sm:gap-x-[clamp(16px,2vw,28px)]', item: 'w-[calc((100%-16px)/2)] sm:w-[168px]', image: '(min-width: 640px) 168px, 45vw' },
-    small: { list: 'gap-x-3 gap-y-9 sm:gap-x-[clamp(14px,1.6vw,24px)]', item: 'w-[calc((100%-24px)/3)] sm:w-[124px]', image: '(min-width: 640px) 124px, 30vw' },
+    large: { list: 'gap-x-[10px] gap-y-10 sm:justify-center sm:gap-x-[clamp(16px,2vw,28px)] sm:px-[clamp(0px,4vw,72px)]', item: 'w-[calc((100%-10px)/2)] sm:w-[168px]', image: '(min-width: 640px) 168px, 50vw' },
+    small: { list: 'justify-center gap-x-3 gap-y-9 sm:gap-x-[clamp(14px,1.6vw,24px)]', item: 'w-[calc((100%-24px)/3)] sm:w-[124px]', image: '(min-width: 640px) 124px, 30vw' },
 }
 
-const Grid = ({ films, size, onOpen }) => {
+const Grid = ({ films, size, featured = false, onOpen }) => {
     const ref = useReveal()
     const { list, item, image } = sizes[size]
+    const large = size === 'large'
     return (
-        <ul ref={ref} className={`flex flex-wrap justify-center ${list}`}>
-            {films.map((film) => (
-                <li key={film.id} className={`${item} ${reveal}`}>
-                    <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog' className='group block w-full cursor-pointer text-center'>
+        <ul ref={ref} className={`flex flex-wrap items-start ${list}`}>
+            {films.map((film, i) => (
+                <li key={film.id} className={`${item} ${featured && i === 0 ? 'hidden sm:block' : ''} ${reveal}`}>
+                    <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
+                    className={`group block w-full cursor-pointer ${large ? 'text-left sm:text-center' : 'text-center'}`}>
                         <Poster src={film.poster} sizes={image}/>
-                        <span className='mt-3 line-clamp-2 text-[13px] leading-[1.35]'>{film.title}</span>
-                        <span className='mt-1 flex flex-wrap items-center justify-center gap-x-2 text-[12px] leading-[1.4] text-muted'>
+                        {large && <span className='block pt-3.5 text-[13px] leading-[1.4] sm:hidden'>{film.title} <span className='text-muted'>{film.year}</span></span>}
+                        <span className={`mt-3 line-clamp-2 text-[13px] leading-[1.35] ${large ? 'max-sm:hidden' : ''}`}>{film.title}</span>
+                        <span className={`mt-1 flex-wrap items-center justify-center gap-x-2 text-[12px] leading-[1.4] text-muted ${large ? 'hidden sm:flex' : 'flex'}`}>
                             {film.year}
                             {film.rating != null && <Stars rating={film.rating} className='text-ink'/>}
                         </span>
                     </button>
+                    {large && (
+                        <div className='grid gap-1.5 pt-1.5 text-[13px] leading-[1.4] sm:hidden'>
+                            <Details {...film}/>
+                            <Review review={film.review} spoilers={film.spoilers} short/>
+                        </div>
+                    )}
                 </li>
             ))}
         </ul>
@@ -281,6 +322,8 @@ const Films = ({ films, watchlist }) => {
     const current = lists.find((entry) => entry.key === which) ?? lists[0]
     const sort = sorts[current.key].find((option) => option.key === sortBy[current.key])
     const shown = [...current.films].sort(sort.compare)
+    // On phones the latest watch leads the page, large, when the films are in the order I watched them.
+    const featured = current.key === 'watched' && sort.key === 'watched' && shown.length > 1
 
     return (
         <section aria-label='Films' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
@@ -331,7 +374,10 @@ const Films = ({ films, watchlist }) => {
                 {shown.length === 0
                     ? <p className='text-center text-[13px] leading-[1.4] text-muted'>Nothing logged on Letterboxd yet.</p>
                     : view === 'grid'
-                        ? <Grid films={shown} size={current.key === 'watchlist' ? 'small' : 'large'} onOpen={setOpen}/>
+                        ? <>
+                            {featured && <Latest film={shown[0]} onOpen={setOpen}/>}
+                            <Grid films={shown} size={current.key === 'watchlist' ? 'small' : 'large'} featured={featured} onOpen={setOpen}/>
+                        </>
                         : <Rows films={shown} which={current.key} onOpen={setOpen}/>}
             </div>
 
