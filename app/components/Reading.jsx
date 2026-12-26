@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { LayoutGrid, LibraryBig } from 'lucide-react'
+import { FoldHorizontal, LayoutGrid, LibraryBig, UnfoldHorizontal } from 'lucide-react'
 import { useReveal, reveal } from './useReveal'
 import BookDetails, { Progress } from './BookDetails'
 import { genres } from '../data/genres'
@@ -68,9 +68,9 @@ const Covers = ({ books, onOpen }) => {
     )
 }
 
-// A book's [height, cover width, spine width] in pixels on the shelf; `mm` is pixels per mm.
-const measure = ({ width, height, thickness = 32, size }, mm) =>
-    (size && mm ? size.map((v) => v * mm) : [shelfHeight, shelfHeight * width / height, thickness]).map(Math.round)
+// A book's [height, cover width, spine width] in pixels on the shelf; `mm` is pixels per mm, and `scale` shrinks it.
+const measure = ({ width, height, thickness = 32, size }, mm, scale = 1) =>
+    (size && mm ? size.map((v) => v * mm) : [shelfHeight, shelfHeight * width / height, thickness]).map((v) => Math.round(v * scale))
 
 const turn = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-0'
 
@@ -79,21 +79,23 @@ const turn = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:dura
 // `size` is the book's real [height, width, thickness] in mm and `mm` is pixels per mm on this shelf.
 // Thin spines get a smaller title, and room for the author only once they're wide enough; the title wins when space is short.
 // Clicking it (or Enter or Space once it's focused) opens its details. `gap` is the space before it.
-const ShelfBook = ({ book, mm, gap = 0, onOpen }) => {
+// `open` turns it to face you for good (the expanded shelf), and `delay` staggers that turn along the shelf.
+const ShelfBook = ({ book, mm, scale, gap = 0, open = false, delay, onOpen }) => {
     const { title, author, cover, width, height, spine, spineText, tbr, read } = book
-    const [bookHeight, coverWidth, depth] = measure(book, mm)
+    const [bookHeight, coverWidth, depth] = measure(book, mm, scale)
     const titleSize = Math.min(12, Math.floor(depth * 0.62))
     return (
         <li tabIndex={0} role='button' aria-haspopup='dialog'
         aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? `, read${typeof read === 'number' ? ` in ${read}` : ''}` : ''}`}
         onClick={() => onOpen(book)}
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(book) } }}
-        className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width] ${turn}
-        w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]`}
-        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight, marginLeft: gap }}>
-            <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-transform ${turn}
-            [transform:translateX(calc(var(--d)/2))_rotateY(90deg)]
-            group-hover:[transform:translateX(0)_rotateY(0deg)] group-focus-visible:[transform:translateX(0)_rotateY(0deg)]`}>
+        className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width,height] ${turn}
+        ${open ? 'w-[var(--w)] focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground' : 'w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]'}`}
+        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight, marginLeft: gap, transitionDelay: delay }}>
+            <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-[transform,width] ${turn}
+            ${open ? '[transform:translateX(0)_rotateY(0deg)]' : `[transform:translateX(calc(var(--d)/2))_rotateY(90deg)]
+            group-hover:[transform:translateX(0)_rotateY(0deg)] group-focus-visible:[transform:translateX(0)_rotateY(0deg)]`}`}
+            style={{ transitionDelay: delay }}>
                 {cover
                     ? <Image src={cover} alt='' width={width} height={height} sizes={`${coverWidth}px`}
                     className='absolute inset-0 h-full w-full [backface-visibility:hidden] [transform:translateZ(calc(var(--d)/2))]'/>
@@ -113,12 +115,29 @@ const ShelfBook = ({ book, mm, gap = 0, onOpen }) => {
 // Books stand upright but aren't lined up perfectly: the gaps between them vary, repeating along the shelf.
 const gaps = [0, 3, 1, 6, 2, 1, 11, 2, 4, 1, 8, 3]
 
-const Shelf = ({ books, onOpen }) => {
+// Expanded, every book faces you, covers side by side in one line. The books shrink so the whole line fits
+// the shelf's width, but never below `smallest` of their size: past that (on a phone) the shelf scrolls sideways.
+// While it opens or closes, the books turn one after another along the shelf; after that, hover reacts at once.
+const smallest = 0.55
+const stagger = 45  // ms between one book turning and the next
+
+const Shelf = ({ books, expanded, turning, onOpen }) => {
     const tallest = Math.max(0, ...books.map((book) => book.size?.[0] ?? 0))
     const mm = tallest ? shelfHeight / tallest : 0
+    const ref = useRef(null)
+    const [room, setRoom] = useState(0)  // the shelf's width in pixels, once it's on screen
+    useEffect(() => {
+        const observer = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width))
+        observer.observe(ref.current)
+        return () => observer.disconnect()
+    }, [])
+    const spacing = books.reduce((sum, _, i) => sum + (i ? gaps[i % gaps.length] : 0), 0)
+    const covers = books.reduce((sum, book) => sum + measure(book, mm)[1], 0)
+    const scale = expanded && room && covers ? Math.min(1, Math.max(smallest, (room - spacing - books.length) / covers)) : 1  // a pixel spare per book, for rounding
     return (
-        <ul className='flex items-end overflow-x-auto border-b border-step pt-2 pb-px'>
-            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} gap={i ? gaps[i % gaps.length] : 0} onOpen={onOpen}/>)}
+        <ul ref={ref} className='flex items-end overflow-x-auto border-b border-step pt-2 pb-px'>
+            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} scale={scale} gap={i ? gaps[i % gaps.length] : 0}
+            open={expanded} delay={turning ? `${i * stagger}ms` : undefined} onOpen={onOpen}/>)}
         </ul>
     )
 }
@@ -127,6 +146,16 @@ const Reading = ({ books: allBooks }) => {
     const [view, setView] = useState('covers')
     const [genre, setGenre] = useState(null)  // a key from `genres`, or null for every book
     const [open, setOpen] = useState(null)  // the book whose details are showing, or null
+    const [expanded, setExpanded] = useState(false)  // whether the shelf shows every cover
+    const [turning, setTurning] = useState(false)  // true while the books are turning, so they turn in turn
+    const turned = useRef(null)
+    const expand = () => {
+        setExpanded(!expanded)
+        setTurning(true)
+        clearTimeout(turned.current)
+        turned.current = setTimeout(() => setTurning(false), 700 + allBooks.length * stagger)
+    }
+    useEffect(() => () => clearTimeout(turned.current), [])
     const books = genre ? allBooks.filter((book) => book.genres?.includes(genre)) : allBooks
     const sections = order
         .map((key) => stages.find((stage) => stage.key === key))
@@ -165,6 +194,15 @@ const Reading = ({ books: allBooks }) => {
                         )
                     })}
                 </div>
+
+                {/* on the shelf only: turn every book to face out, all in one line */}
+                {view === 'shelf' && (
+                    <button type='button' aria-pressed={expanded} onClick={expand}
+                    className='ml-auto flex items-center gap-2 rounded-sm text-muted transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground'>
+                        {expanded ? <FoldHorizontal {...icon} size={18}/> : <UnfoldHorizontal {...icon} size={18}/>}
+                        {expanded ? 'Collapse' : 'Expand'}
+                    </button>
+                )}
             </div>
 
             {/* covers are split into sections; the shelf keeps every book on one shelf */}
@@ -183,7 +221,7 @@ const Reading = ({ books: allBooks }) => {
                 : <Shelf books={sections.flatMap((section) => section.key === 'read'
                     // on the shelf, books read longest ago stand on the left and the latest on the right
                     ? books.filter((book) => section.books.includes(book)).sort((x, y) => finished(x) - finished(y))
-                    : section.books)} onOpen={setOpen}/>}
+                    : section.books)} expanded={expanded} turning={turning} onOpen={setOpen}/>}
 
             <BookDetails book={open} genres={genres} onClose={() => setOpen(null)}/>
         </section>
