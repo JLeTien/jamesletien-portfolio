@@ -6,7 +6,7 @@ export default async function ReadingPage() {
   const books = await getBooks();
 
   return (
-    <main>
+    <main className="min-h-screen">
       <PageHead title="Reading">
         <p className="text-[13px] leading-[1.45] text-muted">Books I’ve read, am currently reading, or want to read</p>
       </PageHead>
