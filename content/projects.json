@@ -30,12 +30,193 @@
         "body": "Fortus is a start-up I co-founded in 2023. As CTO I own the technical side end to end, from gathering requirements through to deploying to production."
       },
       {
+        "heading": "How it fits together",
+        "diagram": {
+          "title": "The app signs in, uploads and searches on its own; everything else goes through the Cloud Functions.",
+          "columns": [
+            {
+              "label": "On the phone",
+              "nodes": [
+                {
+                  "span": true,
+                  "title": "Fortus app",
+                  "detail": "React Native and Expo on iOS and Android, built and updated over the air with EAS"
+                }
+              ]
+            },
+            {
+              "label": "Called from the app",
+              "nodes": [
+                {
+                  "lane": 0,
+                  "title": "Firebase Auth",
+                  "detail": "Sign in with Apple, Google or email"
+                },
+                {
+                  "lane": 1,
+                  "title": "Cloud Functions",
+                  "detail": "50 TypeScript endpoints on Node 22, in Sydney",
+                  "accent": true
+                },
+                {
+                  "lane": 2,
+                  "title": "Firebase Storage",
+                  "detail": "Photos and videos, compressed on the phone before they upload"
+                },
+                {
+                  "lane": 3,
+                  "title": "Algolia",
+                  "detail": "Search for people as you type, kept up to date by the functions"
+                }
+              ]
+            },
+            {
+              "label": "Behind the functions",
+              "nodes": [
+                {
+                  "lane": 0,
+                  "title": "Expo push",
+                  "detail": "Notifications for likes, comments and follows"
+                },
+                {
+                  "lane": 1,
+                  "title": "Cloud SQL",
+                  "detail": "PostgreSQL 16 in Sydney, holding users, posts, sets and plans"
+                },
+                {
+                  "lane": 2,
+                  "title": "Email",
+                  "detail": "Sign-up codes and password resets"
+                }
+              ]
+            }
+          ],
+          "links": [
+            [
+              "Fortus app",
+              "Firebase Auth"
+            ],
+            [
+              "Fortus app",
+              "Cloud Functions"
+            ],
+            [
+              "Fortus app",
+              "Firebase Storage"
+            ],
+            [
+              "Fortus app",
+              "Algolia"
+            ],
+            [
+              "Cloud Functions",
+              "Expo push"
+            ],
+            [
+              "Cloud Functions",
+              "Cloud SQL"
+            ],
+            [
+              "Cloud Functions",
+              "Email"
+            ]
+          ]
+        }
+      },
+      {
         "heading": "The app",
         "body": "A React Native app built with Expo and written in TypeScript. React Navigation handles the screens, TanStack Query fetches and caches data so it still works offline, and Zustand holds app state. People sign in with Apple or Google through Firebase Auth, search runs on Algolia, and photos and videos are compressed before uploading to Firebase Storage. Builds ship through Expo’s EAS, with over-the-air updates and push notifications."
       },
       {
         "heading": "The backend",
-        "body": "TypeScript Cloud Functions on Firebase, backed by PostgreSQL 16 on Google Cloud SQL in Sydney. Queries are written in SQL and turned into type-safe TypeScript with sqlc, schema changes run as versioned migrations, and a Jest test suite runs against a Postgres database in Docker, with GitHub Actions and Codecov checking every change."
+        "body": "TypeScript Cloud Functions on Firebase, backed by PostgreSQL 16 on Google Cloud SQL in Sydney. The functions run as their own service account and reach the database through Google’s Cloud SQL connector, so nothing else can connect to it. Queries are written in SQL and turned into type-safe TypeScript with sqlc, schema changes run as versioned migrations, and a Jest test suite runs against a Postgres database in Docker, with GitHub Actions and Codecov checking every change."
+      },
+      {
+        "heading": "Inside the backend",
+        "diagram": {
+          "title": "Every call takes the same path through the backend, and the database’s shape only changes through migrations.",
+          "columns": [
+            {
+              "label": "Call",
+              "nodes": [
+                {
+                  "span": true,
+                  "title": "Callable",
+                  "detail": "The app calls a function by name, with its sign-in token"
+                }
+              ]
+            },
+            {
+              "label": "Check",
+              "nodes": [
+                {
+                  "span": true,
+                  "title": "Handler",
+                  "detail": "Checks the login and validates the request"
+                }
+              ]
+            },
+            {
+              "label": "Logic",
+              "nodes": [
+                {
+                  "span": true,
+                  "title": "Service",
+                  "detail": "The business logic, which checks you own what you change",
+                  "accent": true
+                }
+              ]
+            },
+            {
+              "label": "Query",
+              "nodes": [
+                {
+                  "lane": 0,
+                  "title": "sqlc",
+                  "detail": "Hand-written SQL, generated into typed TypeScript"
+                },
+                {
+                  "lane": 1,
+                  "title": "Migrations",
+                  "detail": "25 versioned changes to the schema"
+                }
+              ]
+            },
+            {
+              "label": "Store",
+              "nodes": [
+                {
+                  "span": true,
+                  "title": "Cloud SQL",
+                  "detail": "PostgreSQL 16, reached only through the Cloud SQL connector"
+                }
+              ]
+            }
+          ],
+          "links": [
+            [
+              "Callable",
+              "Handler"
+            ],
+            [
+              "Handler",
+              "Service"
+            ],
+            [
+              "Service",
+              "sqlc"
+            ],
+            [
+              "sqlc",
+              "Cloud SQL"
+            ],
+            [
+              "Migrations",
+              "Cloud SQL",
+              "dashed"
+            ]
+          ]
+        }
       },
       {
         "heading": "The team",
