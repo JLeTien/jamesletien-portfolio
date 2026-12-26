@@ -31,14 +31,16 @@ const Draft = ({ draft }) => draft
     : null
 
 // One entry as a note. The latest gets a stamp and a bigger title.
-const Note = ({ post, index, latest }) => {
+// A `locked` note is just the note, with nothing to click, while the journal is a work in progress.
+const Note = ({ post, index, latest, locked }) => {
     const align = { left: 'mr-auto', right: 'ml-auto' }[aligns[index % aligns.length]] ?? 'mx-auto'
+    const Card = locked ? 'div' : Link
     return (
         <li className={`${reveal} ${align}`} style={{ width: `${(latest ? 1 : widths[index % widths.length]) * 100}%` }}>
-            <Link href={`/journal/${post.slug}`}
-            className={`group relative block rounded-[2px] bg-white px-[clamp(20px,2vw,30px)] pt-7 pb-6 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_14px_30px_-18px_rgb(0_0_0/0.28)]
-            [rotate:var(--tilt)] transition-[rotate,translate,box-shadow] duration-300 ease-out hover:[rotate:0deg] hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_22px_40px_-20px_rgb(0_0_0/0.35)]
-            focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none ${index % 4 === 2 ? grid : ''}`}
+            <Card {...(!locked && { href: `/journal/${post.slug}` })}
+            className={`relative block rounded-[2px] bg-white px-[clamp(20px,2vw,30px)] pt-7 pb-6 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_14px_30px_-18px_rgb(0_0_0/0.28)]
+            [rotate:var(--tilt)] ${locked ? 'select-none' : `group transition-[rotate,translate,box-shadow] duration-300 ease-out hover:[rotate:0deg] hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_22px_40px_-20px_rgb(0_0_0/0.35)]
+            focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none`} ${index % 4 === 2 ? grid : ''}`}
             style={{ '--tilt': `${tilts[index % tilts.length]}deg` }}>
                 <span aria-hidden='true' className={`absolute h-6 w-[72px] ${tapes[index % tapes.length]}`} style={{ background: tapeColour(post.category) }}/>
 
@@ -56,22 +58,22 @@ const Note = ({ post, index, latest }) => {
                 </h2>
 
                 <p className={`mt-3 text-muted ${latest ? 'text-[15px] leading-[1.6]' : 'text-[13px] leading-[1.5]'}`}>{post.summary}</p>
-                <p className='mt-4 text-[12px] leading-[1.4] text-muted'>{post.minutes} min read →</p>
-            </Link>
+                <p className='mt-4 text-[12px] leading-[1.4] text-muted'>{post.minutes} min read{locked ? '' : ' →'}</p>
+            </Card>
         </li>
     )
 }
 
-const Column = ({ notes, className = '', style }) => {
+const Column = ({ notes, locked, className = '', style }) => {
     const ref = useReveal()
     return (
         <ul ref={ref} className={`flex min-w-0 flex-col gap-[clamp(40px,4.5vw,72px)] ${className}`} style={style}>
-            {notes.map(({ post, index }) => <Note key={post.slug} post={post} index={index} latest={index === 0}/>)}
+            {notes.map(({ post, index }) => <Note key={post.slug} post={post} index={index} latest={index === 0} locked={locked}/>)}
         </ul>
     )
 }
 
-const JournalList = ({ posts: allPosts }) => {
+const JournalList = ({ posts: allPosts, locked = false }) => {
     const [category, setCategory] = useState(null)  // a key from `categories`, or null for every entry
     const posts = category ? allPosts.filter((post) => post.category === category) : allPosts
     const notes = posts.map((post, index) => ({ post, index }))
@@ -102,11 +104,11 @@ const JournalList = ({ posts: allPosts }) => {
             <div key={category ?? 'all'}>
                 <div className='hidden items-start gap-[clamp(28px,4vw,68px)] min-[900px]:flex'>
                     {columns.map((column, i) => (
-                        <Column key={i} notes={column} style={{ flex: `${wide[i].grow} 1 0`, marginTop: wide[i].offset }}/>
+                        <Column key={i} notes={column} locked={locked} style={{ flex: `${wide[i].grow} 1 0`, marginTop: wide[i].offset }}/>
                     ))}
                 </div>
                 {/* phones get one column, the notes still swinging left and right */}
-                <Column notes={notes} className='min-[900px]:hidden'/>
+                <Column notes={notes} locked={locked} className='min-[900px]:hidden'/>
             </div>
         </section>
     )

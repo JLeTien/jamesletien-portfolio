@@ -48,4 +48,7 @@ export const everyPost = entries
 // The entries anyone browsing the site can find.
 export const posts = everyPost.filter((entry) => !entry.unlisted)
 
+// Just what a card on the journal page shows, so an entry's writing isn't sent along with the list.
+export const cards = posts.map(({ slug, title, category, date, summary, draft, minutes }) => ({ slug, title, category, date, summary, draft, minutes }))
+
 export const categoryLabel = (key) => categories.find((category) => category.key === key)?.label ?? key

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import Editor from './Editor'
 import { primary } from './buttons'
 
@@ -53,7 +54,7 @@ const Admin = () => {
         <>
             <div className='mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2'>
                 <h1 className='text-[clamp(2rem,1.2rem+2.6vw,3.75rem)] leading-none font-medium tracking-[-0.04em]'>Editor</h1>
-                <p className='flex items-baseline gap-4 text-[13px] text-muted'>Signed in as {state.login} <SignOut/></p>
+                <p className='flex items-baseline gap-4 text-[13px] text-muted'>Signed in as {state.login} <Link href='/journal/edit' className='underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-ink hover:decoration-blue-600'>Private journal</Link> <SignOut/></p>
             </div>
             <Editor/>
         </>

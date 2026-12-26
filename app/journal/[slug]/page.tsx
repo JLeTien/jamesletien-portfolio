@@ -5,6 +5,7 @@ import PageHead from "../../components/PageHead";
 import PageIntro from "../../components/PageIntro";
 import { posts, everyPost, categoryLabel } from "../../data/journal";
 import { day } from "../../data/dates";
+import { canSeeJournal } from "../access";
 
 type Block = string | { heading?: string; quote?: string; by?: string; list?: string[] };
 type Post = (typeof posts)[number] & { updated?: string; sources?: { label: string; href: string }[]; unlisted?: boolean };
@@ -13,16 +14,12 @@ export function generateStaticParams() {
   return everyPost.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/journal/[slug]">) {
-  const { slug } = await params;
-  const post: Post | undefined = everyPost.find((p) => p.slug === slug);
-  if (!post) return {};
-  // an unlisted entry asks search engines to leave it out
-  return { title: `${post.title} · james le tien | swe`, description: post.summary, ...(post.unlisted && { robots: { index: false, follow: false } }) };
-}
+// While the journal is a work in progress, entries are only for me (see ../access.js), so the page's title
+// and description don't give them away, and search engines are asked to leave them out.
+export const metadata = { title: "Journal · james le tien | swe", robots: { index: false, follow: false } };
 
 const underline = "underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600";
-const backLink = <Link href="/journal" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All entries</Link>;
+const backLink = <Link href="/journal/edit" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All entries</Link>;
 
 // The slug is read inside Suspense so every entry link can share one prefetched shell;
 // this placeholder mirrors the page's layout so nothing jumps when the entry streams in.
@@ -84,7 +81,7 @@ function EntryLink({ post, label }: { post: Post; label?: string }) {
 async function Entry({ params }: Pick<PageProps<"/journal/[slug]">, "params">) {
   const { slug } = await params;
   const post: Post | undefined = everyPost.find((p) => p.slug === slug);
-  if (!post) notFound();
+  if (!post || !(await canSeeJournal())) notFound();
 
   // posts run newest first, so the one before this in the list is newer; an unlisted entry links to nothing else
   const index = posts.findIndex((p) => p.slug === slug);
