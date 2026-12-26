@@ -32,15 +32,30 @@
       {
         "heading": "How it fits together",
         "diagram": {
-          "title": "The app signs in, uploads and searches on its own; everything else goes through the Cloud Functions.",
-          "columns": [
+          "title": "The app at the top, down through the services it calls and the backend to the database.",
+          "rows": [
             {
-              "label": "On the phone",
+              "label": "Frontend",
               "nodes": [
                 {
-                  "span": true,
-                  "title": "Fortus app",
-                  "detail": "React Native and Expo on iOS and Android, built and updated over the air with EAS"
+                  "col": 0,
+                  "title": "Sign-in",
+                  "detail": "Apple, Google and email sign-in, with forms built on react-hook-form and zod"
+                },
+                {
+                  "col": 1,
+                  "title": "Data",
+                  "detail": "TanStack Query caches every call on the phone, so the app works offline; Zustand holds app state"
+                },
+                {
+                  "col": 2,
+                  "title": "Screens",
+                  "detail": "React Navigation stacks and tabs, animated with Reanimated, Moti and Lottie"
+                },
+                {
+                  "col": 3,
+                  "title": "Media",
+                  "detail": "Photos and videos picked on the phone and compressed before they upload"
                 }
               ]
             },
@@ -48,77 +63,119 @@
               "label": "Called from the app",
               "nodes": [
                 {
-                  "lane": 0,
+                  "col": 0,
                   "title": "Firebase Auth",
-                  "detail": "Sign in with Apple, Google or email"
+                  "detail": "Accounts and sign-in tokens"
                 },
                 {
-                  "lane": 1,
+                  "col": 1,
                   "title": "Cloud Functions",
                   "detail": "50 TypeScript endpoints on Node 22, in Sydney",
                   "accent": true
                 },
                 {
-                  "lane": 2,
-                  "title": "Firebase Storage",
-                  "detail": "Photos and videos, compressed on the phone before they upload"
+                  "col": 2,
+                  "title": "Algolia",
+                  "detail": "Search for people as you type, kept up to date by the backend"
                 },
                 {
-                  "lane": 3,
-                  "title": "Algolia",
-                  "detail": "Search for people as you type, kept up to date by the functions"
+                  "col": 3,
+                  "title": "Firebase Storage",
+                  "detail": "Holds every photo and video"
                 }
               ]
             },
             {
-              "label": "Behind the functions",
+              "label": "Backend",
               "nodes": [
                 {
-                  "lane": 0,
+                  "col": 0,
+                  "title": "Auth trigger",
+                  "detail": "Tidies up a person’s data when they delete their account"
+                },
+                {
+                  "col": 1,
+                  "title": "Handler",
+                  "detail": "Checks the login and validates the request with class-validator"
+                },
+                {
+                  "col": 2,
+                  "title": "Service",
+                  "detail": "The business logic, which checks you own what you change"
+                },
+                {
+                  "col": 3,
+                  "title": "sqlc queries",
+                  "detail": "Type-safe TypeScript generated from hand-written SQL"
+                }
+              ]
+            },
+            {
+              "label": "Data and messaging",
+              "nodes": [
+                {
+                  "col": 0,
                   "title": "Expo push",
                   "detail": "Notifications for likes, comments and follows"
                 },
                 {
-                  "lane": 1,
-                  "title": "Cloud SQL",
-                  "detail": "PostgreSQL 16 in Sydney, holding users, posts, sets and plans"
+                  "col": 1,
+                  "title": "Email",
+                  "detail": "Sign-up codes and password resets, sent with Nodemailer"
                 },
                 {
-                  "lane": 2,
-                  "title": "Email",
-                  "detail": "Sign-up codes and password resets"
+                  "col": 2,
+                  "title": "Cloud SQL",
+                  "detail": "PostgreSQL 16 in Sydney, reached only through Google’s Cloud SQL connector",
+                  "span": 2
                 }
               ]
             }
           ],
           "links": [
             [
-              "Fortus app",
+              "Sign-in",
               "Firebase Auth"
             ],
             [
-              "Fortus app",
+              "Data",
               "Cloud Functions"
             ],
             [
-              "Fortus app",
-              "Firebase Storage"
-            ],
-            [
-              "Fortus app",
+              "Screens",
               "Algolia"
             ],
             [
+              "Media",
+              "Firebase Storage"
+            ],
+            [
+              "Firebase Auth",
+              "Auth trigger"
+            ],
+            [
               "Cloud Functions",
+              "Handler"
+            ],
+            [
+              "Handler",
+              "Service"
+            ],
+            [
+              "Service",
+              "sqlc queries"
+            ],
+            [
+              "Service",
               "Expo push"
             ],
             [
-              "Cloud Functions",
-              "Cloud SQL"
+              "Service",
+              "Email"
             ],
             [
-              "Cloud Functions",
-              "Email"
+              "sqlc queries",
+              "Cloud SQL"
             ]
           ]
         }
@@ -132,88 +189,151 @@
         "body": "TypeScript Cloud Functions on Firebase, backed by PostgreSQL 16 on Google Cloud SQL in Sydney. The functions run as their own service account and reach the database through Google’s Cloud SQL connector, so nothing else can connect to it. Queries are written in SQL and turned into type-safe TypeScript with sqlc, schema changes run as versioned migrations, and a Jest test suite runs against a Postgres database in Docker, with GitHub Actions and Codecov checking every change."
       },
       {
-        "heading": "Inside the backend",
+        "heading": "How a change ships",
         "diagram": {
-          "title": "Every call takes the same path through the backend, and the database’s shape only changes through migrations.",
-          "columns": [
+          "title": "The tools a change goes through, from my laptop to the App Store and the live backend. Migrations reach the live database by hand, once they’ve passed.",
+          "rows": [
             {
-              "label": "Call",
+              "label": "Write",
               "nodes": [
                 {
-                  "span": true,
-                  "title": "Callable",
-                  "detail": "The app calls a function by name, with its sign-in token"
-                }
-              ]
-            },
-            {
-              "label": "Check",
-              "nodes": [
-                {
-                  "span": true,
-                  "title": "Handler",
-                  "detail": "Checks the login and validates the request"
-                }
-              ]
-            },
-            {
-              "label": "Logic",
-              "nodes": [
-                {
-                  "span": true,
-                  "title": "Service",
-                  "detail": "The business logic, which checks you own what you change",
-                  "accent": true
-                }
-              ]
-            },
-            {
-              "label": "Query",
-              "nodes": [
-                {
-                  "lane": 0,
-                  "title": "sqlc",
-                  "detail": "Hand-written SQL, generated into typed TypeScript"
+                  "col": 0,
+                  "title": "SQL",
+                  "detail": "Queries and schema changes, tried out against the database in TablePlus and pgAdmin"
                 },
                 {
-                  "lane": 1,
+                  "col": 1,
                   "title": "Migrations",
-                  "detail": "25 versioned changes to the schema"
+                  "detail": "Numbered up and down files, created and run with golang-migrate through make"
+                },
+                {
+                  "col": 2,
+                  "title": "Backend code",
+                  "detail": "TypeScript in Cursor and VS Code, kept tidy by ESLint and Prettier"
+                },
+                {
+                  "col": 3,
+                  "title": "App code",
+                  "detail": "TypeScript in Expo, checked with ESLint, Prettier and tsc"
                 }
               ]
             },
             {
-              "label": "Store",
+              "label": "Compile and test",
               "nodes": [
                 {
-                  "span": true,
-                  "title": "Cloud SQL",
-                  "detail": "PostgreSQL 16, reached only through the Cloud SQL connector"
+                  "col": 0,
+                  "title": "sqlc",
+                  "detail": "sqlc compile checks the SQL, then sqlc generate turns it into typed TypeScript"
+                },
+                {
+                  "col": 1,
+                  "title": "Local Postgres",
+                  "detail": "PostgreSQL 16 on my laptop, brought up to the latest migration before every test run"
+                },
+                {
+                  "col": 2,
+                  "title": "Jest",
+                  "detail": "Tests the functions against that real database"
+                },
+                {
+                  "col": 3,
+                  "title": "Simulators",
+                  "detail": "iOS and Android simulators, through Xcode and Expo development builds"
+                }
+              ]
+            },
+            {
+              "label": "Check every change",
+              "nodes": [
+                {
+                  "col": 0,
+                  "title": "GitHub Actions",
+                  "detail": "Lint, build and the whole Jest suite against a Postgres 16 container on every pull request, with coverage reported to Codecov",
+                  "span": 3
+                },
+                {
+                  "col": 3,
+                  "title": "Pull request",
+                  "detail": "Lint runs on every pull request, and each one is reviewed before it merges"
+                }
+              ]
+            },
+            {
+              "label": "Ship",
+              "nodes": [
+                {
+                  "col": 0,
+                  "title": "Firebase CLI",
+                  "detail": "Deploys the functions to Sydney"
+                },
+                {
+                  "col": 1,
+                  "title": "Cloud SQL Auth Proxy",
+                  "detail": "Signed in with gcloud, applies each migration to the live database"
+                },
+                {
+                  "col": 2,
+                  "title": "EAS Build and Submit",
+                  "detail": "Builds for iOS and Android, and sends iOS builds to the App Store"
+                },
+                {
+                  "col": 3,
+                  "title": "EAS Update",
+                  "detail": "Sends fixes to phones over the air, without waiting for App Store review"
                 }
               ]
             }
           ],
           "links": [
             [
-              "Callable",
-              "Handler"
-            ],
-            [
-              "Handler",
-              "Service"
-            ],
-            [
-              "Service",
+              "SQL",
               "sqlc"
             ],
             [
-              "sqlc",
-              "Cloud SQL"
+              "Migrations",
+              "Local Postgres"
             ],
             [
-              "Migrations",
-              "Cloud SQL",
+              "Backend code",
+              "Jest"
+            ],
+            [
+              "App code",
+              "Simulators"
+            ],
+            [
+              "Local Postgres",
+              "Jest"
+            ],
+            [
+              "sqlc",
+              "GitHub Actions"
+            ],
+            [
+              "Jest",
+              "GitHub Actions"
+            ],
+            [
+              "Simulators",
+              "Pull request"
+            ],
+            [
+              "GitHub Actions",
+              "Firebase CLI"
+            ],
+            [
+              "GitHub Actions",
+              "Cloud SQL Auth Proxy",
               "dashed"
+            ],
+            [
+              "Pull request",
+              "EAS Build and Submit"
+            ],
+            [
+              "Pull request",
+              "EAS Update"
             ]
           ]
         }

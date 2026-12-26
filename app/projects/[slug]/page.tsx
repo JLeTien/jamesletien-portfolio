@@ -5,6 +5,7 @@ import PageHead from "../../components/PageHead";
 import PageIntro from "../../components/PageIntro";
 import ProjectCover from "../../components/ProjectCover";
 import FlowDiagram from "../../components/FlowDiagram";
+import StackDiagram from "../../components/StackDiagram";
 import { projects } from "../../data/projects";
 
 export function generateStaticParams() {
@@ -99,7 +100,8 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
               return (
                 <section key={section.heading} className={diagram ? "my-4" : "max-w-[38rem]"}>
                   <h2 className="mb-2 text-[13px] font-medium text-muted">{section.heading}</h2>
-                  {diagram ? <FlowDiagram {...diagram} /> : <p>{"body" in section ? section.body : null}</p>}
+                  {/* a diagram with `rows` reads top to bottom, one with `columns` left to right */}
+                  {diagram ? ("rows" in diagram ? <StackDiagram {...diagram} /> : <FlowDiagram {...diagram} />) : <p>{"body" in section ? section.body : null}</p>}
                 </section>
               );
             })}
