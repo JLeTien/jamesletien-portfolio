@@ -72,10 +72,8 @@ const turn = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:dura
 // and its slot widens so the cover slides out from between its neighbours.
 // `size` is the book's real [height, width, thickness] in mm and `mm` is pixels per mm on this shelf.
 // Thin spines get a smaller title, and room for the author only once they're wide enough; the title wins when space is short.
-// Clicking it (or Enter or Space once it's focused) opens its details.
-// `gap` is the space before it, and `lean` tilts it (degrees, negative leans left) on its bottom corner,
-// `room` the extra space the lean needs; it stands up straight as it turns to face you.
-const ShelfBook = ({ book, mm, gap = 0, lean = 0, room = 0, onOpen }) => {
+// Clicking it (or Enter or Space once it's focused) opens its details. `gap` is the space before it.
+const ShelfBook = ({ book, mm, gap = 0, onOpen }) => {
     const { title, author, cover, width, height, spine, spineText, tbr, read } = book
     const [bookHeight, coverWidth, depth] = measure(book, mm)
     const titleSize = Math.min(12, Math.floor(depth * 0.62))
@@ -84,11 +82,9 @@ const ShelfBook = ({ book, mm, gap = 0, lean = 0, room = 0, onOpen }) => {
         aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? `, read${typeof read === 'number' ? ` in ${read}` : ''}` : ''}`}
         onClick={() => onOpen(book)}
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(book) } }}
-        className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width,rotate] ${turn}
-        w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]
-        [rotate:var(--lean)] hover:[rotate:0deg] focus-visible:[rotate:0deg] ${lean < 0 ? 'origin-bottom-left' : 'origin-bottom-right'}`}
-        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, '--lean': `${lean}deg`, height: bookHeight,
-            marginLeft: gap + (lean < 0 ? room : 0), marginRight: lean > 0 ? room : 0 }}>
+        className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width] ${turn}
+        w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]`}
+        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight, marginLeft: gap }}>
             <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-transform ${turn}
             [transform:translateX(calc(var(--d)/2))_rotateY(90deg)]
             group-hover:[transform:translateX(0)_rotateY(0deg)] group-focus-visible:[transform:translateX(0)_rotateY(0deg)]`}>
@@ -108,27 +104,15 @@ const ShelfBook = ({ book, mm, gap = 0, lean = 0, room = 0, onOpen }) => {
     )
 }
 
-// Books aren't lined up perfectly: the gaps between them vary, every book tilts a little one way or the other,
-// one in the middle leans further into a gap, and the last leans back against its neighbour, as the end of a row does.
-// Both lists repeat along the shelf; the first book never leans left, as there's nothing there to lean on.
+// Books stand upright but aren't lined up perfectly: the gaps between them vary, repeating along the shelf.
 const gaps = [0, 3, 1, 6, 2, 1, 11, 2, 4, 1, 8, 3]
-const leans = [1.2, -1.6, 0.8, 2, -4, -1.2, 1.4, -0.8, 2.4, -1.8, 0.6, -2.2]
-const endLean = -6
 
 const Shelf = ({ books, onOpen }) => {
     const tallest = Math.max(0, ...books.map((book) => book.size?.[0] ?? 0))
     const mm = tallest ? shelfHeight / tallest : 0
-    const heights = books.map((book) => measure(book, mm)[0])
-    const lean = (i) => i > 0 && i === books.length - 1 ? endLean : leans[i % leans.length]
-    // a leaning book rests on its neighbour's top corner, or on its own top if the neighbour is taller
-    const room = (i) => {
-        const angle = lean(i)
-        const neighbour = heights[angle < 0 ? i - 1 : i + 1] ?? 0
-        return angle ? Math.round(Math.min(heights[i], neighbour) * Math.tan(Math.abs(angle) * Math.PI / 180)) : 0
-    }
     return (
         <ul className='flex items-end overflow-x-auto border-b border-step pt-2 pb-px'>
-            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} gap={i ? gaps[i % gaps.length] : 0} lean={lean(i)} room={room(i)} onOpen={onOpen}/>)}
+            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} gap={i ? gaps[i % gaps.length] : 0} onOpen={onOpen}/>)}
         </ul>
     )
 }
@@ -155,15 +139,17 @@ const Reading = ({ books: allBooks }) => {
                     ))}
                 </div>
 
-                <div role='group' aria-label='Genre' className='flex flex-wrap gap-x-5 gap-y-2'>
+                <div role='group' aria-label='Genre' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
                     {[{ key: null, label: 'All' }, ...genres].map(({ key, label }) => {
                         const active = genre === key
                         const count = key ? allBooks.filter((book) => book.genres?.includes(key)).length : allBooks.length
                         return (
                             <button key={label} type='button' aria-pressed={active} onClick={() => setGenre(key)}
-                            className={`flex items-baseline gap-1.5 transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
-                                <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-4' : ''}>{label}</span>
-                                <span className='text-muted'>{count}</span>
+                            aria-label={`${label}, ${count} ${count === 1 ? 'book' : 'books'}`}
+                            className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                                <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
+                                {/* the count sits up by the label's top, like a footnote number */}
+                                <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{count}</sup>
                             </button>
                         )
                     })}
