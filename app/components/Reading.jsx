@@ -6,9 +6,23 @@ import { useReveal, reveal } from './useReveal'
 import BookDetails, { Progress } from './BookDetails'
 import { genres } from '../data/genres'
 
+// Line icons for the two layouts: a grid of covers, and spines standing on a shelf.
+const CoversIcon = () => (
+    <svg width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' strokeWidth='1.5' aria-hidden='true'>
+        <rect x='2.75' y='2.75' width='5.5' height='7' rx='1'/><rect x='11.75' y='2.75' width='5.5' height='7' rx='1'/>
+        <rect x='2.75' y='12.5' width='5.5' height='4.75' rx='1'/><rect x='11.75' y='12.5' width='5.5' height='4.75' rx='1'/>
+    </svg>
+)
+const ShelfIcon = () => (
+    <svg width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' strokeWidth='1.5' aria-hidden='true'>
+        <rect x='2.75' y='3.75' width='3' height='13.5' rx='0.75'/><rect x='7.5' y='6' width='3.5' height='11.25' rx='0.75'/>
+        <rect x='12.75' y='4.5' width='2.5' height='12.75' rx='0.75'/><path d='M1.5 17.25h17'/>
+    </svg>
+)
+
 const views = [
-    { key: 'covers', label: 'Covers' },
-    { key: 'shelf', label: 'Shelf' },
+    { key: 'covers', label: 'Covers', Icon: CoversIcon },
+    { key: 'shelf', label: 'Shelf', Icon: ShelfIcon },
 ]
 
 
@@ -130,13 +144,18 @@ const Reading = ({ books: allBooks }) => {
     return (
         <section aria-label='Books' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
             <div className='mb-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
-                <div role='group' aria-label='Layout' className='inline-flex rounded-full bg-step p-0.5'>
-                    {views.map(({ key, label }) => (
-                        <button key={key} type='button' aria-pressed={view === key} onClick={() => setView(key)}
-                        className={`rounded-full px-3.5 py-1 transition-colors ${view === key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>
-                            {label}
+                {/* two line icons; a short blue bar, like the filters' underline, slides under the one showing */}
+                <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
+                    {views.map(({ key, label, Icon }) => (
+                        <button key={key} type='button' aria-pressed={view === key} aria-label={label} title={label} onClick={() => setView(key)}
+                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                        ${view === key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                            <Icon/>
                         </button>
                     ))}
+                    <span aria-hidden='true'
+                    className='absolute -bottom-1 left-[9px] h-0.5 w-4 rounded-full bg-blue-600 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                    style={{ transform: `translateX(${views.findIndex((v) => v.key === view) * 40}px)` }}/>
                 </div>
 
                 <div role='group' aria-label='Genre' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
