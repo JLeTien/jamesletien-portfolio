@@ -11,7 +11,9 @@ import Discover from './Discover'
 // Spotify's covers and artist photos are square.
 const square = { width: 640, height: 640 }
 
-const underline = 'underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'
+// Close under the text: the names are cut to one line, which clips anything lower, so a line further down showed on
+// some rows and not others.
+const underline = 'underline decoration-transparent decoration-[1.5px] underline-offset-2 transition-[text-decoration-color] group-hover:decoration-blue-600'
 export const quiet = 'text-muted transition-colors hover:text-ink'
 
 // 222000 ms as "3:42".
