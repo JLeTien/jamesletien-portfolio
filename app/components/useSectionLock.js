@@ -9,8 +9,9 @@ import { useEffect, useRef, useState } from 'react'
 //   and scrolling up stops at its start rather than running on into the first part.
 // - Page Down, Space and the down arrow go to where the first part holds, and from there on to the second; Page Up,
 //   Shift-Space and the up arrow a push up from the start of the second part.
-// - A scroll inside something that scrolls on its own (marked data-own-scroll) or inside an open dialog is left alone.
-// The first part is made at least as tall as the window. Returns how far along a push is (0 to 1, for a hint on
+// - A scroll inside something that scrolls on its own (marked data-own-scroll), inside an open dialog or already
+//   handled by something on the page is left alone.
+// Both parts are made at least as tall as the window. Returns how far along a push is (0 to 1, for a hint on
 // screen) and whether the window is holding on the first part.
 export const useSectionLock = (first, second, { force = 100, wide = '(min-width: 900px)' } = {}) => {
     const [push, setPush] = useState(0)
@@ -51,12 +52,13 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
             return Math.abs(s.sum) >= force
         }
 
-        // The first part is at least a window tall (less the navbar), so the second stays out of sight until you move on.
-        // Set here rather than in CSS: the site is zoomed to 90% on wide screens, and this works in the page's own units.
+        // Each part is at least a window tall (less the navbar), so the second stays out of sight until you move on and
+        // then fills the window. Set here rather than in CSS: the site is zoomed to 90% on wide screens, and this works
+        // in the page's own units.
         const size = () => {
-            if (!first.current) return
             const zoom = Number(getComputedStyle(document.documentElement).zoom) || 1
-            first.current.style.minHeight = media.matches ? `${(window.innerHeight - nav()) / zoom}px` : ''
+            const height = media.matches ? `${(window.innerHeight - nav()) / zoom}px` : ''
+            for (const part of [first.current, second.current]) if (part) part.style.minHeight = height
         }
 
         const update = () => {
@@ -67,7 +69,7 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
         }
 
         const onWheel = (event) => {
-            if (!media.matches || !second.current || event.ctrlKey) return
+            if (!media.matches || !second.current || event.ctrlKey || event.defaultPrevented) return
             if (event.target.closest?.('[data-own-scroll], dialog[open]')) return
             const s = state.current
             const now = performance.now()

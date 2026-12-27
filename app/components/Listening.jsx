@@ -6,6 +6,7 @@ import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import { useSectionLock } from './useSectionLock'
 import { Card, Clock, Faces, LikedGrid } from './ListeningCharts'
+import Discover from './Discover'
 
 // Spotify's covers and artist photos are square.
 const square = { width: 640, height: 640 }
@@ -355,26 +356,6 @@ const Insights = ({ recent, top, liked }) => {
 
 const count = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`
 
-// A playlist's covers, three to a row on phones, then six, then eight; each opens the playlist's songs.
-const Playlists = ({ playlists, onOpen }) => {
-    const ref = useReveal()
-    return (
-        <ul ref={ref} className='mt-5 flex flex-wrap items-start gap-x-[10px] gap-y-7 sm:gap-x-[var(--gap)] sm:[--gap:clamp(10px,1.2vw,18px)]'>
-            {playlists.map((playlist) => (
-                <li key={playlist.id} className={`w-[calc((100%-20px)/3)] sm:w-[calc((100%-5*var(--gap))/6)] lg:w-[calc((100%-7*var(--gap))/8)] ${reveal}`}>
-                    <button type='button' onClick={() => onOpen(playlist)} aria-haspopup='dialog' className='group block w-full cursor-pointer text-left'>
-                        <Cover src={playlist.image} sizes='(min-width: 1024px) 12vw, (min-width: 640px) 16vw, 33vw'/>
-                        <span className={`mt-3 line-clamp-2 text-[13px] leading-[1.35] ${underline}`}>{playlist.name}</span>
-                        <span className='mt-1 block text-[12px] leading-[1.4] text-muted'>
-                            {count(playlist.total)}{playlist.owner && <> · by {playlist.owner}</>}
-                        </span>
-                    </button>
-                </li>
-            ))}
-        </ul>
-    )
-}
-
 // A playlist in a dialog over the page: its cover, name and description, then its songs.
 const PlaylistDetails = ({ playlist, onClose }) => (
     <Dialog open={!!playlist} onClose={onClose} labelledBy='playlist-title' className='w-[min(960px,calc(100vw-32px))]'>
@@ -413,13 +394,14 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // The Listening page, in two parts that the window settles on as you scroll (on wide screens; see globals.css).
 // The first is a dashboard under `head` (the page title): on the left what's playing now (`hero`, see NowPlaying.jsx)
 // and the songs I've played lately; on the right my most played songs, artists and albums, over a time range chosen
-// at its top; along the bottom four cards of figures (Insights). The second is my playlists. Breakpoints are written
+// at its top; along the bottom four cards of figures (Insights). The second, Discover, is my playlists drifting
+// across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
 const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile }) => {
     const clock = useNow()
     const [range, setRange] = useState(ranges[0].key)
 
-    // The window holds on the dashboard and moves to the playlists only on a determined scroll (see useSectionLock.js).
+    // The window holds on the dashboard and moves on to Discover only on a determined scroll (see useSectionLock.js).
     // Next keeps a page you've left hidden in the background; that stops the hook's listeners, so other pages scroll as usual.
     const dashboard = useRef(null)
     const lists = useRef(null)
@@ -477,11 +459,21 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
             </div>
 
             {playlists.length > 0 && (
-                <section ref={lists} aria-labelledby='listening-playlists' className='px-[clamp(16px,5.5vw,88px)] pt-6 pb-16'>
-                    <Head id='listening-playlists' title='Playlists' n={playlists.length}/>
-                    <Playlists playlists={playlists} onOpen={setOpen}/>
+                <section ref={lists} aria-labelledby='listening-discover' className='flex flex-col pt-6 pb-10'>
+                    <div className='px-[clamp(16px,5.5vw,88px)]'>
+                        <Head id='listening-discover' title='Discover' n={playlists.length}>
+                            <p className='text-[12px] leading-[1.4] text-muted'>
+                                My playlists. <span className='min-[900px]:hidden'>Swipe them along, tap one to open it</span>
+                                <span className='hidden min-[900px]:inline'>Drag them along, hover one for more</span>
+                            </p>
+                        </Head>
+                    </div>
+                    {/* the rows sit in the middle of the window, edge to edge */}
+                    <div className='flex flex-1 flex-col justify-center py-[clamp(28px,5vh,64px)]'>
+                        <Discover playlists={playlists} onOpen={setOpen}/>
+                    </div>
                     {profile && (
-                        <p className='mt-12 text-[13px] leading-[1.4]'>
+                        <p className='px-[clamp(16px,5.5vw,88px)] text-[13px] leading-[1.4]'>
                             <a href={profile} target='_blank' rel='noreferrer' className={quiet}>From my Spotify ↗</a>
                         </p>
                     )}
@@ -494,7 +486,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                 ${holding ? 'opacity-100' : 'opacity-0'}`}>
                     <span className='relative overflow-hidden rounded-full bg-white/90 px-3.5 py-1.5 text-[12px] leading-[1.4] text-muted shadow-[0_6px_24px_rgb(0_0_0/0.08)] backdrop-blur-sm'>
                         <span className='absolute inset-y-0 left-0 bg-blue-600/12 transition-[width] duration-150 ease-out' style={{ width: `${push * 100}%` }}/>
-                        <span className='relative'>Keep scrolling for playlists ↓</span>
+                        <span className='relative'>Keep scrolling to discover ↓</span>
                     </span>
                 </div>
             )}
