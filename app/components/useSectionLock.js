@@ -13,13 +13,14 @@ import { useEffect, useRef, useState } from 'react'
 //   handled by something on the page is left alone.
 // Both parts are made at least as tall as the window. Returns how far along a push is (0 to 1, for a hint on
 // screen) and whether the window is holding on the first part.
-export const useSectionLock = (first, second, { force = 100, wide = '(min-width: 900px)' } = {}) => {
+export const useSectionLock = (first, second, { force = 40, wide = '(min-width: 900px)' } = {}) => {
     const [push, setPush] = useState(0)
     const [holding, setHolding] = useState(false)
-    const state = useRef({ sum: 0, last: 0, lockUntil: 0 })
+    const state = useRef({ sum: 0, last: 0, lockUntil: 0, glideEnd: 0, frame: 0 })
 
     useEffect(() => {
         const media = window.matchMedia(wide)
+        const moving = state.current
         const smooth = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
         const nav = () => document.querySelector('body > nav')?.getBoundingClientRect().height ?? 0
 
@@ -33,12 +34,27 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
             return { y, hold, start }
         }
 
+        // The move between parts: our own easing (slow out, slow in) rather than the browser's quicker smooth scroll,
+        // a little longer for a longer way. Scrolling is held off until it has landed.
         const glide = (top) => {
             const s = state.current
             s.sum = 0
-            s.lockUntil = performance.now() + 900
             setPush(0)
-            window.scrollTo({ top, behavior: smooth() ? 'smooth' : 'auto' })
+            cancelAnimationFrame(s.frame)
+            const from = window.scrollY
+            const way = top - from
+            const t0 = performance.now()
+            const duration = smooth() && Math.abs(way) > 2 ? Math.min(1100, 650 + Math.abs(way) * 0.35) : 0
+            s.glideEnd = t0 + duration
+            s.lockUntil = s.glideEnd + 250
+            if (!duration) return window.scrollTo({ top, behavior: 'instant' })
+            const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+            const step = (now) => {
+                const t = Math.min(1, (now - t0) / duration)
+                window.scrollTo({ top: from + way * ease(t), behavior: 'instant' })
+                if (t < 1) s.frame = requestAnimationFrame(step)
+            }
+            s.frame = requestAnimationFrame(step)
         }
 
         // Pushes add up while they keep coming (a trackpad sends many small ones); a pause of a quarter second starts over.
@@ -76,7 +92,7 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
             // after a glide, the rest of the same flick (a trackpad keeps sending) is swallowed until it stops
             if (now < s.lockUntil) {
                 event.preventDefault()
-                if (now - s.last < 120) s.lockUntil = Math.min(now + 300, s.lockUntil + 120)
+                if (now - s.last < 120) s.lockUntil = Math.max(s.glideEnd, Math.min(now + 300, s.lockUntil + 120))
                 s.last = now
                 return
             }
@@ -106,6 +122,7 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
             if (event.target.closest?.('input, textarea, select, button, a, [contenteditable], [data-own-scroll], dialog[open]')) return
             const down = event.key === 'PageDown' || event.key === 'ArrowDown' || (event.key === ' ' && !event.shiftKey)
             const up = event.key === 'PageUp' || event.key === 'ArrowUp' || (event.key === ' ' && event.shiftKey)
+            if (performance.now() < state.current.glideEnd) return event.preventDefault()
             const { y, hold, start } = where()
             if (down && y < hold - 1) { event.preventDefault(); window.scrollTo({ top: hold, behavior: smooth() ? 'smooth' : 'auto' }) }
             else if (down && y < start - 1) { event.preventDefault(); glide(start) }
@@ -124,6 +141,7 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
             window.removeEventListener('scroll', update)
             window.removeEventListener('resize', update)
             media.removeEventListener('change', update)
+            cancelAnimationFrame(moving.frame)
         }
     }, [first, second, force, wide])
 
