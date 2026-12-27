@@ -18,6 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className='scroll-smooth'
+      data-scroll-behavior='smooth'
     >
       <body className={`${inter.variable} bg-ground text-ink text-[15px] antialiased leading-normal
       overflow-x-hidden`}>
