@@ -443,14 +443,6 @@ const Films = ({ films, watchlist }) => {
                 </section>
             )}
 
-            {/* TMDB asks every site using its data to say so */}
-            {[...films, ...watchlist].some((film) => film.details) && (
-                <p className='mx-auto mt-20 max-w-[60ch] text-center text-[12px] leading-[1.5] text-muted'>
-                    Synopses, cast and stills from <a href='https://www.themoviedb.org' target='_blank' rel='noreferrer' className='underline decoration-step underline-offset-[3px] transition-colors hover:text-ink'>TMDB</a>.
-                    This product uses the TMDB API but is not endorsed or certified by TMDB.
-                </p>
-            )}
-
             <FilmDetails film={open} onClose={() => setOpen(null)}/>
         </section>
     )
