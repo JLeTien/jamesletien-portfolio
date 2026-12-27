@@ -5,6 +5,36 @@ import Image from 'next/image'
 import { Ago, Cover, length, names, useNow } from './Listening'
 import SpotifyPlayer, { warmSpotify } from './SpotifyPlayer'
 
+// The colour of a cover, for the wash behind the top of the Listening page: a small copy of it (from the site's own
+// image service, so the browser lets the page read its pixels), averaged with the more colourful pixels counting
+// most, then made a soft mid-tone so any cover gives a gentle wash. Calls back with a CSS colour.
+const tintOf = (src, done) => {
+    const img = new window.Image()
+    img.onload = () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 16
+        const context = canvas.getContext('2d', { willReadFrequently: true })
+        context.drawImage(img, 0, 0, 16, 16)
+        const { data } = context.getImageData(0, 0, 16, 16)
+        let r = 0, g = 0, b = 0, sum = 0
+        for (let i = 0; i < data.length; i += 4) {
+            const [pr, pg, pb] = [data[i], data[i + 1], data[i + 2]]
+            const weight = 0.05 + (Math.max(pr, pg, pb) - Math.min(pr, pg, pb)) / 255   // how colourful
+            r += pr * weight; g += pg * weight; b += pb * weight; sum += weight
+        }
+        const hue = (rgb) => {
+            const [x, y, z] = rgb.map((v) => v / 255)
+            const max = Math.max(x, y, z), min = Math.min(x, y, z), d = max - min
+            if (!d) return [0, 0]
+            const h = max === x ? ((y - z) / d) % 6 : max === y ? (z - x) / d + 2 : (x - y) / d + 4
+            return [Math.round(h * 60 + 360) % 360, d / (1 - Math.abs(max + min - 1))]
+        }
+        const [h, sat] = hue([r / sum, g / sum, b / sum])
+        done(`hsl(${h} ${Math.round(Math.min(80, Math.max(25, sat * 100)))}% 58%)`)
+    }
+    img.src = `/_next/image?url=${encodeURIComponent(src)}&w=32&q=75`
+}
+
 // A record: black vinyl with fine grooves, the cover as its label and a hole in the middle; it turns while
 // `spinning`. The light on it stays put while it turns, as a real one's would.
 const Record = ({ image, spinning }) => (
@@ -30,7 +60,18 @@ const NowPlaying = ({ initial, last }) => {
     // playing). `uri` is the song it was made for, so it carries on with that one when the next song comes up.
     const [player, setPlayer] = useState('off')
     const [uri, setUri] = useState(null)
+    const [heard, setHeard] = useState(false)  // whether that player is playing for the visitor
     const clock = useNow(1000)
+
+    // the page's wash takes the colour of the cover showing, and goes when the page does
+    const image = (now?.track ?? last)?.image
+    useEffect(() => {
+        if (!image) return
+        let gone = false
+        tintOf(image, (colour) => { if (!gone) document.documentElement.style.setProperty('--tint', colour) })
+        return () => { gone = true }
+    }, [image])
+    useEffect(() => () => document.documentElement.style.removeProperty('--tint'), [])
 
     useEffect(() => {
         const check = () => document.visibilityState === 'visible' && fetch('/api/spotify/now')
@@ -60,6 +101,9 @@ const NowPlaying = ({ initial, last }) => {
         ? Math.min(now.progress + (now.playing ? clock - now.at : 0), track.duration ?? Infinity)
         : null
 
+    // the record comes out and turns while music plays: on my Spotify, or in the player here for whoever's visiting
+    const turning = !!now?.playing || (player === 'on' && heard)
+
     return (
         // a card across the column, its cover blurred behind it, darkened so the white type reads on any cover
         <article aria-labelledby='listening-now' className='relative isolate overflow-hidden rounded-2xl bg-ink text-white'>
@@ -72,8 +116,8 @@ const NowPlaying = ({ initial, last }) => {
                 {/* the cover, with its record behind it: out further and turning while it plays, tucked back when it stops */}
                 <div className='relative w-[calc(var(--c)*1.5)] [--c:clamp(7rem,28vw,9rem)] min-[900px]:[--c:clamp(10.5rem,14vw,15rem)]'>
                     <span aria-hidden='true' className={`absolute top-[4%] left-0 size-[calc(var(--c)*0.92)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
-                    motion-reduce:transition-none ${now?.playing ? 'translate-x-[calc(var(--c)*0.56)]' : 'translate-x-[calc(var(--c)*0.4)]'}`}>
-                        <Record image={track.image} spinning={!!now?.playing}/>
+                    motion-reduce:transition-none ${turning ? 'translate-x-[calc(var(--c)*0.56)]' : 'translate-x-[calc(var(--c)*0.4)]'}`}>
+                        <Record image={track.image} spinning={turning}/>
                     </span>
                     <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
                     className='group relative block w-[var(--c)]'>
@@ -119,7 +163,7 @@ const NowPlaying = ({ initial, last }) => {
                 // out of sight (and out of reach) until it's opened
                 <div inert={player !== 'on'} aria-hidden={player !== 'on'}
                 className={player === 'on' ? 'px-[clamp(12px,1.3vw,18px)] pb-[clamp(12px,1.3vw,18px)]' : 'h-0 overflow-hidden'}>
-                    <SpotifyPlayer uri={uri} title={`Play ${track.name}`} playing={player === 'on'}/>
+                    <SpotifyPlayer uri={uri} title={`Play ${track.name}`} playing={player === 'on'} onPlay={setHeard}/>
                 </div>
             )}
         </article>

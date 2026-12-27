@@ -527,7 +527,10 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
     return (
         <>
             {/* at least a window tall (useSectionLock sets it), its parts stretching to fill */}
-            <div ref={dashboard} className='flex flex-col pb-6'>
+            <div ref={dashboard} className='relative isolate flex flex-col pb-6'>
+                {/* a soft wash of the playing song's colour behind the top of the page (set by NowPlaying.jsx) */}
+                <div aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[90%] transition-[--tint] duration-[1600ms] ease-out motion-reduce:transition-none'
+                style={{ background: 'radial-gradient(55% 50% at 24% 42%, color-mix(in srgb, var(--tint) 36%, transparent), transparent 72%), radial-gradient(40% 40% at 78% 18%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 70%)' }}/>
                 {head}
                 <section aria-label='Listening' className='flex flex-1 flex-col px-[clamp(16px,5.5vw,88px)]'>
                     <div className='grid flex-1 items-start gap-x-[clamp(24px,3vw,48px)] gap-y-12 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[900px]:items-stretch'>

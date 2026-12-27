@@ -87,6 +87,14 @@
   }
 }
 
+/* the colour of the song playing on the Listening page (set by NowPlaying.jsx), registered so a change of song fades
+   from one colour to the next */
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 /* the page behind an open dialog (a book's details) stays still */
 html:has(dialog[open]) {
   overflow: hidden;
