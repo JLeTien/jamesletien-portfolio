@@ -6,6 +6,8 @@ import NowPlaying from "../components/NowPlaying";
 import { getLiked, getNowPlaying, getPlaylists, getRecentlyPlayed, getTop, ranges } from "../data/getSpotify";
 import { getPlayHistory } from "../data/plays";
 
+export const metadata = { title: "Listening" };
+
 type Song = Awaited<ReturnType<typeof getRecentlyPlayed>>[number];
 
 // What's playing right now is only kept for seconds, so it's read on each visit rather than built into the page;

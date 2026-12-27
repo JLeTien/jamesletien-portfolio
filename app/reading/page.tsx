@@ -2,6 +2,8 @@ import PageHead from "../components/PageHead";
 import Reading from "../components/Reading";
 import { getBooks } from "../data/getBooks";
 
+export const metadata = { title: "Reading" };
+
 export default async function ReadingPage() {
   const books = await getBooks();
 

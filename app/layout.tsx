@@ -9,7 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "james le tien | swe",
+  // the home page is just my name; every other page adds its own, as "James Le Tien | Films"
+  title: { default: "James Le Tien", template: "James Le Tien | %s" },
   description: "",
 };
 

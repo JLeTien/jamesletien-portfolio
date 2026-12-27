@@ -3,6 +3,8 @@ import PageHead from "../components/PageHead";
 import PageIntro from "../components/PageIntro";
 import { progress } from "../data/architecture";
 
+export const metadata = { title: "Architecture" };
+
 export default function ArchitecturePage() {
   return (
     <main className="min-h-screen">

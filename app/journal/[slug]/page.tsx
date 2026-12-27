@@ -16,7 +16,7 @@ export function generateStaticParams() {
 
 // While the journal is a work in progress, entries are only for me (see ../access.js), so the page's title
 // and description don't give them away, and search engines are asked to leave them out.
-export const metadata = { title: "Journal · james le tien | swe", robots: { index: false, follow: false } };
+export const metadata = { title: "Journal", robots: { index: false, follow: false } };
 
 const underline = "underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600";
 const backLink = <Link href="/journal/edit" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All entries</Link>;

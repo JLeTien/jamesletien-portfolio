@@ -3,6 +3,8 @@ import PageHead from "../components/PageHead";
 import PageIntro from "../components/PageIntro";
 import credits, { pages } from "../data/credits";
 
+export const metadata = { title: "Credits" };
+
 const link = "underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600";
 
 // Each service the site's data comes from: what it supplies, how, and on which page.

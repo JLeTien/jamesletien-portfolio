@@ -7,7 +7,7 @@ import { cards } from "../../data/journal";
 import { canSeeJournal } from "../access";
 
 export const metadata = {
-  title: "Journal (private) · james le tien | swe",
+  title: "Journal (private)",
   robots: { index: false, follow: false },
 };
 

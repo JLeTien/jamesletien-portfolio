@@ -1,7 +1,7 @@
 import Admin from './Admin'
 
 export const metadata = {
-    title: 'Editor | james le tien',
+    title: 'Editor',
     robots: { index: false, follow: false },
 }
 

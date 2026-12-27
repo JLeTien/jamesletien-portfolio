@@ -3,6 +3,8 @@ import PageIntro from "../components/PageIntro";
 import ProjectCard from "../components/ProjectCard";
 import { projects } from "../data/projects";
 
+export const metadata = { title: "Projects" };
+
 export default function ProjectsPage() {
   return (
     <main className="min-h-screen">

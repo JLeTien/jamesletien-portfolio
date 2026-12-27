@@ -4,6 +4,8 @@ import { getFilms } from "../data/getFilms";
 import { withDetails } from "../data/getFilmDetails";
 import { getWatchlist } from "../data/getWatchlist";
 
+export const metadata = { title: "Films" };
+
 export default async function FilmsPage() {
   const [films, watchlist] = await Promise.all([getFilms().then(withDetails), getWatchlist()]);
 

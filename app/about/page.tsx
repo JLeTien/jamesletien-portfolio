@@ -6,6 +6,8 @@ import { profile } from "../data/home";
 // The words are in /content/about.json, so they can be edited at /admin.
 import about from "../../content/about.json";
 
+export const metadata = { title: "About" };
+
 export default function AboutPage() {
   return (
     <main className="min-h-screen">

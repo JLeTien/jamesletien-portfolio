@@ -1,6 +1,8 @@
 import PageHead from "../components/PageHead";
 import PageIntro from "../components/PageIntro";
 
+export const metadata = { title: "Collection" };
+
 export default function CollectionPage() {
   return (
     <main className="min-h-screen">

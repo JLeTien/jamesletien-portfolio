@@ -3,6 +3,8 @@ import PageIntro from "../components/PageIntro";
 import JournalList from "../components/JournalList";
 import { cards } from "../data/journal";
 
+export const metadata = { title: "Journal" };
+
 export default function JournalPage() {
   return (
     <main className="min-h-screen">

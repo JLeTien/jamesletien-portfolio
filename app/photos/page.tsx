@@ -3,6 +3,8 @@ import PageIntro from "../components/PageIntro";
 import PhotoGallery from "../components/PhotoGallery";
 import { getPhotos } from "../data/getPhotos";
 
+export const metadata = { title: "Photos" };
+
 export default async function PhotosPage() {
   const photos = await getPhotos();
 
