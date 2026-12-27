@@ -17,9 +17,10 @@
   {
     "name": "Spotify",
     "href": "https://developer.spotify.com",
-    "what": "What I’m playing now, the songs I’ve played lately, my most played songs and artists, and my playlists.",
-    "how": "Spotify Web API",
+    "what": "The song I’m playing now and my last 50 plays, my most played songs, artists and albums over the last 4 weeks, 6 months and year, how many songs I’ve liked each month, and my public playlists with their songs.",
+    "how": "Spotify Web API, from my account",
     "page": "/listening",
-    "soon": false
+    "soon": false,
+    "note": "Song, album and artist details, cover art and links are provided by Spotify."
   }
 ]
