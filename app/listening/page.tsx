@@ -1,12 +1,30 @@
+import { Suspense } from "react";
 import PageHead from "../components/PageHead";
 import PageIntro from "../components/PageIntro";
+import Listening from "../components/Listening";
+import NowPlaying from "../components/NowPlaying";
+import { getNowPlaying, getPlaylists, getRecentlyPlayed, getTop, ranges } from "../data/getSpotify";
 
-export default function ListeningPage() {
+type Song = Awaited<ReturnType<typeof getRecentlyPlayed>>[number];
+
+// What's playing right now is only kept for seconds, so it's read on each visit rather than built into the page;
+// until it arrives, the page shows the last song I played in its place.
+async function Now({ last }: { last: Song | null }) {
+  return <NowPlaying initial={await getNowPlaying()} last={last} />;
+}
+
+export default async function ListeningPage() {
+  const [recent, top, { playlists, profile }] = await Promise.all([getRecentlyPlayed(), getTop(), getPlaylists()]);
+  const last = recent[0] ?? null;
+
   return (
     <main className="min-h-screen">
       <PageHead title="Listening">
-        <PageIntro description="What I have on repeat at the moment" status="Work in progress" />
+        <PageIntro description="What I’m playing, what I have on repeat and my playlists, live from my Spotify" />
       </PageHead>
+      <Listening
+        hero={<Suspense fallback={<NowPlaying initial={null} last={last} />}><Now last={last} /></Suspense>}
+        recent={recent} top={top} ranges={ranges} playlists={playlists} profile={profile} />
     </main>
   );
 }

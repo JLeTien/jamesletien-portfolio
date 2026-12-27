@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "a.ltrbxd.com", pathname: "/resized/**" },
       { protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" },
+      // Album covers, artist photos and playlist covers on the Listening page come from Spotify.
+      { protocol: "https", hostname: "i.scdn.co", pathname: "/image/**" },
+      { protocol: "https", hostname: "mosaic.scdn.co" },
+      { protocol: "https", hostname: "**.spotifycdn.com" },
     ],
   },
   experimental: {
