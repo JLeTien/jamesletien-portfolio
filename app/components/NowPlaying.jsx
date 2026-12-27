@@ -40,8 +40,8 @@ const NowPlaying = ({ initial, last }) => {
             <span aria-hidden='true' className='absolute inset-0 -z-10 bg-black/45'/>
             <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[clamp(16px,2vw,24px)] p-[clamp(12px,1.3vw,18px)]'>
                 <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
-                className='group block w-[clamp(6.5rem,24vw,8rem)] min-[900px]:w-[clamp(6rem,7vw,8rem)]'>
-                    <Cover src={track.image} sizes='(min-width: 900px) 9vw, 24vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.35)]'/>
+                className='group block w-[clamp(7.5rem,28vw,9.5rem)] min-[900px]:w-[clamp(8.5rem,10vw,11rem)]'>
+                    <Cover src={track.image} sizes='(min-width: 900px) 11vw, 28vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.35)]'/>
                 </a>
                 <div className='grid min-w-0 gap-2'>
                     <p className='inline-flex items-center gap-2 text-[12px] leading-[1.4] text-white/75'>

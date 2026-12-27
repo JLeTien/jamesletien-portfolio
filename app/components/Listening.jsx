@@ -120,7 +120,7 @@ const Over = ({ ranges, value, onChange }) => (
 )
 
 // A small row: a 32px picture, a name with a line under it, and something either side.
-const compactRow = 'group grid items-center gap-x-3 py-1.5 transition-colors hover:bg-step/50'
+const compactRow = 'group grid items-center gap-x-3 py-1 transition-colors hover:bg-step/50'
 const Line = ({ title, sub }) => (
     <span className='min-w-0'>
         <span className={`block truncate ${underline}`}>{title}</span>
@@ -141,20 +141,18 @@ const sub = 'mb-1 border-b border-step pb-2 text-[12px] leading-[1.4] text-muted
 const none = <p className='py-2 text-[13px] leading-[1.4] text-muted'>Not enough listening yet.</p>
 const list = 'text-[13px] leading-[1.35]'
 
-// The last songs I played: the 5 most recent at first, all 50 when asked.
-const Recent = ({ songs, now }) => {
-    const [all, setAll] = useState(false)
-    const shown = all ? songs : songs.slice(0, 5)
-    return (
-        <section aria-labelledby='listening-recent' className='min-w-0'>
-            <Head id='listening-recent' title='Recently played'>
-                <button type='button' onClick={() => setAll(!all)} aria-expanded={all}
-                className='cursor-pointer text-[12px] leading-[1.4] text-muted transition-colors hover:text-ink'>
-                    {all ? 'Show fewer' : `Show all ${songs.length}`}
-                </button>
-            </Head>
-            <Revealing key={shown.length} className={list}>
-                {shown.map((song) => (
+// The last songs I played, all of them, in a list that fills the rest of its column and scrolls on its own; its foot
+// fades away, to show there's more below. On wide screens its height comes from the column beside it: size containment
+// means its songs add no height to the column, and flex-1 stretches it to fill what's left, so it always ends level with
+// Most played. On narrower screens it's a fixed height.
+const Recent = ({ songs, now }) => (
+    <section aria-labelledby='listening-recent' className='flex min-h-0 min-w-0 flex-col min-[900px]:flex-1'>
+        <Head id='listening-recent' title='Recently played' n={songs.length}/>
+        <div tabIndex={0} aria-label='Recently played, scrolls'
+        className='h-[22rem] overflow-y-auto overscroll-y-contain outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-blue-600
+        [mask-image:linear-gradient(to_bottom,black_calc(100%-4rem),transparent)] min-[900px]:h-auto min-[900px]:flex-1 min-[900px]:[contain:size] [&::-webkit-scrollbar]:hidden'>
+            <Revealing className={`${list} pb-12`}>
+                {songs.map((song) => (
                     <li key={song.id} className={`border-b border-step ${reveal}`}>
                         <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[32px_minmax(0,1fr)_auto]`}>
                             <Cover src={song.image} sizes='32px' lift={false}/>
@@ -164,9 +162,9 @@ const Recent = ({ songs, now }) => {
                     </li>
                 ))}
             </Revealing>
-        </section>
-    )
-}
+        </div>
+    </section>
+)
 
 // My most played songs over the chosen range, the first `shown` of them.
 const TopSongs = ({ songs, range, shown }) => (
@@ -210,34 +208,46 @@ const Artists = ({ artists, range, shown }) => (
 )
 
 // My most played albums over the chosen range. Spotify has no list of top albums, so these are the albums with the
-// most of my top 50 songs on them (the higher a song ranks, the more it counts), at most ten.
+// most of my top 50 songs on them (the higher a song ranks, the more it counts), at most six.
 const topAlbums = (songs) => {
     const albums = new Map()
     songs.forEach((song, i) => {
         if (!song.albumId) return
-        const album = albums.get(song.albumId) ?? { id: song.albumId, name: song.album, image: song.image, link: song.albumLink, artists: song.albumArtists, score: 0, songs: 0 }
+        const album = albums.get(song.albumId) ?? { id: song.albumId, name: song.album, image: song.image, link: song.albumLink, artists: song.albumArtists, year: song.year, score: 0, songs: 0 }
         album.score += songs.length - i
         album.songs++
         albums.set(song.albumId, album)
     })
-    return [...albums.values()].sort((a, b) => b.score - a.score).slice(0, 10)
+    return [...albums.values()].sort((a, b) => b.score - a.score).slice(0, 6)
 }
 
-const Albums = ({ songs, range, shown }) => {
-    const albums = topAlbums(songs).slice(0, shown)
+// The albums as a row of covers, nothing else. Pointing at one (or tabbing to it) brings up its details on a card beside
+// it: on the right of the covers on the left, and on the left of the two at the end, so it stays on the page.
+const Albums = ({ songs, range }) => {
+    const albums = topAlbums(songs)
     return (
         <section aria-labelledby='listening-albums' className='min-w-0'>
             <h3 id='listening-albums' className={sub}>Albums</h3>
             {albums.length === 0 ? none : (
-                <Revealing key={`${range}-${shown}`} as='ol' className={list}>
+                <Revealing key={range} as='ol' className='mt-3 grid grid-cols-3 gap-[clamp(8px,1vw,14px)] min-[640px]:grid-cols-6'>
                     {albums.map((album, i) => (
-                        <li key={album.id} className={`border-b border-step ${reveal}`}>
-                            <a href={album.link} target='_blank' rel='noreferrer' title={`${album.name}: ${album.songs} of my top 50 songs`}
-                            className={`${compactRow} grid-cols-[1.1rem_32px_minmax(0,1fr)]`}>
-                                <Rank n={i + 1}/>
-                                <Cover src={album.image} sizes='32px' lift={false}/>
-                                <Line title={album.name} sub={album.artists.join(', ')}/>
+                        <li key={album.id} className={`group/album relative hover:z-20 focus-within:z-20 ${reveal}`}>
+                            <a href={album.link} target='_blank' rel='noreferrer' className='group block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-600'
+                            aria-label={`${i + 1}. ${album.name} by ${album.artists.join(', ')}, ${album.songs} of my top 50 songs`}>
+                                <Cover src={album.image} sizes='(min-width: 900px) 8vw, 30vw'/>
                             </a>
+                            <div aria-hidden='true'
+                            className={`pointer-events-none invisible absolute top-0 w-[clamp(11rem,14vw,14rem)] translate-y-1 rounded-xl bg-white p-3 opacity-0 shadow-[0_12px_40px_rgb(0_0_0/0.16)]
+                            transition-[opacity,translate,visibility] duration-200 group-focus-within/album:visible group-focus-within/album:translate-y-0 group-focus-within/album:opacity-100
+                            group-hover/album:visible group-hover/album:translate-y-0 group-hover/album:opacity-100 motion-reduce:transition-none
+                            ${i % 3 === 2 || (i % 6 >= 4) ? 'right-[calc(100%+10px)]' : 'left-[calc(100%+10px)]'} max-[639px]:hidden`}>
+                                <p className='text-[11px] leading-[1.4] text-muted tabular-nums'>No. {i + 1}{album.year && <> · {album.year}</>}</p>
+                                <p className='mt-1 text-[14px] leading-[1.25] font-medium'>{album.name}</p>
+                                <p className='mt-0.5 text-[12px] leading-[1.4] text-muted'>{album.artists.join(', ')}</p>
+                                <p className='mt-2.5 border-t border-step pt-2 text-[12px] leading-[1.4]'>
+                                    <span className='font-medium tabular-nums'>{album.songs}</span> of my top 50 songs
+                                </p>
+                            </div>
                         </li>
                     ))}
                 </Revealing>
@@ -436,9 +446,9 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
             <div data-snap className='pb-12'>
                 {head}
                 <section aria-label='Listening' className='px-[clamp(16px,5.5vw,88px)]'>
-                    <div className='grid items-start gap-x-[clamp(24px,3vw,48px)] gap-y-12 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'>
+                    <div className='grid items-start gap-x-[clamp(24px,3vw,48px)] gap-y-12 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[900px]:items-stretch'>
                         {/* on the left, what I'm listening to now and lately */}
-                        <div className='grid min-w-0 content-start gap-5'>
+                        <div className='flex min-w-0 flex-col gap-5'>
                             {hero}
                             {recent.length > 0 && <Recent songs={recent} now={clock}/>}
                         </div>
@@ -447,23 +457,25 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                         {hasTop && (
                             <section aria-labelledby='listening-most' className='min-w-0'>
                                 <Head id='listening-most' title='Most played'>
-                                    <Over ranges={ranges} value={range} onChange={setRange}/>
+                                    <div className='flex flex-wrap items-baseline gap-x-5 gap-y-1'>
+                                        <button type='button' onClick={() => setTen(!ten)} aria-expanded={ten}
+                                        className='cursor-pointer text-[12px] leading-[1.4] text-muted transition-colors hover:text-ink'>
+                                            {ten ? 'Show top 5' : 'Show top 10'}
+                                        </button>
+                                        <Over ranges={ranges} value={range} onChange={setRange}/>
+                                    </div>
                                 </Head>
-                                <div className='mt-3 grid gap-x-[clamp(14px,1.8vw,28px)] gap-y-8 min-[640px]:grid-cols-3'>
+                                <div className='mt-3 grid gap-x-[clamp(16px,2.4vw,32px)] gap-y-8 min-[640px]:grid-cols-2'>
                                     <TopSongs songs={songs} range={range} shown={ten ? 10 : 5}/>
                                     <Artists artists={artists} range={range} shown={ten ? 10 : 5}/>
-                                    <Albums songs={songs} range={range} shown={ten ? 10 : 5}/>
                                 </div>
-                                <button type='button' onClick={() => setTen(!ten)} aria-expanded={ten}
-                                className='mt-2 cursor-pointer text-[12px] leading-[1.4] text-muted transition-colors hover:text-ink'>
-                                    {ten ? 'Show top 5' : 'Show top 10'}
-                                </button>
+                                <div className='mt-3'><Albums songs={songs} range={range}/></div>
                             </section>
                         )}
                     </div>
 
                     {/* along the bottom, a few figures and charts */}
-                    <div className='mt-[clamp(16px,2vw,28px)]'>
+                    <div className='mt-[clamp(14px,1.4vw,22px)]'>
                         <Insights recent={recent} top={top} liked={liked}/>
                     </div>
                 </section>
