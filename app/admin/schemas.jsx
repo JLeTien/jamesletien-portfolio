@@ -3,6 +3,7 @@
 import { genres } from '../data/genres'
 import { categories } from '../data/journal'
 import { pages } from '../data/credits'
+import { kinds as projectKinds } from '../data/projects'  // `kinds` below is the journal's block kinds
 import { FieldList, Grow, input, ItemActions, move } from './fields'
 
 // What the editor shows for each file in /content. Fields are described in fields.jsx.
@@ -223,10 +224,12 @@ export const projects = {
     fields: [
         { key: 'title', label: 'Title', keep: true },
         { key: 'summary', label: 'Summary', type: 'textarea', rows: 2, keep: true },
+        // left empty, a project counts as software engineering, the first group
+        { key: 'kind', label: 'Group', type: 'select', hint: 'Which list it sits in on the Projects page.', placeholder: projectKinds[0].label, options: projectKinds.slice(1).map(({ key, label }) => ({ value: key, label })) },
         { key: 'role', label: 'Role' },
         { key: 'timeline', label: 'When', placeholder: 'Mar – Jul 2024' },
         { key: 'cover', label: 'Cover', type: 'image', hint: 'A photo, or the path to a video (.mp4) already in /public.', name: (project) => `project-${project.title}` },
-        { key: 'stack', label: 'Built with', type: 'strings', itemName: 'tool' },
+        { key: 'stack', label: 'Built with', type: 'strings', itemName: 'tool', hint: 'For design work, the tools you used.' },
         { key: 'links', label: 'Links', type: 'list', itemName: 'Link', newItem: () => ({ label: '', href: '' }), itemTitle: (l) => l.label,
             fields: [{ key: 'label', label: 'Name', keep: true }, { key: 'href', label: 'Link', type: 'url', keep: true, placeholder: 'https://' }] },
         { key: 'sections', label: 'Write-up', type: 'list', itemName: 'Section', newItem: () => ({ heading: '', body: '' }), itemTitle: (s) => s.heading,

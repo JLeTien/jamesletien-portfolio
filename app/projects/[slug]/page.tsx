@@ -51,14 +51,14 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
 
-  const { title, summary, role, timeline, stack, cover, links, sections } = projects[index];
+  const { title, summary, role, timeline, stack, cover, links, sections, kind } = projects[index];
   const next = projects[(index + 1) % projects.length];
 
   const facts = [
     { label: "Role", value: role },
     { label: "Timeline", value: timeline },
-    { label: "Built with", value: stack.join(", ") },
-  ];
+    { label: kind === "design" ? "Tools" : "Built with", value: stack.join(", ") },
+  ].filter(({ value }) => value); // a design project may leave its tools empty
 
   return (
     <>
