@@ -108,7 +108,7 @@ const NowPlaying = ({ initial, last }) => {
         // a card across the column, its cover blurred behind it, darkened so the white type reads on any cover
         <article aria-labelledby='listening-now' className='relative isolate overflow-hidden rounded-2xl bg-ink text-white'>
             {track.image && (
-                <Image src={track.image} alt='' fill sizes='(min-width: 900px) 45vw, 100vw' aria-hidden='true'
+                <Image src={track.image} alt='' fill sizes='(min-width: 900px) 45vw, 100vw' loading='eager' aria-hidden='true'
                 className='-z-10 scale-125 object-cover blur-2xl saturate-150'/>
             )}
             <span aria-hidden='true' className='absolute inset-0 -z-10 bg-black/45'/>

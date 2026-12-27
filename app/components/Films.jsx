@@ -51,10 +51,10 @@ const Review = ({ review, spoilers, short = false }) => {
 }
 
 // A film's poster, which lifts a little when the button it sits in is hovered.
-const Poster = ({ src, sizes, className = '' }) => (
+const Poster = ({ src, sizes, eager = false, className = '' }) => (
     <span className={`block overflow-hidden rounded-sm bg-step transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none ${className}`}>
         {src
-            ? <Image src={src} alt='' {...poster} sizes={sizes} className='aspect-[2/3] h-auto w-full object-cover'/>
+            ? <Image src={src} alt='' {...poster} sizes={sizes} loading={eager ? 'eager' : undefined} className='aspect-[2/3] h-auto w-full object-cover'/>
             : <span className='block aspect-[2/3]'/>}
     </span>
 )
@@ -90,7 +90,7 @@ const Latest = ({ film, onOpen }) => (
     <article aria-labelledby='film-latest' className='mb-12 grid items-start gap-y-6 sm:hidden'>
         <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog' aria-label={`About ${film.title}`}
         className='group block w-[min(15rem,60vw)] cursor-pointer'>
-            <Poster src={film.poster} sizes='60vw'/>
+            <Poster src={film.poster} sizes='60vw' eager/>
         </button>
         <div className='grid gap-4'>
             <p className='text-[13px] leading-[1.4] text-muted'>Latest watch</p>

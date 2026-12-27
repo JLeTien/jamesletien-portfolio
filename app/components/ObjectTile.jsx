@@ -35,6 +35,8 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 )
 
 const ObjectTile = ({ tile, index }) => {
+    // the first few tiles are on screen as the page opens, so their pictures load straight away
+    const loading = index < 3 ? 'eager' : undefined
     const { href, image, hoverImage, tucked, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
@@ -53,7 +55,7 @@ const ObjectTile = ({ tile, index }) => {
                         {/* a record hidden in its sleeve slides half out on hover and spins at 33⅓ rpm while it's out */}
                         {record &&
                             <span className='absolute top-[2%] left-[2%] block w-[96%] transition-transform duration-[525ms] ease-out group-hover:translate-x-1/2 motion-reduce:transition-none'>
-                                <Image src={record} alt='' width={800} height={800} sizes='(min-width: 900px) 25vw, 50vw'
+                                <Image src={record} alt='' width={800} height={800} sizes='(min-width: 900px) 25vw, 50vw' loading={loading}
                                 className='h-auto w-full animate-[spin_1.8s_linear_infinite] [animation-play-state:paused] group-hover:[animation-play-state:running] motion-reduce:animate-none'/>
                             </span>}
 
@@ -64,7 +66,7 @@ const ObjectTile = ({ tile, index }) => {
                             style={{ '--fan': i + 1, zIndex: -1 - i, transitionDelay: `${i * 60}ms` }}/>
                         ))}
 
-                        <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)}
+                        <Image src={image} alt='' width={1200} height={Math.round(1200 * ratio)} loading={loading}
                         className={`relative h-auto w-full ${hoverImage ? 'transition-opacity duration-[375ms] group-hover:opacity-0' : ''} ${shake ? 'origin-bottom group-hover:animate-shake motion-reduce:animate-none' : ''}`}/>
 
                         {/* a second view of the object fades in on hover, filling exactly the same box as the first */}
