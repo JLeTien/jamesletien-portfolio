@@ -8,7 +8,7 @@ import Image from 'next/image'
 // also in a table for screen readers, and pointing at a part of a chart reads it out on the chart itself.
 
 export const Card = ({ title, note, children, className = '' }) => (
-    <figure className={`min-w-0 rounded-2xl bg-white p-[clamp(12px,1.1vw,16px)] ${className}`}>
+    <figure className={`min-w-0 ${className}`}>
         <figcaption className='mb-2.5'>
             <span className='block text-[13px] leading-[1.4] font-medium'>{title}</span>
             {note && <span className='block text-[12px] leading-[1.4] text-muted'>{note}</span>}
