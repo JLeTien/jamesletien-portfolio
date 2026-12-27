@@ -21,7 +21,7 @@ export default async function ListeningPage() {
     <main className="min-h-screen">
       <Listening
         head={
-          <PageHead title="Listening" inline compact>
+          <PageHead title="Listening">
             <PageIntro description="What I’m playing, what I have on repeat and my playlists, live from my Spotify" />
           </PageHead>
         }
