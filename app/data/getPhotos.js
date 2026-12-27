@@ -2,7 +2,6 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import exifr from 'exifr'
-import { cacheLife } from 'next/cache'
 
 // Photos for the Photos page are read from /public/photos — drop a JPEG in and it appears.
 // Folders give the country and trip: public/photos/Japan/Kyoto, spring 2025/temple-steps.jpg
@@ -66,8 +65,8 @@ const foldersIn = async (dir) =>
 // Every photo under /public/photos, newest first.
 export async function getPhotos() {
     'use cache'
-    // In development, look again every few seconds so newly added photos show up on refresh.
-    if (process.env.NODE_ENV === 'development') cacheLife('seconds')
+    // In development, a hard refresh (⌘⇧R) reads the folders again, so newly added photos show up. A short cacheLife
+    // here would do the same on a plain refresh, but Next.js then can't prerender the page and flags it as an error.
     const reads = []
     for (const country of await foldersIn(root).catch(() => [])) {
         for (const trip of await foldersIn(path.join(root, country))) {
