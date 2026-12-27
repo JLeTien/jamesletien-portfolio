@@ -268,7 +268,7 @@ const partOf = (h) => h < 6 ? 'at night' : h < 12 ? 'in the morning' : h < 18 ? 
 // "A", "A and B" or "A, B and C".
 const and = (items) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] ?? ''
 
-// Four cards along the bottom of the dashboard: when I listen, the song I've had on loop, the artists who never leave
+// Four cards at the foot of Most played: when I listen, the song I've had on loop, the artists who never leave
 // my top ten (and who's new to it), and how many songs I've liked, month by month.
 const Insights = ({ recent, top, liked }) => {
     // when, from the last plays
@@ -297,29 +297,32 @@ const Insights = ({ recent, top, liked }) => {
 
     const since = liked.months.find((m) => m.n > 0)?.month.slice(0, 4)
     return (
-        <div className='grid gap-x-[clamp(20px,2.4vw,40px)] gap-y-8 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4 min-[1100px]:divide-x min-[1100px]:divide-step min-[1100px]:[&>*:not(:first-child)]:pl-[clamp(20px,2.4vw,40px)]'>
+        // laid out by the width of the column it's in: two across, then four (with hairlines between) once there's room
+        <div className='@container'>
+        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-4 @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:first-child)]:pl-[clamp(16px,1.6vw,28px)]'>
             {recent.length > 0 && (
-                <Card title='Around the clock' note={mostly && `Mostly ${mostly}, from my last ${recent.length} plays`}>
+                <Card title='Around the clock' note={mostly && `Mostly ${mostly}`}>
                     <Clock hours={hours}/>
                 </Card>
             )}
 
             {loop && (
                 <Card title='On loop' note={`My last ${recent.length} plays`}>
-                    <a href={loop.song.link} target='_blank' rel='noreferrer' className='group grid grid-cols-[clamp(52px,4.2vw,64px)_minmax(0,1fr)_auto] items-center gap-3'>
+                    {/* the count, big, with the song under it */}
+                    <a href={loop.song.link} target='_blank' rel='noreferrer' className='group grid grid-cols-[clamp(52px,4.2vw,64px)_minmax(0,1fr)] items-center gap-3'>
                         <Cover src={loop.song.image} sizes='64px'/>
                         <span className='min-w-0'>
-                            <span className={`block truncate text-[14px] leading-[1.3] font-medium ${underline}`}>{loop.song.name}</span>
+                            <span className='flex items-baseline gap-1.5'>
+                                <span className='text-[clamp(1.5rem,1.2rem+0.9vw,2.1rem)] leading-none font-semibold tracking-[-0.03em]'>×{loop.n}</span>
+                                <span className='text-[11px] leading-[1.4] text-muted'>{loop.n === 1 ? 'no repeats' : 'plays'}</span>
+                            </span>
+                            <span className={`mt-1 block truncate text-[13px] leading-[1.3] font-medium ${underline}`}>{loop.song.name}</span>
                             <span className='block truncate text-[12px] leading-[1.4] text-muted'>{names(loop.song.artists)}</span>
-                        </span>
-                        <span className='text-right'>
-                            <span className='block text-[clamp(1.5rem,1.2rem+0.9vw,2.1rem)] leading-none font-semibold tracking-[-0.03em]'>×{loop.n}</span>
-                            <span className='block text-[11px] leading-[1.4] text-muted'>{loop.n === 1 ? 'no repeats' : 'plays'}</span>
                         </span>
                     </a>
                     {topArtist && (
                         <p className='mt-3 border-t border-step pt-3 text-[12px] leading-[1.4] text-muted'>
-                            Most played artist: <span className='text-ink'>{topArtist}</span>, {topArtistPlays} of {recent.length}
+                            Top artist: <span className='text-ink'>{topArtist}</span>, {topArtistPlays} of {recent.length}
                         </p>
                     )}
                 </Card>
@@ -334,12 +337,12 @@ const Insights = ({ recent, top, liked }) => {
                         </>
                         : <p className='text-[12px] leading-[1.4] text-muted'>No one has stayed in it all year.</p>}
                     {fresh.length > 0 && (
-                        <div className='mt-3 flex items-center gap-3 border-t border-step pt-3'>
-                            <Faces artists={fresh.slice(0, 4)} size={26}/>
-                            <p className='min-w-0 text-[12px] leading-[1.35]'>
-                                <span className='block text-muted'>New this month</span>
-                                <span className='line-clamp-1'>{and(fresh.map((artist) => artist.name))}</span>
-                            </p>
+                        <div className='mt-3 border-t border-step pt-3'>
+                            <p className='mb-1.5 text-[12px] leading-[1.35] text-muted'>New this month</p>
+                            <div className='flex items-center gap-2'>
+                                <Faces artists={fresh.slice(0, 4)} size={22}/>
+                                <p className='line-clamp-1 min-w-0 text-[12px] leading-[1.35]'>{and(fresh.map((artist) => artist.name))}</p>
+                            </div>
                         </div>
                     )}
                 </Card>
@@ -350,6 +353,7 @@ const Insights = ({ recent, top, liked }) => {
                     <LikedGrid months={liked.months}/>
                 </Card>
             )}
+        </div>
         </div>
     )
 }
@@ -394,7 +398,7 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // The Listening page, in two parts that the window settles on as you scroll (on wide screens; see globals.css).
 // The first is a dashboard under `head` (the page title): on the left what's playing now (`hero`, see NowPlaying.jsx)
 // and the songs I've played lately; on the right my most played songs, artists and albums, over a time range chosen
-// at its top; along the bottom four cards of figures (Insights). The second, Discover, is my playlists drifting
+// at its top; under them four cards of figures (Insights). The second, Discover, is my playlists drifting
 // across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
 const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile }) => {
@@ -445,15 +449,14 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                                     <TopSongs songs={songs} range={range} />
                                     <Artists artists={artists} range={range} />
                                 </div>
-                                <div className='mt-3 min-[900px]:mt-auto min-[900px]:pt-3'><Albums songs={songs} range={range}/></div>
+                                <div className='mt-4'><Albums songs={songs} range={range}/></div>
+                                {/* any room to spare goes here, so the figures sit at the foot of the column, under a hairline */}
+                                <div aria-hidden='true' className='min-h-[clamp(12px,1vw,18px)] flex-1'/>
+                                <div className='border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
+                                    <Insights recent={recent} top={top} liked={liked}/>
+                                </div>
                             </section>
                         )}
-                    </div>
-
-                    {/* along the bottom, a few figures and charts */}
-                    {/* a hairline between the music and the figures about it */}
-                    <div className='mt-[clamp(14px,1.4vw,22px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
-                        <Insights recent={recent} top={top} liked={liked}/>
                     </div>
                 </section>
             </div>

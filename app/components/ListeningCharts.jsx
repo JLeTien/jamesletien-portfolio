@@ -47,7 +47,7 @@ export const Clock = ({ hours }) => {
     const gap = 0.03  // about 2px of air between wedges, as an angle
     return (
         <>
-            <svg viewBox={`0 0 ${size} ${size}`} className='mx-auto block w-full max-w-[clamp(110px,8.5vw,140px)]' role='img'
+            <svg viewBox={`0 0 ${size} ${size}`} className='mx-auto block w-full max-w-[clamp(96px,7vw,124px)]' role='img'
             aria-label={`Plays by hour of the day, most at ${hourName(busiest)}`} onPointerLeave={() => setHover(null)}>
                 <circle cx={c} cy={c} r={outer} fill='none' className='stroke-step' strokeWidth='1'/>
                 {hours.map((n, h) => {
@@ -102,14 +102,14 @@ export const LikedGrid = ({ months }) => {
                         const known = month in counts
                         return (
                             <span key={month} onPointerEnter={() => known && setHover(month)}
-                            className={`h-[clamp(8px,0.75vw,13px)] rounded-[3px] transition-opacity ${known ? shade(counts[month]) : ''} ${hover && hover !== month && known ? 'opacity-50' : ''}`}/>
+                            className={`h-[clamp(7px,0.6vw,11px)] rounded-[3px] transition-opacity ${known ? shade(counts[month]) : ''} ${hover && hover !== month && known ? 'opacity-50' : ''}`}/>
                         )
                     }),
                 ])}
             </div>
             {read && (
                 <p aria-hidden='true' className='mt-2 text-[12px] leading-[1.4] text-muted'>
-                    <span className='font-medium text-ink tabular-nums'>{counts[read]}</span> liked in {label(read)}{!hover && ', the most in a month'}
+                    {!hover && 'Most: '}<span className='font-medium text-ink tabular-nums'>{counts[read]}</span> in {label(read)}
                 </p>
             )}
             <Table title='Songs liked each month' rows={months.map(({ month, n }) => [label(month), n])}/>
