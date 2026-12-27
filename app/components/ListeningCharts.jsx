@@ -29,8 +29,9 @@ export const hourName = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 // noon, to 6pm on the right; a flatter one under it runs on through the night, past midnight at the bottom. Each hour
 // is a ray out from the path with a dot for each play in it, so the busiest hours shine furthest; the busiest glows.
 // `plays` is [{ at, time, name }], `at` the hour of the day as a fraction (14.5 for 2:30pm). The middle names the
-// busiest hour, or the play pointed at.
-export const SunArc = ({ plays }) => {
+// busiest hour, or the play pointed at. The dots come up from 6am onwards, like a sunrise, and a marker on the path
+// shows the time now (`now`, the hour as a fraction, once the page knows it).
+export const SunArc = ({ plays, now }) => {
     const [hover, setHover] = useState(null)
     const glow = useId()
     const hours = Array.from({ length: 24 }, () => [])
@@ -57,7 +58,9 @@ export const SunArc = ({ plays }) => {
         return [cx + (R + k * gap) * Math.cos(a), cy - (low + k * gap) * Math.sin(a)]
     }
     const sun = spot(busiest + 0.5, (counts[busiest] - 1) / 2)
-    const shown = hover != null ? plays[hover] : null
+    // the time now, written like a play's
+    const nowTime = now == null ? null : `${Math.floor(now) % 12 || 12}:${String(Math.floor((now % 1) * 60)).padStart(2, '0')}${now < 12 ? 'am' : 'pm'}`
+    const shown = hover === 'now' ? { time: nowTime, name: 'Now, in Brisbane' } : hover != null ? plays[hover] : null
     const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text)
 
     return (
@@ -70,7 +73,8 @@ export const SunArc = ({ plays }) => {
                         <stop offset='100%' stopColor='#155dfc' stopOpacity='0'/>
                     </radialGradient>
                 </defs>
-                <circle cx={sun[0]} cy={sun[1]} r={Math.max(16, (counts[busiest] * gap) / 2 + 10)} fill={`url(#${glow})`}/>
+                <circle cx={sun[0]} cy={sun[1]} r={Math.max(16, (counts[busiest] * gap) / 2 + 10)} fill={`url(#${glow})`}
+                className='[animation:rise_1.2s_ease-out_0.9s_both] motion-reduce:[animation:none] [transform-box:fill-box] [transform-origin:center]'/>
                 <line x1={cx - R - 12} x2={cx + R + 12} y1={cy} y2={cy} className='stroke-step' strokeWidth='1'/>
                 <path d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`} fill='none' className='stroke-step' strokeWidth='1.5'/>
                 <path d={`M ${cx + R} ${cy} A ${R} ${low} 0 0 1 ${cx - R} ${cy}`} fill='none' className='stroke-step' strokeWidth='1.5' strokeDasharray='2 3'/>
@@ -80,14 +84,29 @@ export const SunArc = ({ plays }) => {
                 <text x={cx} y={cy + low - 10} textAnchor='middle' className='fill-muted text-[10px]'>12am</text>
                 {hours.flatMap((hour, h) => hour.map((play, k) => {
                     const [x, y] = spot(h + 0.5, k)
+                    // hours in order from 6am, each a little after the last, its dots from the path outwards
+                    const delay = (((h - 6 + 24) % 24) * 34) + k * 22
                     return (
                         <g key={play.i} onPointerEnter={() => setHover(play.i)}>
                             <circle cx={x} cy={y} r={Math.max(3, gap / 2 + 0.5)} fill='transparent'/>
-                            <circle cx={x} cy={y} r={hover === play.i ? dot + 1.1 : dot} pointerEvents='none'
-                            className={`fill-blue-600 transition-opacity ${hover != null && hover !== play.i ? 'opacity-30' : ''}`}/>
+                            <circle cx={x} cy={y} r={hover === play.i ? dot + 1.1 : dot} pointerEvents='none' style={{ '--delay': `${delay}ms` }}
+                            className={`fill-blue-600 transition-opacity [transform-box:fill-box] [transform-origin:center]
+                            [animation:rise_0.5s_cubic-bezier(0.22,1,0.36,1)_var(--delay)_both] motion-reduce:[animation:none]
+                            ${hover != null && hover !== play.i ? 'opacity-30' : ''}`}/>
                         </g>
                     )
                 }))}
+                {/* now: a ring on the path at the time, gently pulsing */}
+                {now != null && (() => {
+                    const [x, y] = spot(now)
+                    return (
+                        <g onPointerEnter={() => setHover('now')}>
+                            <circle cx={x} cy={y} r='7' fill='transparent'/>
+                            <circle cx={x} cy={y} r='4' className='fill-blue-600/30 [transform-box:fill-box] [transform-origin:center] [animation:ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite] motion-reduce:[animation:none]'/>
+                            <circle cx={x} cy={y} r='3.4' className='fill-ink stroke-ground' strokeWidth='1.6'/>
+                        </g>
+                    )
+                })()}
                 <text x={cx} y={cy - 22} textAnchor='middle' className='fill-ink text-[18px] font-semibold'>{shown ? shown.time : hourName(busiest)}</text>
                 <text x={cx} y={cy - 9} textAnchor='middle' className='fill-muted text-[10px]'>
                     {shown ? clip(shown.name, 22) : `${counts[busiest]} ${counts[busiest] === 1 ? 'play' : 'plays'}, the most`}

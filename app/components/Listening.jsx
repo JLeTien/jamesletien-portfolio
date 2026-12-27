@@ -425,7 +425,7 @@ const Insights = ({ recent, liked, now }) => {
         <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-[1.1fr_1fr_1fr] @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:first-child)]:pl-[clamp(16px,1.6vw,28px)]'>
             {recent.length > 0 && (
                 <Card title='Around the clock' note={mostly && `Mostly ${mostly}, from my last ${recent.length} plays`}>
-                    <SunArc plays={plays}/>
+                    <SunArc plays={plays} now={now == null ? null : clockOf(now).h + clockOf(now).m / 60}/>
                 </Card>
             )}
 
