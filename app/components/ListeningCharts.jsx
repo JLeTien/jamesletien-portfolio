@@ -101,7 +101,8 @@ export const SunArc = ({ plays }) => {
 const monthLetters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// Songs liked each month as a grid: a row for each year, a square for each month, a darker blue the more were liked.
+// Songs liked each month as a grid: a row for each year, a square for each month, a darker blue the more were liked,
+// each square inked with a little grain and light (ink-cell, in globals.css).
 // `months` is [{ month: '2025-01', n }], oldest first. The line under it names the busiest month, or the one pointed at.
 export const LikedGrid = ({ months }) => {
     const [hover, setHover] = useState(null)
@@ -127,7 +128,7 @@ export const LikedGrid = ({ months }) => {
                         const known = month in counts
                         return (
                             <span key={month} onPointerEnter={() => known && setHover(month)}
-                            className={`h-[clamp(7px,0.6vw,11px)] rounded-[3px] transition-opacity ${known ? shade(counts[month]) : ''} ${hover && hover !== month && known ? 'opacity-50' : ''}`}/>
+                            className={`h-[clamp(7px,0.6vw,11px)] rounded-[3px] transition-opacity ${known ? `ink-cell ${shade(counts[month])}` : ''} ${hover && hover !== month && known ? 'opacity-50' : ''}`}/>
                         )
                     }),
                 ])}
