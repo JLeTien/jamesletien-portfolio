@@ -130,8 +130,8 @@ const Line = ({ title, sub }) => (
 )
 const Rank = ({ n }) => <span className='text-right text-[12px] text-muted tabular-nums'>{n}</span>
 
-// A list whose items fade up as they come into view. Give it a new `key` when its items change (another time range,
-// or all of them shown) so it's made afresh and the new items fade in too; otherwise they would stay hidden.
+// A list whose items fade up as they come into view. Give it a new `key` when its items change (another time range)
+// so it's made afresh and the new items fade in too; otherwise they would stay hidden.
 const Revealing = ({ as: List = 'ul', className = '', children }) => {
     const ref = useReveal()
     return <List ref={ref} className={className}>{children}</List>
@@ -167,13 +167,13 @@ const Recent = ({ songs, now }) => (
     </section>
 )
 
-// My most played songs over the chosen range, the first `shown` of them.
-const TopSongs = ({ songs, range, shown }) => (
+// My five most played songs over the chosen range.
+const TopSongs = ({ songs, range }) => (
     <section aria-labelledby='listening-top' className='min-w-0'>
         <h3 id='listening-top' className={sub}>Songs</h3>
         {songs.length === 0 ? none : (
-            <Revealing key={`${range}-${shown}`} as='ol' className={list}>
-                {songs.slice(0, shown).map((song, i) => (
+            <Revealing key={range} as='ol' className={list}>
+                {songs.slice(0, 5).map((song, i) => (
                     <li key={song.id} className={`border-b border-step ${reveal}`}>
                         <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_32px_minmax(0,1fr)]`}>
                             <Rank n={i + 1}/>
@@ -187,13 +187,13 @@ const TopSongs = ({ songs, range, shown }) => (
     </section>
 )
 
-// My most played artists over the chosen range, the first `shown` of them.
-const Artists = ({ artists, range, shown }) => (
+// My five most played artists over the chosen range.
+const Artists = ({ artists, range }) => (
     <section aria-labelledby='listening-artists' className='min-w-0'>
         <h3 id='listening-artists' className={sub}>Artists</h3>
         {artists.length === 0 ? none : (
-            <Revealing key={`${range}-${shown}`} as='ol' className={list}>
-                {artists.slice(0, shown).map((artist, i) => (
+            <Revealing key={range} as='ol' className={list}>
+                {artists.slice(0, 5).map((artist, i) => (
                     <li key={artist.id} className={`border-b border-step ${reveal}`}>
                         {/* as tall as a song's row, which has two lines */}
                         <a href={artist.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_32px_minmax(0,1fr)]`}>
@@ -418,7 +418,6 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile }) => {
     const clock = useNow()
     const [range, setRange] = useState(ranges[0].key)
-    const [ten, setTen] = useState(false)  // the top 10 songs and artists, rather than 5
 
     // The window holds on the dashboard and moves to the playlists only on a determined scroll (see useSectionLock.js).
     // Next keeps a page you've left hidden in the background; that stops the hook's listeners, so other pages scroll as usual.
@@ -458,17 +457,11 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                         {hasTop && (
                             <section aria-labelledby='listening-most' className='flex min-w-0 flex-col'>
                                 <Head id='listening-most' title='Most played'>
-                                    <div className='flex flex-wrap items-baseline gap-x-5 gap-y-1'>
-                                        <button type='button' onClick={() => setTen(!ten)} aria-expanded={ten}
-                                        className='cursor-pointer text-[12px] leading-[1.4] text-muted transition-colors hover:text-ink'>
-                                            {ten ? 'Show top 5' : 'Show top 10'}
-                                        </button>
-                                        <Over ranges={ranges} value={range} onChange={setRange}/>
-                                    </div>
+                                    <Over ranges={ranges} value={range} onChange={setRange}/>
                                 </Head>
                                 <div className='mt-3 grid gap-x-[clamp(16px,2.4vw,32px)] gap-y-8 min-[640px]:grid-cols-2'>
-                                    <TopSongs songs={songs} range={range} shown={ten ? 10 : 5}/>
-                                    <Artists artists={artists} range={range} shown={ten ? 10 : 5}/>
+                                    <TopSongs songs={songs} range={range} />
+                                    <Artists artists={artists} range={range} />
                                 </div>
                                 <div className='mt-3 min-[900px]:mt-auto min-[900px]:pt-3'><Albums songs={songs} range={range}/></div>
                             </section>
