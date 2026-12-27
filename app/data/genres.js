@@ -5,4 +5,5 @@ export const genres = [
     { key: 'non-fiction', label: 'Non-fiction' },
     { key: 'psychology', label: 'Psychology' },
     { key: 'philosophy', label: 'Philosophy' },
+    { key: 'design', label: 'Design' },
 ]

@@ -13,7 +13,7 @@ export const profile = home.profile
 // Set `tbr: true` for a book you haven't started yet: it's labelled "To be read" and isn't counted as on the go.
 // Set `read` to the year you finished a book (e.g. `read: 2025`): it's listed under Read with that year, newest first,
 // and isn't counted as on the go either.
-// `genres` lists any of 'fiction', 'non-fiction', 'psychology' and 'philosophy'; the Reading page filters by them.
+// `genres` lists any of 'fiction', 'non-fiction', 'psychology', 'philosophy' and 'design'; the Reading page filters by them.
 // On the Reading page's shelf, `size` is the book's real [height, width, thickness] in mm, and books are scaled
 // to it; without one, `thickness` is the spine width in pixels (default 32). `spine` sets the spine's colour
 // (by default it's taken from the cover).
