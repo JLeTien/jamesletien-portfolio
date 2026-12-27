@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
+import { useId, useState } from 'react'
 
-// The figures along the bottom of the Listening dashboard, each on its own card. Each chart is one series, so one
+// The figures at the foot of Most played on the Listening dashboard, each on its own card. Each chart is one series, so one
 // colour (the site's blue, in lighter steps for less) and no legend: its title says what's plotted. Every value is
 // also in a table for screen readers, and pointing at a part of a chart reads it out on the chart itself.
 
@@ -26,49 +25,75 @@ const Table = ({ title, rows }) => (
 
 export const hourName = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 
-// The point at radius r and angle a (radians, 0 at the top, clockwise) around (c, c).
-const point = (c, r, a) => [c + r * Math.sin(a), c - r * Math.cos(a)]
-const at = (c, r, a) => point(c, r, a).map((n) => n.toFixed(2)).join(' ')
-
-// A wedge of a ring between radii r0 and r1, from angle a0 to a1.
-const wedge = (c, r0, r1, a0, a1) =>
-    `M ${at(c, r0, a0)} L ${at(c, r1, a0)} A ${r1} ${r1} 0 0 1 ${at(c, r1, a1)} L ${at(c, r0, a1)} A ${r0} ${r0} 0 0 0 ${at(c, r0, a0)} Z`
-
-// A 24-hour clock of when songs were played: midnight at the top, noon at the bottom, each hour a wedge that reaches
-// further out the more was played in it. `hours` is 24 counts, from midnight. The middle names the busiest hour, or
-// the one being pointed at.
-export const Clock = ({ hours }) => {
+// When songs were played, as the sun's path through a day: the arc over the horizon runs from 6am on the left, over
+// noon, to 6pm on the right; a flatter one under it runs on through the night, past midnight at the bottom. Each hour
+// is a ray out from the path with a dot for each play in it, so the busiest hours shine furthest; the busiest glows.
+// `plays` is [{ at, time, name }], `at` the hour of the day as a fraction (14.5 for 2:30pm). The middle names the
+// busiest hour, or the play pointed at.
+export const SunArc = ({ plays }) => {
     const [hover, setHover] = useState(null)
-    const size = 160, c = size / 2, inner = 26, outer = 58
-    const max = Math.max(1, ...hours)
-    const busiest = hours.indexOf(Math.max(...hours))
-    const shown = hover ?? busiest
-    const step = (Math.PI * 2) / 24
-    const gap = 0.03  // about 2px of air between wedges, as an angle
+    const glow = useId()
+    const hours = Array.from({ length: 24 }, () => [])
+    plays.forEach((play, i) => hours[Math.floor(play.at)].push({ ...play, i }))
+    for (const hour of hours) hour.sort((a, b) => a.at - b.at)
+    const counts = hours.map((hour) => hour.length)
+    const busiest = counts.indexOf(Math.max(...counts))
+    const most = Math.max(1, ...counts)
+
+    const cx = 120, R = 58, low = 24, reach = 46
+    const gap = Math.min(5.6, reach / Math.max(1, most - 1))   // closer together when an hour has a lot
+    const dot = Math.min(2.1, gap * 0.36)                       // with a little air between dots
+    const night = Math.max(0, ...counts.filter((_, h) => h < 6 || h >= 18)) // how far the night's rays reach, in dots
+    const cy = R + Math.max(...counts.filter((_, h) => h >= 6 && h < 18), 0) * gap + 10
+    const height = cy + low + night * gap + 14
+
+    // the point for an hour of the day, `k` dots out from the path
+    const spot = (t, k = 0) => {
+        if (t >= 6 && t < 18) {
+            const a = Math.PI - ((t - 6) / 12) * Math.PI
+            return [cx + (R + k * gap) * Math.cos(a), cy - (R + k * gap) * Math.sin(a)]
+        }
+        const a = -((((t - 18) % 24) + 24) % 24 / 12) * Math.PI
+        return [cx + (R + k * gap) * Math.cos(a), cy - (low + k * gap) * Math.sin(a)]
+    }
+    const sun = spot(busiest + 0.5, (counts[busiest] - 1) / 2)
+    const shown = hover != null ? plays[hover] : null
+    const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text)
+
     return (
         <>
-            <svg viewBox={`0 0 ${size} ${size}`} className='mx-auto block w-full max-w-[clamp(96px,7vw,124px)]' role='img'
-            aria-label={`Plays by hour of the day, most at ${hourName(busiest)}`} onPointerLeave={() => setHover(null)}>
-                <circle cx={c} cy={c} r={outer} fill='none' className='stroke-step' strokeWidth='1'/>
-                {hours.map((n, h) => {
-                    const a0 = h * step + gap, a1 = (h + 1) * step - gap
+            <svg viewBox={`0 0 240 ${height.toFixed(1)}`} className='mx-auto block w-full max-w-[clamp(160px,12vw,215px)]' role='img'
+            aria-label={`Plays through the day, most at ${hourName(busiest)}`} onPointerLeave={() => setHover(null)}>
+                <defs>
+                    <radialGradient id={glow}>
+                        <stop offset='0%' stopColor='#155dfc' stopOpacity='0.28'/>
+                        <stop offset='100%' stopColor='#155dfc' stopOpacity='0'/>
+                    </radialGradient>
+                </defs>
+                <circle cx={sun[0]} cy={sun[1]} r={Math.max(16, (counts[busiest] * gap) / 2 + 10)} fill={`url(#${glow})`}/>
+                <line x1={cx - R - 12} x2={cx + R + 12} y1={cy} y2={cy} className='stroke-step' strokeWidth='1'/>
+                <path d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`} fill='none' className='stroke-step' strokeWidth='1.5'/>
+                <path d={`M ${cx + R} ${cy} A ${R} ${low} 0 0 1 ${cx - R} ${cy}`} fill='none' className='stroke-step' strokeWidth='1.5' strokeDasharray='2 3'/>
+                <text x={cx - R - 16} y={cy + 3.5} textAnchor='end' className='fill-muted text-[10px]'>6am</text>
+                <text x={cx + R + 16} y={cy + 3.5} className='fill-muted text-[10px]'>6pm</text>
+                <text x={cx} y={cy - R + 15} textAnchor='middle' className='fill-muted text-[10px]'>12pm</text>
+                <text x={cx} y={cy + low - 10} textAnchor='middle' className='fill-muted text-[10px]'>12am</text>
+                {hours.flatMap((hour, h) => hour.map((play, k) => {
+                    const [x, y] = spot(h + 0.5, k)
                     return (
-                        <g key={h} onPointerEnter={() => setHover(h)}>
-                            {/* the whole slice is the target, not just the painted wedge */}
-                            <path d={wedge(c, inner - 6, outer + 4, h * step, (h + 1) * step)} fill='transparent'/>
-                            <path d={wedge(c, inner, n > 0 ? inner + ((outer - inner) * n) / max : inner + 1.5, a0, a1)}
-                            className={`transition-opacity ${n > 0 ? 'fill-blue-600' : 'fill-step'} ${hover != null && hover !== h ? 'opacity-35' : ''}`}/>
+                        <g key={play.i} onPointerEnter={() => setHover(play.i)}>
+                            <circle cx={x} cy={y} r={Math.max(3, gap / 2 + 0.5)} fill='transparent'/>
+                            <circle cx={x} cy={y} r={hover === play.i ? dot + 1.1 : dot} pointerEvents='none'
+                            className={`fill-blue-600 transition-opacity ${hover != null && hover !== play.i ? 'opacity-30' : ''}`}/>
                         </g>
                     )
-                })}
-                {[[0, '12am'], [6, '6am'], [12, '12pm'], [18, '6pm']].map(([h, label]) => {
-                    const [x, y] = point(c, outer + 12, h * step)
-                    return <text key={label} x={x} y={y + 3.5} textAnchor='middle' className='fill-muted text-[10px]'>{label}</text>
-                })}
-                <text x={c} y={c + 1} textAnchor='middle' className='fill-ink text-[14px] font-semibold'>{hourName(shown)}</text>
-                <text x={c} y={c + 13} textAnchor='middle' className='fill-muted text-[10px]'>{hours[shown]} {hours[shown] === 1 ? 'play' : 'plays'}</text>
+                }))}
+                <text x={cx} y={cy - 22} textAnchor='middle' className='fill-ink text-[18px] font-semibold'>{shown ? shown.time : hourName(busiest)}</text>
+                <text x={cx} y={cy - 9} textAnchor='middle' className='fill-muted text-[10px]'>
+                    {shown ? clip(shown.name, 22) : `${counts[busiest]} ${counts[busiest] === 1 ? 'play' : 'plays'}, the most`}
+                </text>
             </svg>
-            <Table title='Plays by hour of the day' rows={hours.map((n, h) => [hourName(h), n])}/>
+            <Table title='Plays by hour of the day' rows={counts.map((n, h) => [hourName(h), n])}/>
         </>
     )
 }
@@ -116,18 +141,3 @@ export const LikedGrid = ({ months }) => {
         </div>
     )
 }
-
-// Round artist photos, overlapping a little, each linking to the artist on Spotify, with the name in a tooltip.
-export const Faces = ({ artists, size = 36 }) => (
-    <ul className='flex'>
-        {artists.map((artist, i) => (
-            <li key={artist.id} className={i ? '-ml-2' : ''} style={{ zIndex: artists.length - i }}>
-                <a href={artist.link} target='_blank' rel='noreferrer' title={artist.name}
-                className='block overflow-hidden rounded-full bg-step ring-2 ring-white transition-transform hover:-translate-y-0.5'
-                style={{ width: size, height: size }}>
-                    {artist.image && <Image src={artist.image} alt={artist.name} width={size * 2} height={size * 2} className='size-full object-cover'/>}
-                </a>
-            </li>
-        ))}
-    </ul>
-)

@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import { useSectionLock } from './useSectionLock'
-import { Card, Clock, Faces, LikedGrid } from './ListeningCharts'
+import { Card, LikedGrid, SunArc } from './ListeningCharts'
 import Discover from './Discover'
 
 // Spotify's covers and artist photos are square.
@@ -285,93 +285,90 @@ const Albums = ({ songs, range }) => {
     )
 }
 
-// "Around the clock" reads plays in my own time zone, wherever the visitor is.
+// The figures read plays in my own time zone, wherever the visitor is.
 const timeZone = 'Australia/Brisbane'
-const hourOf = (time) => Number(new Intl.DateTimeFormat('en-AU', { hour: 'numeric', hourCycle: 'h23', timeZone }).format(new Date(time)))
+const clockOf = (time) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone })
+        .formatToParts(new Date(time)).map(({ type, value }) => [type, Number(value)]))
+    return { h: parts.hour, m: parts.minute }
+}
+const dayOf = (time) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(time))
+const weekday = (day) => new Intl.DateTimeFormat('en-AU', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 
 // Which part of the day an hour is in.
 const partOf = (h) => h < 6 ? 'at night' : h < 12 ? 'in the morning' : h < 18 ? 'in the afternoon' : 'in the evening'
 
-// "A", "A and B" or "A, B and C".
-const and = (items) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] ?? ''
+// "1 hr 17 min", or "42 min".
+const spent = (ms) => {
+    const minutes = Math.round(ms / 60000)
+    return minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`
+}
 
-// Four cards at the foot of Most played: when I listen, the song I've had on loop, the artists who never leave
-// my top ten (and who's new to it), and how many songs I've liked, month by month.
-const Insights = ({ recent, top, liked }) => {
-    // when, from the last plays
-    const hours = Array(24).fill(0)
-    for (const song of recent) hours[hourOf(song.played)]++
-    const parts = {}
-    hours.forEach((n, h) => { parts[partOf(h)] = (parts[partOf(h)] ?? 0) + n })
-    const mostly = Object.entries(parts).sort((a, b) => b[1] - a[1])[0]?.[0]
-
-    // the song played most often lately (by name and artist, so the same song on two albums counts as one)
-    const plays = new Map()
+// The songs I played each day, from my last plays (Spotify keeps only the last 50): how many, and for how long. If all
+// 50 are in, the plays go back further than Spotify remembers, so the oldest day is only partly known: it says "at least".
+const Played = ({ recent, now }) => {
+    const days = []
     for (const song of recent) {
-        const key = `${song.name}|${names(song.artists)}`
-        plays.set(key, { song: plays.get(key)?.song ?? song, n: (plays.get(key)?.n ?? 0) + 1 })
+        const day = dayOf(song.played)
+        if (days.at(-1)?.day !== day) days.push({ day, n: 0, ms: 0 })
+        days.at(-1).n++
+        days.at(-1).ms += song.duration ?? 0
     }
-    const loop = [...plays.values()].sort((a, b) => b.n - a.n)[0]
-    const byArtist = new Map()
-    for (const song of recent) for (const artist of song.artists) byArtist.set(artist.name, (byArtist.get(artist.name) ?? 0) + 1)
-    const [topArtist, topArtistPlays] = [...byArtist.entries()].sort((a, b) => b[1] - a[1])[0] ?? []
+    const partial = recent.length >= 50
+    const today = dayOf(now ?? recent[0].played)
+    const yesterday = dayOf(new Date(`${today}T12:00:00Z`).getTime() - 86400000)
+    const name = (day) => day === today ? 'Today' : day === yesterday ? 'Yesterday' : weekday(day)
+    const first = days[0].day === today ? days[0] : { day: today, n: 0, ms: 0 }
+    const rows = days.slice(0, 4)
+    const most = Math.max(...rows.map((d) => d.n))
+    const more = (d) => partial && d === days.at(-1)
+    return (
+        <>
+            <p className='flex items-baseline gap-2'>
+                <span className='text-[clamp(1.9rem,1.4rem+1.1vw,2.6rem)] leading-none font-semibold tracking-[-0.035em] tabular-nums'>{first.n}{more(first) && '+'}</span>
+                <span className='text-[12px] leading-[1.4] text-muted'>{first.n === 1 ? 'song' : 'songs'} today{first.ms > 0 && <>, {spent(first.ms)}</>}</span>
+            </p>
+            <ul className='mt-3 grid gap-1.5 border-t border-step pt-3 text-[12px] leading-[1.4]'>
+                {rows.map((d) => (
+                    <li key={d.day} className='grid grid-cols-[4.6rem_minmax(0,1fr)_auto] items-center gap-x-2.5'>
+                        <span className='truncate text-muted'>{name(d.day)}</span>
+                        <span className='h-1.5 overflow-hidden rounded-full bg-step'>
+                            <span className='block h-full rounded-full bg-blue-600' style={{ width: `${(d.n / most) * 100}%` }}/>
+                        </span>
+                        <span className='tabular-nums'>{more(d) && 'at least '}{d.n} · {spent(d.ms)}</span>
+                    </li>
+                ))}
+            </ul>
+        </>
+    )
+}
 
-    // artists in my top ten over all three ranges, and ones in it this month but not over the year
-    const [month, half, year] = ['short_term', 'medium_term', 'long_term'].map((range) => top.artists[range] ?? [])
-    const ids = (artists) => new Set(artists.map((artist) => artist.id))
-    const always = month.filter((artist) => ids(half).has(artist.id) && ids(year).has(artist.id))
-    const fresh = month.filter((artist) => !ids(year).has(artist.id))
+// Three cards at the foot of Most played: when in the day I listen, how much I've played lately, and how many songs
+// I've liked, month by month.
+const Insights = ({ recent, liked, now }) => {
+    // when, from the last plays
+    const plays = recent.map((song) => {
+        const { h, m } = clockOf(song.played)
+        return { at: h + m / 60, time: `${h % 12 || 12}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`, name: song.name }
+    })
+    const parts = {}
+    for (const play of plays) parts[partOf(Math.floor(play.at))] = (parts[partOf(Math.floor(play.at))] ?? 0) + 1
+    const mostly = Object.entries(parts).sort((a, b) => b[1] - a[1])[0]?.[0]
 
     const since = liked.months.find((m) => m.n > 0)?.month.slice(0, 4)
     return (
-        // laid out by the width of the column it's in: two across, then four (with hairlines between) once there's room
+        // laid out by the width of the column it's in: two across, then three (with hairlines between) once there's room
         <div className='@container'>
-        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-4 @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:first-child)]:pl-[clamp(16px,1.6vw,28px)]'>
+        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-[1.1fr_1fr_1fr] @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:first-child)]:pl-[clamp(16px,1.6vw,28px)]'>
             {recent.length > 0 && (
-                <Card title='Around the clock' note={mostly && `Mostly ${mostly}`}>
-                    <Clock hours={hours}/>
+                <Card title='Around the clock' note={mostly && `Mostly ${mostly}, from my last ${recent.length} plays`}>
+                    <SunArc plays={plays}/>
                 </Card>
             )}
 
-            {loop && (
-                <Card title='On loop' note={`My last ${recent.length} plays`}>
-                    {/* the count, big, with the song under it */}
-                    <a href={loop.song.link} target='_blank' rel='noreferrer' className='group grid grid-cols-[clamp(52px,4.2vw,64px)_minmax(0,1fr)] items-center gap-3'>
-                        <Cover src={loop.song.image} sizes='64px'/>
-                        <span className='min-w-0'>
-                            <span className='flex items-baseline gap-1.5'>
-                                <span className='text-[clamp(1.5rem,1.2rem+0.9vw,2.1rem)] leading-none font-semibold tracking-[-0.03em]'>×{loop.n}</span>
-                                <span className='text-[11px] leading-[1.4] text-muted'>{loop.n === 1 ? 'no repeats' : 'plays'}</span>
-                            </span>
-                            <span className={`mt-1 block truncate text-[13px] leading-[1.3] font-medium ${underline}`}>{loop.song.name}</span>
-                            <span className='block truncate text-[12px] leading-[1.4] text-muted'>{names(loop.song.artists)}</span>
-                        </span>
-                    </a>
-                    {topArtist && (
-                        <p className='mt-3 border-t border-step pt-3 text-[12px] leading-[1.4] text-muted'>
-                            Top artist: <span className='text-ink'>{topArtist}</span>, {topArtistPlays} of {recent.length}
-                        </p>
-                    )}
-                </Card>
-            )}
-
-            {(always.length > 0 || fresh.length > 0) && (
-                <Card title='Always on rotation' note='In my top ten all year'>
-                    {always.length > 0
-                        ? <>
-                            <Faces artists={always.slice(0, 6)}/>
-                            <p className='mt-2 line-clamp-1 text-[12px] leading-[1.4]'>{and(always.map((artist) => artist.name))}</p>
-                        </>
-                        : <p className='text-[12px] leading-[1.4] text-muted'>No one has stayed in it all year.</p>}
-                    {fresh.length > 0 && (
-                        <div className='mt-3 border-t border-step pt-3'>
-                            <p className='mb-1.5 text-[12px] leading-[1.35] text-muted'>New this month</p>
-                            <div className='flex items-center gap-2'>
-                                <Faces artists={fresh.slice(0, 4)} size={22}/>
-                                <p className='line-clamp-1 min-w-0 text-[12px] leading-[1.35]'>{and(fresh.map((artist) => artist.name))}</p>
-                            </div>
-                        </div>
-                    )}
+            {recent.length > 0 && (
+                <Card title='Songs played' note={`From my last ${recent.length} plays`}>
+                    <Played recent={recent} now={now}/>
                 </Card>
             )}
 
@@ -425,7 +422,7 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // The Listening page, in two parts that the window settles on as you scroll (on wide screens; see globals.css).
 // The first is a dashboard under `head` (the page title): on the left what's playing now (`hero`, see NowPlaying.jsx)
 // and the songs I've played lately; on the right my most played songs, artists and albums, over a time range chosen
-// at its top; under them four cards of figures (Insights). The second, Discover, is my playlists drifting
+// at its top; under them three cards of figures (Insights). The second, Discover, is my playlists drifting
 // across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
 const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile }) => {
@@ -483,7 +480,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                                 <div className='mt-4'><Albums songs={songs} range={range}/></div>
                                 {/* the figures at the foot of the column, under a hairline */}
                                 <div className='mt-[clamp(12px,1vw,18px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
-                                    <Insights recent={recent} top={top} liked={liked}/>
+                                    <Insights recent={recent} liked={liked} now={clock}/>
                                 </div>
                             </section>
                         )}
