@@ -1,10 +1,11 @@
 import { cacheLife } from 'next/cache'
+import { createClient } from 'redis'
 
 // Every song I play, kept from the day this started, since Spotify itself only remembers my last 50. A job asks
 // Spotify for those every half hour (see app/api/spotify/record and .github/workflows/record-plays.yml) and saves any
-// new ones here, in a Redis database (Upstash, added to the project from Vercel's Storage tab). It's set up with the
-// variables Vercel adds for it: KV_REST_API_URL and KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL and
-// UPSTASH_REDIS_REST_TOKEN). Without them nothing is kept, and the page counts from the last 50 plays alone.
+// new ones here, in the Redis database added to the project from Vercel's Storage tab. It's found through the
+// REDIS_URL environment variable Vercel adds for it (KV_URL works too). Without one, nothing is kept and the page
+// counts from the last 50 plays alone.
 //
 // What's kept:
 //   plays         every play, once (by when it was played): its time, song id, name, artists and length
@@ -12,23 +13,21 @@ import { cacheLife } from 'next/cache'
 //   plays:ms      how long they came to each day, in milliseconds
 //   plays:since   when the first play was kept
 
-const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
-const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
-export const keeping = Boolean(url && token)
+const address = process.env.REDIS_URL ?? process.env.KV_URL
+export const keeping = Boolean(address)
 
-// Send Redis commands in one go (Upstash's pipeline); returns each one's result.
+// One connection, opened the first time it's needed and reused while the server stays up (it reconnects by itself
+// if dropped). If it can't open, the next call tries again.
+let connection
+const connect = () => connection ??= createClient({ url: address, socket: { connectTimeout: 5000 } })
+    .on('error', (error) => console.error('The database:', error.message))
+    .connect()
+    .catch((error) => { connection = undefined; throw error })
+
+// Send Redis commands together (they go down the connection in one go); returns each one's result.
 const redis = async (commands) => {
-    const response = await fetch(`${url}/pipeline`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(commands),
-        cache: 'no-store',
-    })
-    if (!response.ok) throw new Error(`The database answered ${response.status}`)
-    return (await response.json()).map(({ result, error }) => {
-        if (error) throw new Error(error)
-        return result
-    })
+    const client = await connect()
+    return Promise.all(commands.map((command) => client.sendCommand(command.map(String))))
 }
 
 // The date a play falls on in my time zone, as YYYY-MM-DD.
@@ -59,7 +58,7 @@ export async function getPlayHistory() {
     try {
         const [counts, lengths, since] = await redis([['HGETALL', 'plays:n'], ['HGETALL', 'plays:ms'], ['GET', 'plays:since']])
         if (!since) return null
-        // Upstash gives a hash back as a flat list: field, value, field, value
+        // a hash comes back as a flat list: field, value, field, value
         const days = {}
         for (let i = 0; i < counts.length; i += 2) days[counts[i]] = { n: Number(counts[i + 1]), ms: 0 }
         for (let i = 0; i < lengths.length; i += 2) if (days[lengths[i]]) days[lengths[i]].ms = Number(lengths[i + 1])
