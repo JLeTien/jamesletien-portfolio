@@ -8,6 +8,7 @@ import { preconnect } from 'react-dom'
 // in to Spotify hear the whole song, others a preview.
 // To be quick, it can be made before it's wanted (out of sight, with `playing` false): the player loads in the
 // background, and starts the moment it's asked to.
+// `onPlay` hears whether it's really playing (true) or paused (false), however it was started or stopped.
 
 // Spotify's script, loaded once, the first time a player is made; it hands over the API when it's ready.
 let api
@@ -33,10 +34,12 @@ const apply = (s, controller) => {
     else if (s.started) controller.pause()
 }
 
-const SpotifyPlayer = ({ uri, title, playing = false, height = 80 }) => {
+const SpotifyPlayer = ({ uri, title, playing = false, height = 80, onPlay }) => {
     const box = useRef(null)
     const player = useRef(null)
     const state = useRef({ ready: false, started: false, playing })
+    const heard = useRef(onPlay)
+    useEffect(() => { heard.current = onPlay })
 
     useEffect(() => {
         state.current.playing = playing
@@ -55,6 +58,7 @@ const SpotifyPlayer = ({ uri, title, playing = false, height = 80 }) => {
                 player.current = controller
                 box.current?.querySelector('iframe')?.setAttribute('title', title)
                 controller.addListener('ready', () => { s.ready = true; apply(s, controller) })
+                controller.addListener('playback_update', ({ data }) => heard.current?.(!data.isPaused))
             })
         })
         return () => {
@@ -63,6 +67,7 @@ const SpotifyPlayer = ({ uri, title, playing = false, height = 80 }) => {
             player.current = null
             s.ready = false
             s.started = false
+            heard.current?.(false)
         }
     }, [uri, height, title])
 
