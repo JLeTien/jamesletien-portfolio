@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { Ago, Cover, Embed, length, names, useNow } from './Listening'
+import { Ago, Cover, length, names, useNow } from './Listening'
+import SpotifyPlayer, { warmSpotify } from './SpotifyPlayer'
 
 // A record: black vinyl with fine grooves, the cover as its label and a hole in the middle; it turns while
 // `spinning`. The light on it stays put while it turns, as a real one's would.
@@ -25,7 +26,10 @@ const Record = ({ image, spinning }) => (
 // It asks the site again every 30 seconds while the page is open (and on screen), so it follows along as songs change.
 const NowPlaying = ({ initial, last }) => {
     const [now, setNow] = useState(initial)
-    const [player, setPlayer] = useState(false)  // Spotify's player, open under the card
+    // Spotify's player under the card: 'off', 'ready' (made out of sight, so it opens at once) or 'on' (open and
+    // playing). `uri` is the song it was made for, so it carries on with that one when the next song comes up.
+    const [player, setPlayer] = useState('off')
+    const [uri, setUri] = useState(null)
     const clock = useNow(1000)
 
     useEffect(() => {
@@ -43,6 +47,15 @@ const NowPlaying = ({ initial, last }) => {
 
     const track = now?.track ?? last
     if (!track) return null
+    warmSpotify()
+    const trackUri = track.link && `spotify:${track.link.includes('/episode/') ? 'episode' : 'track'}:${track.link.split('/').pop().split('?')[0]}`
+    // pointing at Play gets the player ready; pressing it opens it and starts the song
+    const ready = () => { if (player === 'off' && trackUri) { setUri(trackUri); setPlayer('ready') } }
+    const press = () => {
+        if (player === 'on') return setPlayer('ready')
+        if (uri !== trackUri) setUri(trackUri)
+        setPlayer('on')
+    }
     const progress = now?.track && clock
         ? Math.min(now.progress + (now.playing ? clock - now.at : 0), track.duration ?? Infinity)
         : null
@@ -95,16 +108,18 @@ const NowPlaying = ({ initial, last }) => {
                     )}
                     <p className='flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-[1.4]'>
                         {track.link && (
-                            <button type='button' onClick={() => setPlayer(!player)} aria-expanded={player}
-                            className='cursor-pointer text-white transition-colors hover:text-white/75'>{player ? 'Hide player' : 'Play here ▸'}</button>
+                            <button type='button' onClick={press} onPointerEnter={ready} onFocus={ready} aria-expanded={player === 'on'}
+                            className='cursor-pointer text-white transition-colors hover:text-white/75'>{player === 'on' ? 'Hide player' : 'Play ▸'}</button>
                         )}
                         <a href={track.link} target='_blank' rel='noreferrer' className='text-white/75 transition-colors hover:text-white'>Open in Spotify ↗</a>
                     </p>
                 </div>
             </div>
-            {player && track.link && (
-                <div className='px-[clamp(12px,1.3vw,18px)] pb-[clamp(12px,1.3vw,18px)]'>
-                    <Embed kind={track.link.includes('/episode/') ? 'episode' : 'track'} id={track.link.split('/').pop().split('?')[0]} title={`Play ${track.name}`} height={80}/>
+            {player !== 'off' && uri && (
+                // out of sight (and out of reach) until it's opened
+                <div inert={player !== 'on'} aria-hidden={player !== 'on'}
+                className={player === 'on' ? 'px-[clamp(12px,1.3vw,18px)] pb-[clamp(12px,1.3vw,18px)]' : 'h-0 overflow-hidden'}>
+                    <SpotifyPlayer uri={uri} title={`Play ${track.name}`} playing={player === 'on'}/>
                 </div>
             )}
         </article>
