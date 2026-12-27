@@ -443,10 +443,11 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
 
     return (
         <>
-            <div ref={dashboard} className='pb-6'>
+            {/* at least a window tall (useSectionLock sets it), its parts stretching to fill */}
+            <div ref={dashboard} className='flex flex-col pb-6'>
                 {head}
-                <section aria-label='Listening' className='px-[clamp(16px,5.5vw,88px)]'>
-                    <div className='grid items-start gap-x-[clamp(24px,3vw,48px)] gap-y-12 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[900px]:items-stretch'>
+                <section aria-label='Listening' className='flex flex-1 flex-col px-[clamp(16px,5.5vw,88px)]'>
+                    <div className='grid flex-1 items-start gap-x-[clamp(24px,3vw,48px)] gap-y-12 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[900px]:items-stretch'>
                         {/* on the left, what I'm listening to now and lately */}
                         <div className='flex min-w-0 flex-col gap-5'>
                             {hero}
@@ -455,7 +456,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
 
                         {/* on the right, what I play most, over the range chosen at its top */}
                         {hasTop && (
-                            <section aria-labelledby='listening-most' className='min-w-0'>
+                            <section aria-labelledby='listening-most' className='flex min-w-0 flex-col'>
                                 <Head id='listening-most' title='Most played'>
                                     <div className='flex flex-wrap items-baseline gap-x-5 gap-y-1'>
                                         <button type='button' onClick={() => setTen(!ten)} aria-expanded={ten}
@@ -469,7 +470,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                                     <TopSongs songs={songs} range={range} shown={ten ? 10 : 5}/>
                                     <Artists artists={artists} range={range} shown={ten ? 10 : 5}/>
                                 </div>
-                                <div className='mt-3'><Albums songs={songs} range={range}/></div>
+                                <div className='mt-3 min-[900px]:mt-auto min-[900px]:pt-3'><Albums songs={songs} range={range}/></div>
                             </section>
                         )}
                     </div>

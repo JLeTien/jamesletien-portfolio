@@ -10,7 +10,8 @@ import { useEffect, useRef, useState } from 'react'
 // - Page Down, Space and the down arrow go to where the first part holds, and from there on to the second; Page Up,
 //   Shift-Space and the up arrow a push up from the start of the second part.
 // - A scroll inside something that scrolls on its own (marked data-own-scroll) or inside an open dialog is left alone.
-// Returns how far along a push is (0 to 1, for a hint on screen) and whether the window is holding on the first part.
+// The first part is made at least as tall as the window. Returns how far along a push is (0 to 1, for a hint on
+// screen) and whether the window is holding on the first part.
 export const useSectionLock = (first, second, { force = 100, wide = '(min-width: 900px)' } = {}) => {
     const [push, setPush] = useState(0)
     const [holding, setHolding] = useState(false)
@@ -50,7 +51,16 @@ export const useSectionLock = (first, second, { force = 100, wide = '(min-width:
             return Math.abs(s.sum) >= force
         }
 
+        // The first part is at least a window tall (less the navbar), so the second stays out of sight until you move on.
+        // Set here rather than in CSS: the site is zoomed to 90% on wide screens, and this works in the page's own units.
+        const size = () => {
+            if (!first.current) return
+            const zoom = Number(getComputedStyle(document.documentElement).zoom) || 1
+            first.current.style.minHeight = media.matches ? `${(window.innerHeight - nav()) / zoom}px` : ''
+        }
+
         const update = () => {
+            size()
             if (!media.matches || !first.current || !second.current) return setHolding(false)
             const { y, hold, start } = where()
             setHolding(y >= hold - 1 && y < start - 1)
