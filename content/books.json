@@ -155,7 +155,7 @@
   {
     "title": "The FVS Atlas",
     "author": "TwoPoints.Net",
-    "cover": "/cover-fvs-atlas.jpg",
+    "cover": "/cover-fvs-atlas-hq.jpg",
     "tbr": true,
     "genres": [
       "non-fiction",
@@ -170,6 +170,6 @@
       190,
       22
     ],
-    "spine": "#00fc1e"
+    "spine": "#00ff01"
   }
 ]
