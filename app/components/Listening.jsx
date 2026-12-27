@@ -149,10 +149,10 @@ const songKey = (song) => `${song.name}|${song.artists[0]?.name ?? ''}`.toLowerC
 // Nothing when it's where it was, or when there's nothing to compare with.
 const Move = ({ was, now, than }) => {
     if (was === undefined || was === now) return <span/>
-    if (was === null) return <span title={`Not in my top 50 over ${than}`} className='text-[11px] leading-none font-medium text-blue-600'>New</span>
+    if (was === null) return <span title={`Not in my top 50 over the last ${than}`} className='text-[11px] leading-none font-medium text-blue-600'>New</span>
     const up = was > now
     return (
-        <span title={`${up ? 'Up' : 'Down'} from no. ${was} over ${than}`}
+        <span title={`${up ? 'Up' : 'Down'} from no. ${was} over the last ${than}`}
         className={`text-[11px] leading-none tabular-nums ${up ? 'text-ink' : 'text-muted'}`}>
             <span aria-hidden='true'>{up ? '▲' : '▼'}</span>
             <span className='sr-only'>{up ? 'up' : 'down'} </span>{Math.abs(was - now)}
@@ -222,17 +222,17 @@ const Recent = ({ songs, liked, now }) => {
     )
 }
 
-// The heading over a list, saying what its arrows compare with.
-const Sub = ({ id, title, than }) => (
+// The heading over a list, saying what its arrows compare: the range chosen (`over`) against the longer one (`than`).
+const Sub = ({ id, title, over, than }) => (
     <h3 id={id} className={`${sub} flex items-baseline justify-between gap-3`}>
-        {title}{than && <span className='text-[11px]'>▲▼ against {than}</span>}
+        {title}{than && <span className='text-[11px]'>▲▼ last {over} vs {than}</span>}
     </h3>
 )
 
 // My most played songs over the chosen range, the first `shown` of them, each with how it's moved (`was`, `than`).
-const TopSongs = ({ songs, range, shown, was, than }) => (
+const TopSongs = ({ songs, range, shown, was, over, than }) => (
     <section aria-labelledby='listening-top' className='min-w-0'>
-        <Sub id='listening-top' title='Songs' than={than}/>
+        <Sub id='listening-top' title='Songs' over={over} than={than}/>
         {songs.length === 0 ? none : (
             <Revealing key={`${range}-${shown}`} as='ol' className={listText}>
                 {songs.slice(0, shown).map((song, i) => (
@@ -251,9 +251,9 @@ const TopSongs = ({ songs, range, shown, was, than }) => (
 )
 
 // My most played artists over the chosen range, the first `shown` of them, each with how they've moved.
-const Artists = ({ artists, range, shown, was, than }) => (
+const Artists = ({ artists, range, shown, was, over, than }) => (
     <section aria-labelledby='listening-artists' className='min-w-0'>
-        <Sub id='listening-artists' title='Artists' than={than}/>
+        <Sub id='listening-artists' title='Artists' over={over} than={than}/>
         {artists.length === 0 ? none : (
             <Revealing key={`${range}-${shown}`} as='ol' className={listText}>
                 {artists.slice(0, shown).map((artist, i) => (
@@ -506,7 +506,9 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
     const songs = top.tracks[range] ?? []
     const artists = top.artists[range] ?? []
     // what each has done since the longer range: the last 4 weeks against 6 months, 6 months against the year
-    const than = longer[range] && ranges.find((r) => r.key === longer[range])?.label.toLowerCase()
+    // in the ranges' short names ("4 weeks", "6 months", "1 year")
+    const over = ranges.find((r) => r.key === range)?.short
+    const than = longer[range] && ranges.find((r) => r.key === longer[range])?.short
     const songWas = places(longer[range] && top.tracks[longer[range]], songKey)
     const artistWas = places(longer[range] && top.artists[longer[range]], (artist) => artist.id)
     const hasTop = Object.values(top.tracks).some((l) => l.length) || Object.values(top.artists).some((l) => l.length)
@@ -544,8 +546,8 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                                 {/* on wide screens the lists take any room to spare (size containment: their rows add no height,
                                     so the column's height comes from the one beside it), showing as many rows as fit */}
                                 <div ref={fit} className='mt-3 grid gap-x-[clamp(16px,2.4vw,32px)] gap-y-8 min-[640px]:grid-cols-2 min-[900px]:min-h-[15.5rem] min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:[contain:size]'>
-                                    <TopSongs songs={songs} range={range} shown={shown} was={songWas} than={than}/>
-                                    <Artists artists={artists} range={range} shown={shown} was={artistWas} than={than}/>
+                                    <TopSongs songs={songs} range={range} shown={shown} was={songWas} over={over} than={than}/>
+                                    <Artists artists={artists} range={range} shown={shown} was={artistWas} over={over} than={than}/>
                                 </div>
                                 <div className='mt-4'><Albums songs={songs} range={range}/></div>
                                 {/* the figures at the foot of the column, under a hairline */}
