@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
@@ -59,15 +59,6 @@ export const Cover = ({ src, sizes, round = false, lift = true, eager = false, c
     </span>
 )
 
-// The count sits up by the label's top, like a footnote number (as on the Films page).
-const Count = ({ n }) => <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{n}</sup>
-
-const Heading = ({ id, children, n }) => (
-    <h2 id={id} className='flex items-start text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
-        {children}{n != null && <Count n={n}/>}
-    </h2>
-)
-
 // Songs one to a row: cover, name and artists, then (on wider screens) the album, a time and the length.
 // `when` is the third column (when it was played, or its place in a playlist); each row links to the song on Spotify.
 const rowGrid = 'grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[44px_minmax(0,1fr)_minmax(0,16rem)_6.5rem_3rem]'
@@ -104,84 +95,124 @@ const Songs = ({ songs, when }) => {
     )
 }
 
-// The last songs I played, the 20 most recent at first.
+// A part's name, with how many are in it and any controls on the right, over a hairline.
+const Head = ({ id, title, n, children }) => (
+    <div className='mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-step pb-2.5'>
+        <h2 id={id} className='text-[13px] leading-[1.4] font-medium'>
+            {title}{n != null && <span className='ml-1.5 font-normal text-muted tabular-nums'>{n}</span>}
+        </h2>
+        {children}
+    </div>
+)
+
+// Which time range top songs or artists are over, as a row of small buttons; `short` uses the shorter names.
+const Over = ({ ranges, value, onChange, short = false }) => (
+    <div role='group' aria-label='Over' className='flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] leading-[1.4]'>
+        {ranges.map((range) => (
+            <button key={range.key} type='button' aria-pressed={value === range.key} onClick={() => onChange(range.key)}
+            aria-label={range.label} title={range.label}
+            className={`cursor-pointer rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+            ${value === range.key ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[4px]' : 'text-muted hover:text-ink'}`}>
+                {short ? range.short : range.label}
+            </button>
+        ))}
+    </div>
+)
+
+// A small row: `lead` (a number, or nothing), a 36px picture, a name with a line under it, and something on the right.
+const compactRow = 'group grid items-center gap-x-3 py-2 transition-colors hover:bg-step/50'
+const Line = ({ title, sub }) => (
+    <span className='min-w-0'>
+        <span className={`block truncate ${underline}`}>{title}</span>
+        {sub && <span className='mt-0.5 block truncate text-muted'>{sub}</span>}
+    </span>
+)
+
+const none = <p className='py-2 text-[13px] leading-[1.4] text-muted'>Not enough listening yet.</p>
+
+// The last songs I played, beside what's playing: the 8 most recent at first, all 50 when asked.
 const Recent = ({ songs, now }) => {
     const [all, setAll] = useState(false)
-    const shown = all ? songs : songs.slice(0, 20)
+    const shown = all ? songs : songs.slice(0, 8)
+    const ref = useReveal()
     return (
-        <>
+        <section aria-labelledby='listening-recent' className='min-w-0'>
+            <Head id='listening-recent' title='Recently played'/>
             {/* keyed by how many show, so the reveal replays for the new rows */}
-            <Songs key={shown.length} songs={shown} when={{ label: 'Played', cell: (song) => <Ago time={song.played} now={now}/> }}/>
+            <ul key={shown.length} ref={ref} className='text-[13px] leading-[1.35]'>
+                {shown.map((song) => (
+                    <li key={song.id} className={`border-b border-step ${reveal}`}>
+                        <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[36px_minmax(0,1fr)_auto]`}>
+                            <Cover src={song.image} sizes='36px' lift={false}/>
+                            <Line title={song.name} sub={names(song.artists)}/>
+                            <span className='text-[12px] text-muted'><Ago time={song.played} now={now}/></span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
             {songs.length > shown.length && (
                 <button type='button' onClick={() => setAll(true)}
-                className='mt-6 cursor-pointer text-[13px] leading-[1.4] underline decoration-step decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-blue-600'>
+                className='mt-3 cursor-pointer text-[13px] leading-[1.4] text-muted transition-colors hover:text-ink'>
                     Show all {songs.length}
                 </button>
             )}
-        </>
+        </section>
     )
 }
 
-// My ten most played songs and artists, over the last 4 weeks, 6 months or year.
-const Top = ({ top, ranges }) => {
+// My ten most played artists, beside what I've played lately.
+const Artists = ({ artists, ranges }) => {
     const [range, setRange] = useState(ranges[0].key)
-    const tracks = top.tracks[range] ?? []
-    const artists = top.artists[range] ?? []
-    const tracksRef = useReveal()
-    const artistsRef = useReveal()
+    const shown = artists[range] ?? []
+    const ref = useReveal()
     return (
-        <>
-            <div role='group' aria-label='Over' className='mb-10 flex flex-wrap gap-x-5 gap-y-2 text-[13px] leading-[1.4]'>
-                {ranges.map(({ key, label }) => (
-                    <button key={key} type='button' aria-pressed={range === key} onClick={() => setRange(key)}
-                    className={`cursor-pointer rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
-                    ${range === key ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[5px]' : 'text-muted hover:text-ink'}`}>
-                        {label}
-                    </button>
-                ))}
-            </div>
+        <section aria-labelledby='listening-artists' className='min-w-0'>
+            <Head id='listening-artists' title='Top artists'>
+                <Over ranges={ranges} value={range} onChange={setRange} short/>
+            </Head>
+            {shown.length === 0 ? none : (
+                <ol key={range} ref={ref} className='text-[13px] leading-[1.35] min-[640px]:grid min-[640px]:grid-cols-2 min-[640px]:gap-x-[clamp(16px,2.4vw,40px)] min-[900px]:block'>
+                    {shown.map((artist, i) => (
+                        <li key={artist.id} className={`border-b border-step ${reveal}`}>
+                            <a href={artist.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_36px_minmax(0,1fr)]`}>
+                                <span className='text-right text-[12px] text-muted tabular-nums'>{i + 1}</span>
+                                <Cover src={artist.image} sizes='36px' round lift={false}/>
+                                <Line title={artist.name}/>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </section>
+    )
+}
 
-            <div className='grid gap-x-[clamp(10px,1.4vw,22px)] gap-y-14 min-[900px]:grid-cols-[5fr_7fr]'>
-                <div>
-                    <h3 className='mb-4 text-[13px] leading-[1.4] font-medium'>Songs</h3>
-                    {tracks.length === 0
-                        ? <p className='text-[13px] leading-[1.4] text-muted'>Not enough listening yet.</p>
-                        : <ol key={range} ref={tracksRef} className='text-[13px] leading-[1.4]'>
-                            {tracks.map((song, i) => (
-                                <li key={song.id} className={`border-b border-step first:border-t ${reveal}`}>
-                                    <a href={song.link} target='_blank' rel='noreferrer'
-                                    className='group grid grid-cols-[1.5rem_44px_minmax(0,1fr)] items-center gap-x-4 py-2.5 transition-colors hover:bg-step/50'>
-                                        <span className='text-right text-muted tabular-nums'>{i + 1}</span>
-                                        <Cover src={song.image} sizes='44px' lift={false}/>
-                                        <span className='min-w-0'>
-                                            <span className={`block truncate ${underline}`}>{song.name}</span>
-                                            <span className='mt-0.5 block truncate text-muted'>{names(song.artists)}</span>
-                                        </span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ol>}
-                </div>
-
-                <div>
-                    <h3 className='mb-4 text-[13px] leading-[1.4] font-medium'>Artists</h3>
-                    {artists.length === 0
-                        ? <p className='text-[13px] leading-[1.4] text-muted'>Not enough listening yet.</p>
-                        : <ol key={range} ref={artistsRef} className='grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-5'>
-                            {artists.map((artist, i) => (
-                                <li key={artist.id} className={reveal}>
-                                    <a href={artist.link} target='_blank' rel='noreferrer' className='group block text-center'>
-                                        <Cover src={artist.image} sizes='(min-width: 900px) 10vw, (min-width: 640px) 18vw, 30vw' round/>
-                                        <span className='mt-3 block text-[13px] leading-[1.35]'>
-                                            <span className='text-muted tabular-nums'>{i + 1}</span> <span className={underline}>{artist.name}</span>
-                                        </span>
-                                    </a>
-                                </li>
-                            ))}
-                        </ol>}
-                </div>
-            </div>
-        </>
+// My ten most played songs, in two columns of five on wider screens, over the last 4 weeks, 6 months or year.
+const TopSongs = ({ tracks, ranges }) => {
+    const [range, setRange] = useState(ranges[0].key)
+    const shown = tracks[range] ?? []
+    const ref = useReveal()
+    return (
+        <section aria-labelledby='listening-top' className='mt-16'>
+            <Head id='listening-top' title='On repeat'>
+                <Over ranges={ranges} value={range} onChange={setRange}/>
+            </Head>
+            {shown.length === 0 ? none : (
+                <ol key={range} ref={ref}
+                className='text-[13px] leading-[1.35] sm:grid sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-5 sm:gap-x-[clamp(16px,2.4vw,40px)]'>
+                    {shown.map((song, i) => (
+                        <li key={song.id} className={`border-b border-step ${reveal}`}>
+                            <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_36px_minmax(0,1fr)_auto]`}>
+                                <span className='text-right text-[12px] text-muted tabular-nums'>{i + 1}</span>
+                                <Cover src={song.image} sizes='36px' lift={false}/>
+                                <Line title={song.name} sub={names(song.artists)}/>
+                                <span className='hidden text-[12px] text-muted tabular-nums sm:block'>{length(song.duration)}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </section>
     )
 }
 
@@ -191,7 +222,7 @@ const count = (n) => `${n} ${n === 1 ? 'song' : 'songs'}`
 const Playlists = ({ playlists, onOpen }) => {
     const ref = useReveal()
     return (
-        <ul ref={ref} className='flex flex-wrap items-start gap-x-[10px] gap-y-10 sm:gap-x-[var(--gap)] sm:[--gap:clamp(10px,1.4vw,22px)]'>
+        <ul ref={ref} className='mt-5 flex flex-wrap items-start gap-x-[10px] gap-y-8 sm:gap-x-[var(--gap)] sm:[--gap:clamp(10px,1.4vw,22px)]'>
             {playlists.map((playlist) => (
                 <li key={playlist.id} className={`w-[calc((100%-10px)/2)] sm:w-[calc((100%-3*var(--gap))/4)] lg:w-[calc((100%-5*var(--gap))/6)] ${reveal}`}>
                     <button type='button' onClick={() => onOpen(playlist)} aria-haspopup='dialog' className='group block w-full cursor-pointer text-left'>
@@ -242,46 +273,15 @@ const PlaylistDetails = ({ playlist, onClose }) => (
     </Dialog>
 )
 
-// The Listening page: `hero` (what's playing now, see NowPlaying.jsx), then the songs I've played lately,
-// what I have on repeat and my playlists.
-// The tabs at the top scroll down to each part, and the one on screen is underlined.
+// (Breakpoints here are written in px, min-[640px] rather than sm, so they sort correctly against min-[900px].)
+// The Listening page. Across the top: `hero` (what's playing now, see NowPlaying.jsx), the songs I've played lately
+// and my top artists, side by side on wide screens. Below them, what I have on repeat, then my playlists.
 const Listening = ({ hero, recent, top, ranges, playlists, profile }) => {
     const clock = useNow()
-    const [inView, setInView] = useState('recent')
     const [open, setOpen] = useState(null)  // the playlist whose songs are showing, or null
-    const refs = { recent: useRef(null), top: useRef(null), playlists: useRef(null) }
+    const hasTop = Object.values(top.tracks).some((list) => list.length)
 
-    const parts = [
-        { key: 'recent', label: 'Recently played', n: recent.length },
-        { key: 'top', label: 'On repeat' },
-        { key: 'playlists', label: 'Playlists', n: playlists.length },
-    ].filter(({ key }) => key !== 'recent' || recent.length > 0)
-        .filter(({ key }) => key !== 'top' || Object.values(top.tracks).some((list) => list.length))
-        .filter(({ key }) => key !== 'playlists' || playlists.length > 0)
-
-    // A part counts as on screen once its top is past the middle of the window.
-    useEffect(() => {
-        const update = () => {
-            const passed = Object.entries(refs).filter(([, ref]) => ref.current && ref.current.getBoundingClientRect().top < window.innerHeight / 2)
-            setInView(passed.at(-1)?.[0] ?? 'recent')
-        }
-        update()
-        window.addEventListener('scroll', update, { passive: true })
-        window.addEventListener('resize', update)
-        return () => {
-            window.removeEventListener('scroll', update)
-            window.removeEventListener('resize', update)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    const jump = (event, key) => {
-        event.preventDefault()
-        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        document.getElementById(`listening-${key}`)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
-    }
-
-    if (parts.length === 0) {
+    if (recent.length === 0 && !hasTop && playlists.length === 0) {
         return (
             <section aria-label='Listening' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
                 <p className='text-[13px] leading-[1.4] text-muted'>Spotify can’t be reached just now. Try again in a minute.</p>
@@ -289,41 +289,27 @@ const Listening = ({ hero, recent, top, ranges, playlists, profile }) => {
         )
     }
 
-    const part = (key, title, children) => parts.some((p) => p.key === key) && (
-        <section ref={refs[key]} id={`listening-${key}`} aria-labelledby={`listening-${key}-title`}
-        className='mt-20 scroll-mt-[84px] border-t border-step pt-10 first-of-type:mt-0'>
-            <div className='mb-8'>
-                <Heading id={`listening-${key}-title`} n={parts.find((p) => p.key === key).n}>{title}</Heading>
-            </div>
-            {children}
-        </section>
-    )
-
     return (
         <section aria-label='Listening' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-            {hero}
-
-            <nav aria-label='Listening' className='mb-16 flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
-                {parts.map(({ key, label, n }) => {
-                    const active = inView === key
-                    return (
-                        <a key={key} href={`#listening-${key}`} onClick={(event) => jump(event, key)} aria-current={active ? 'location' : undefined}
-                        className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
-                            <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
-                            {n != null && <Count n={n}/>}
-                        </a>
-                    )
-                })}
-            </nav>
-
-            <div>
-                {part('recent', 'Recently played', <Recent songs={recent} now={clock}/>)}
-                {part('top', 'On repeat', <Top top={top} ranges={ranges}/>)}
-                {part('playlists', 'Playlists', <Playlists playlists={playlists} onOpen={setOpen}/>)}
+            <div className='grid items-start gap-x-[clamp(16px,2.4vw,40px)] gap-y-12 min-[640px]:grid-cols-2 min-[900px]:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)]'>
+                {hero}
+                {recent.length > 0 && <Recent songs={recent} now={clock}/>}
+                {Object.values(top.artists).some((list) => list.length) && (
+                    <div className='min-[640px]:col-span-2 min-[900px]:col-span-1'><Artists artists={top.artists} ranges={ranges}/></div>
+                )}
             </div>
 
+            {hasTop && <TopSongs tracks={top.tracks} ranges={ranges}/>}
+
+            {playlists.length > 0 && (
+                <section aria-labelledby='listening-playlists' className='mt-16'>
+                    <Head id='listening-playlists' title='Playlists' n={playlists.length}/>
+                    <Playlists playlists={playlists} onOpen={setOpen}/>
+                </section>
+            )}
+
             {profile && (
-                <p className='mt-20 text-[13px] leading-[1.4]'>
+                <p className='mt-16 text-[13px] leading-[1.4]'>
                     <a href={profile} target='_blank' rel='noreferrer' className={quiet}>From my Spotify ↗</a>
                 </p>
             )}

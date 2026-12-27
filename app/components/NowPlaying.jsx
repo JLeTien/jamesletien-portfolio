@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Ago, Cover, length, names, quiet, useNow } from './Listening'
 
-// What I'm playing right now, large, with how far through it is; when nothing is, the last song I played.
+// What I'm playing right now: its cover, then the song, with how far through it is; when nothing is, the last song I played.
 // It asks the site again every 30 seconds while the page is open (and on screen), so it follows along as songs change.
 const NowPlaying = ({ initial, last }) => {
     const [now, setNow] = useState(initial)
@@ -29,12 +29,12 @@ const NowPlaying = ({ initial, last }) => {
         : null
 
     return (
-        <article aria-labelledby='listening-now' className='mb-20 grid items-end gap-x-[clamp(16px,2.4vw,40px)] gap-y-6 sm:grid-cols-[auto_minmax(0,1fr)]'>
+        <article aria-labelledby='listening-now' className='grid content-start gap-5'>
             <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
-            className='group block w-[min(15rem,60vw)] sm:w-[clamp(12rem,18vw,17rem)]'>
-                <Cover src={track.image} sizes='(min-width: 640px) 18vw, 60vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.12)]'/>
+            className='group block w-[min(20rem,72vw)] min-[640px]:w-full'>
+                <Cover src={track.image} sizes='(min-width: 900px) 30vw, (min-width: 640px) 45vw, 72vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.12)]'/>
             </a>
-            <div className='grid max-w-[40rem] gap-4'>
+            <div className='grid gap-3'>
                 <p className='inline-flex items-center gap-2 text-[13px] leading-[1.4]'>
                     {now?.track
                         ? <>
@@ -44,13 +44,13 @@ const NowPlaying = ({ initial, last }) => {
                         : <span className='text-muted'>Last played <Ago time={last.played} now={clock}/></span>}
                 </p>
                 <div className='grid gap-1.5'>
-                    <h2 id='listening-now' className='text-[clamp(1.5rem,1.1rem+1.3vw,2.25rem)] leading-[1.1] font-medium tracking-[-0.025em]'>{track.name}</h2>
+                    <h2 id='listening-now' className='text-[clamp(1.375rem,1.1rem+0.9vw,1.875rem)] leading-[1.1] font-medium tracking-[-0.025em]'>{track.name}</h2>
                     <p className='text-[15px] leading-[1.4] text-muted'>
                         {names(track.artists)}{track.album && <> · {track.album}</>}
                     </p>
                 </div>
                 {progress != null && track.duration && (
-                    <div className='grid max-w-[24rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-[12px] leading-none text-muted tabular-nums'>
+                    <div className='grid max-w-[22rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-[12px] leading-none text-muted tabular-nums'>
                         <span>{length(progress)}</span>
                         <span role='progressbar' aria-label='Played so far' aria-valuemin={0} aria-valuemax={track.duration} aria-valuenow={Math.round(progress)}
                         className='block h-[3px] overflow-hidden rounded-full bg-step'>

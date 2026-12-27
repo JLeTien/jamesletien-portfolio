@@ -93,11 +93,11 @@ export async function getRecentlyPlayed() {
     }
 }
 
-// The time ranges Spotify works out top tracks and artists over.
+// The time ranges Spotify works out top tracks and artists over; `short` is for where there's little room.
 export const ranges = [
-    { key: 'short_term', label: 'Last 4 weeks' },
-    { key: 'medium_term', label: 'Last 6 months' },
-    { key: 'long_term', label: 'Last year' },
+    { key: 'short_term', label: 'Last 4 weeks', short: '4 weeks' },
+    { key: 'medium_term', label: 'Last 6 months', short: '6 months' },
+    { key: 'long_term', label: 'Last year', short: '1 year' },
 ]
 
 // My ten most played songs and artists over each range: { tracks: { short_term: [...], ... }, artists: { ... } }.
