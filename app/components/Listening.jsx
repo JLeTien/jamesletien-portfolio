@@ -367,9 +367,16 @@ const spent = (ms) => {
     return minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`
 }
 
-// The songs I played each day, from my last plays (Spotify keeps only the last 50): how many, and for how long. If all
-// 50 are in, the plays go back further than Spotify remembers, so the oldest day is only partly known: it says "at least".
-const Played = ({ recent, now }) => {
+// How many days back each range reaches.
+const reach = { short_term: 28, medium_term: 182, long_term: 365 }
+const shortDate = (time) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone }).format(new Date(time))
+
+// The songs I played each day: how many, and for how long. Two sources: my last plays from Spotify (it keeps only the
+// last 50), and every play kept since keeping began (`history`, see app/data/plays.js), taking whichever counted more.
+// If a day is known only from Spotify's 50 and they reach back into it, it's only partly known: it says "at least".
+// With history kept, the big number is the songs played over the range chosen at the top (or since keeping began, if
+// that's more recent); without, it's today's.
+const Played = ({ recent, now, history, range, ranges }) => {
     const days = []
     for (const song of recent) {
         const day = dayOf(song.played)
@@ -377,19 +384,36 @@ const Played = ({ recent, now }) => {
         days.at(-1).n++
         days.at(-1).ms += song.duration ?? 0
     }
+    const kept = history?.days ?? {}
     const partial = recent.length >= 50
+    const oldest = days.at(-1)
+    for (const d of days) {
+        const k = kept[d.day]
+        d.more = partial && d === oldest && !(k && k.n >= d.n)
+        if (k && k.n > d.n) Object.assign(d, k)
+    }
     const today = dayOf(now ?? recent[0].played)
     const yesterday = dayOf(new Date(`${today}T12:00:00Z`).getTime() - 86400000)
     const name = (day) => day === today ? 'Today' : day === yesterday ? 'Yesterday' : weekday(day)
-    const first = days[0].day === today ? days[0] : { day: today, n: 0, ms: 0 }
     const rows = days.slice(0, 4)
     const most = Math.max(...rows.map((d) => d.n))
-    const more = (d) => partial && d === days.at(-1)
+
+    // the big number
+    let big
+    if (history) {
+        const from = dayOf(new Date(`${today}T12:00:00Z`).getTime() - (reach[range] - 1) * 86400000)
+        const total = Object.entries(kept).filter(([day]) => day >= from).reduce((t, [, d]) => ({ n: t.n + d.n, ms: t.ms + d.ms }), { n: 0, ms: 0 })
+        const short = dayOf(history.since) > from
+        big = { ...total, when: short ? `since ${shortDate(history.since)}` : `in the last ${ranges.find((r) => r.key === range)?.short}` }
+    } else {
+        const first = days[0].day === today ? days[0] : { n: 0, ms: 0 }
+        big = { ...first, when: 'today', more: first.more }
+    }
     return (
         <>
             <p className='flex items-baseline gap-2'>
-                <span className='text-[clamp(1.9rem,1.4rem+1.1vw,2.6rem)] leading-none font-semibold tracking-[-0.035em] tabular-nums'>{first.n}{more(first) && '+'}</span>
-                <span className='text-[12px] leading-[1.4] text-muted'>{first.n === 1 ? 'song' : 'songs'} today{first.ms > 0 && <>, {spent(first.ms)}</>}</span>
+                <span className='text-[clamp(1.9rem,1.4rem+1.1vw,2.6rem)] leading-none font-semibold tracking-[-0.035em] tabular-nums'>{big.n.toLocaleString('en-GB')}{big.more && '+'}</span>
+                <span className='text-[12px] leading-[1.4] text-muted'>{big.n === 1 ? 'song' : 'songs'} {big.when}{big.ms > 0 && <>, {spent(big.ms)}</>}</span>
             </p>
             <ul className='mt-3 grid gap-1.5 border-t border-step pt-3 text-[12px] leading-[1.4]'>
                 {rows.map((d) => (
@@ -398,7 +422,7 @@ const Played = ({ recent, now }) => {
                         <span className='h-1.5 overflow-hidden rounded-full bg-step'>
                             <span className='block h-full rounded-full bg-blue-600' style={{ width: `${(d.n / most) * 100}%` }}/>
                         </span>
-                        <span className='tabular-nums'>{more(d) && 'at least '}{d.n} · {spent(d.ms)}</span>
+                        <span className='tabular-nums'>{d.more && 'at least '}{d.n} · {spent(d.ms)}</span>
                     </li>
                 ))}
             </ul>
@@ -408,7 +432,7 @@ const Played = ({ recent, now }) => {
 
 // Three cards at the foot of Most played: when in the day I listen, how much I've played lately, and how many songs
 // I've liked, month by month.
-const Insights = ({ recent, liked, now }) => {
+const Insights = ({ recent, liked, now, history, range, ranges }) => {
     // when, from the last plays
     const plays = recent.map((song) => {
         const { h, m } = clockOf(song.played)
@@ -430,8 +454,8 @@ const Insights = ({ recent, liked, now }) => {
             )}
 
             {recent.length > 0 && (
-                <Card title='Songs played' note={`From my last ${recent.length} plays`}>
-                    <Played recent={recent} now={now}/>
+                <Card title='Songs played' note={history ? `Every play counted since ${shortDate(history.since)}` : `From my last ${recent.length} plays`}>
+                    <Played recent={recent} now={now} history={history} range={range} ranges={ranges}/>
                 </Card>
             )}
 
@@ -491,7 +515,7 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // at its top; under them three cards of figures (Insights). The second, Discover, is my playlists drifting
 // across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
-const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile }) => {
+const Listening = ({ head, hero, recent, top, ranges, liked, history, playlists, profile }) => {
     const clock = useNow()
     const [range, setRange] = useState(ranges[0].key)
     const fit = useRef(null)
@@ -555,7 +579,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                                 <div className='mt-4'><Albums songs={songs} range={range}/></div>
                                 {/* the figures at the foot of the column, under a hairline */}
                                 <div className='mt-[clamp(12px,1vw,18px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
-                                    <Insights recent={recent} liked={liked} now={clock}/>
+                                    <Insights recent={recent} liked={liked} now={clock} history={history} range={range} ranges={ranges}/>
                                 </div>
                             </section>
                         )}

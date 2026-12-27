@@ -1,0 +1,23 @@
+# Every half hour, asks the site to save my latest Spotify plays (Spotify keeps only the last 50, so they're saved
+# before they drop off). Needs two settings in the repo (Settings, Secrets and variables, Actions):
+#   secret   CRON_SECRET   the same value as the CRON_SECRET environment variable on Vercel
+#   variable SITE_URL      the live site's address, such as https://example.com
+name: Record plays
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Save the latest plays
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$SITE_URL" ]; then echo "CRON_SECRET or SITE_URL is not set yet"; exit 0; fi
+          curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/spotify/record"
