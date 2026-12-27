@@ -1,5 +1,5 @@
 import { refresh, spotifyBlockedUntil } from '../../../data/getSpotify'
-import { clearOldKeys, keeping } from '../../../data/plays'
+import { clearOldKeys, keeping, keptRecent } from '../../../data/plays'
 
 // Saves my latest plays (Spotify remembers only the last 50), so the Listening page can count every song I play.
 // The page saves them too whenever it reads recent plays afresh; this makes sure it happens even when no one visits.
@@ -11,7 +11,11 @@ export async function GET(request) {
     if (!keeping) return Response.json({ error: 'No database is set up' }, { status: 503 })
     // when Spotify has asked to wait, say until when without asking it again (and without failing the job)
     const until = await spotifyBlockedUntil()
-    if (until) return Response.json({ waiting: `Spotify asked to wait until ${new Date(until).toISOString()}` })
+    // meanwhile the page shows the plays kept, so say how many it has to show
+    if (until) {
+        const shown = await keptRecent().then((plays) => plays.length, (error) => `none: ${error.message}`)
+        return Response.json({ waiting: `Spotify asked to wait until ${new Date(until).toISOString()}`, shown })
+    }
     try {
         const { data: plays, kept } = await refresh('recent')
         await clearOldKeys()
