@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { ChevronDown, LayoutGrid, RectangleVertical } from 'lucide-react'
+import { LayoutGrid, RectangleVertical } from 'lucide-react'
+import Dropdown from './Dropdown'
 import { colours } from '@/app/data/photos'
 
 const categories = [
@@ -74,16 +75,7 @@ const PhotoGallery = ({ photos }) => {
                     })}
                 </div>
 
-                <label className='flex items-center gap-2 text-muted sm:ml-auto'>
-                    Filter by
-                    <span className='relative'>
-                        <select value={by} onChange={(event) => { setBy(event.target.value); setValue(null) }}
-                        className='cursor-pointer appearance-none rounded-sm bg-transparent py-1 pr-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-blue-600'>
-                            {categories.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-                        </select>
-                        <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className='pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2'/>
-                    </span>
-                </label>
+                <Dropdown label='Filter by' options={categories} value={by} onChange={(key) => { setBy(key); setValue(null) }} className='sm:ml-auto'/>
             </div>
 
             <section aria-label='Photos'>

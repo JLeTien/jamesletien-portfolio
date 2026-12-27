@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { LayoutGrid, List, ChevronDown, RotateCw } from 'lucide-react'
+import { LayoutGrid, List, RotateCw } from 'lucide-react'
+import Dropdown from './Dropdown'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import Stars from './Stars'
@@ -325,16 +326,7 @@ const FilmDetails = ({ film, onClose }) => {
 
 // How a list is sorted, as a small menu.
 const SortBy = ({ which, value, onChange, className = '' }) => (
-    <label className={`flex items-center gap-2 text-[13px] leading-[1.4] text-muted ${className}`}>
-        Sort by
-        <span className='relative'>
-            <select value={value} onChange={(event) => onChange(event.target.value)}
-            className='cursor-pointer appearance-none rounded-sm bg-transparent py-1 pr-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-blue-600'>
-                {sorts[which].map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-            </select>
-            <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className='pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2'/>
-        </span>
-    </label>
+    <Dropdown label='Sort by' options={sorts[which]} value={value} onChange={onChange} className={className}/>
 )
 
 // The count sits up by the label's top, like a footnote number.
