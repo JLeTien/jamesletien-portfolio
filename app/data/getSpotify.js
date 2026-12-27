@@ -105,13 +105,13 @@ export const ranges = [
     { key: 'long_term', label: 'Last year', short: '1 year' },
 ]
 
-// My most played songs (50, for the decades chart; the page lists the first ten) and ten most played artists over
-// each range: { tracks: { short_term: [...], ... }, artists: { ... } }.
+// My 50 most played songs and artists over each range (the page lists the first few, and compares ranges to see
+// what's rising): { tracks: { short_term: [...], ... }, artists: { ... } }.
 export async function getTop() {
     'use cache'
     try {
         const read = (type, range, limit) => spotify(`/me/top/${type}?limit=${limit}&time_range=${range}`).then((top) => top?.items ?? [])
-        const [tracks, artists] = await Promise.all([['tracks', 50], ['artists', 10]].map(([type, limit]) =>
+        const [tracks, artists] = await Promise.all([['tracks', 50], ['artists', 50]].map(([type, limit]) =>
             Promise.all(ranges.map(({ key }) => read(type, key, limit)))))
         cacheLife('hours')
         return {
