@@ -444,10 +444,11 @@ const Insights = ({ recent, liked, now, history, range, ranges }) => {
 
     const since = liked.months.find((m) => m.n > 0)?.month.slice(0, 4)
     return (
-        // laid out by the width of the column it's in: two across, then three (with hairlines between) once there's room.
+        // laid out by the width of the column it's in: two across, then three (with hairlines between) once there's room;
+        // the clock's chart is narrow, so its column is too, and the other two get the room.
         // Each hairline is on a card's right edge (divide-x), so the room goes on that side too, the gap on the other.
         <div className='@container'>
-        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-[1.1fr_1fr_1fr] @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:last-child)]:pr-[clamp(16px,1.6vw,28px)]'>
+        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)] @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:last-child)]:pr-[clamp(16px,1.6vw,28px)]'>
             {recent.length > 0 && (
                 <Card title='Around the clock' note={mostly && `Mostly ${mostly}, from my last ${recent.length} plays`}>
                     <SunArc plays={plays} now={now == null ? null : clockOf(now).h + clockOf(now).m / 60}/>

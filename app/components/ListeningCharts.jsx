@@ -10,7 +10,7 @@ export const Card = ({ title, note, children, className = '' }) => (
     <figure className={`min-w-0 ${className}`}>
         <figcaption className='mb-2.5'>
             <span className='block text-[13px] leading-[1.4] font-medium'>{title}</span>
-            {note && <span className='block text-[12px] leading-[1.4] text-muted'>{note}</span>}
+            {note && <span className='block text-[12px] leading-[1.4] text-balance text-muted'>{note}</span>}
         </figcaption>
         {children}
     </figure>
