@@ -2,7 +2,7 @@
   {
     "name": "TMDB",
     "href": "https://www.themoviedb.org",
-    "what": "Each film’s synopsis, cast, stills, runtime and genres.",
+    "what": "Details on each film: its synopsis, cast, stills, runtime and genres.",
     "how": "TMDB API",
     "page": "/films",
     "note": "This product uses the TMDB API but is not endorsed or certified by TMDB."
@@ -10,15 +10,16 @@
   {
     "name": "Letterboxd",
     "href": "https://letterboxd.com/jamesletien/",
-    "what": "The films I’ve watched, with my ratings and reviews, and my watchlist.",
-    "how": "My diary’s RSS feed and public watchlist",
-    "page": "/films"
+    "what": "Where I keep track of the films I watch, with my ratings, reviews and watchlist.",
+    "how": "RSS feed and public watchlist",
+    "page": "/films",
+    "note": "I’d recommend it for keeping track, so you remember when you watched a film. You can also make lists and share them with your friends!"
   },
   {
     "name": "Spotify",
     "href": "https://developer.spotify.com",
-    "what": "The song I’m playing now and my last 50 plays, my most played songs, artists and albums over the last 4 weeks, 6 months and year, how many songs I’ve liked each month, and my public playlists with their songs.",
-    "how": "Spotify Web API, from my account",
+    "what": "What I’m listening to: the song playing now, my recent and most played songs and artists, and my playlists.",
+    "how": "Spotify Web API",
     "page": "/listening",
     "soon": false,
     "note": "Song, album and artist details, cover art and links are provided by Spotify."
