@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { ChevronDown, LayoutGrid, RectangleVertical } from 'lucide-react'
 import { colours } from '@/app/data/photos'
 
 const categories = [
@@ -11,9 +12,11 @@ const categories = [
     { key: 'colour', label: 'Colour' },
 ]
 
+// The two layouts' icons are from Lucide (lucide.dev), like the Films and Reading pages': a grid, and one photo at a time.
+const icon = { size: 20, strokeWidth: 1.75, 'aria-hidden': true }
 const views = [
-    { key: 'grid', label: 'Grid' },
-    { key: 'single', label: 'Single' },
+    { key: 'grid', label: 'Grid', Icon: () => <LayoutGrid {...icon}/> },
+    { key: 'single', label: 'Single', Icon: () => <RectangleVertical {...icon}/> },
 ]
 
 // A category's options in the order they first appear, with how many photos each has.
@@ -25,80 +28,69 @@ const optionsFor = (photos, key) => {
 
 const swatch = (name) => colours.find((colour) => colour.name === name)?.hex ?? 'transparent'
 
-const row = 'flex w-full items-center gap-2 py-1 text-left transition-colors hover:text-ink'
+// The count sits up by the label's top, like a footnote number.
+const Count = ({ n }) => <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{n}</sup>
 
+// Laid out like the Films and Reading pages: the layout icons, then a tab for every country (or trip, camera or
+// colour, as "Filter by" picks), each with its count.
 const PhotoGallery = ({ photos }) => {
     const [view, setView] = useState('grid')
-    const [open, setOpen] = useState(null)      // category whose subfilters are showing
-    const [filter, setFilter] = useState(null)  // { key, value }, or null for all photos
+    const [by, setBy] = useState('country')   // the category the tabs are for
+    const [value, setValue] = useState(null)  // the tab chosen, or null for all photos
 
-    const shown = filter ? photos.filter((photo) => photo[filter.key] === filter.value) : photos
+    const shown = value ? photos.filter((photo) => photo[by] === value) : photos
+    const tabs = [{ value: null, label: 'All', count: photos.length }, ...optionsFor(photos, by).map((option) => ({ ...option, label: option.value }))]
 
     return (
-        <div className='grid gap-x-[clamp(24px,3vw,48px)] gap-y-10 px-[clamp(16px,5.5vw,88px)] pb-24 min-[900px]:grid-cols-[200px_1fr]'>
-            <aside className='text-[13px] leading-[1.4] min-[900px]:sticky min-[900px]:top-[84px] min-[900px]:self-start'>
-                <p className='mb-2 text-muted'>View</p>
-                <div role='group' aria-label='Layout' className='inline-flex rounded-full bg-step p-0.5'>
-                    {views.map(({ key, label }) => (
-                        <button key={key} type='button' aria-pressed={view === key} onClick={() => setView(key)}
-                        className={`rounded-full px-3.5 py-1 transition-colors ${view === key ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'}`}>
-                            {label}
+        <div className='px-[clamp(16px,5.5vw,88px)] pb-24'>
+            <div className='mb-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
+                {/* two line icons; a short blue bar, like the tabs' underline, slides under the one showing */}
+                <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
+                    {views.map(({ key, label, Icon }) => (
+                        <button key={key} type='button' aria-pressed={view === key} aria-label={label} title={label} onClick={() => setView(key)}
+                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                        ${view === key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
+                            <Icon/>
                         </button>
                     ))}
+                    <span aria-hidden='true'
+                    className='absolute -bottom-1 left-[9px] h-0.5 w-4 rounded-full bg-blue-600 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                    style={{ transform: `translateX(${views.findIndex((v) => v.key === view) * 40}px)` }}/>
                 </div>
 
-                <p className='mt-8 mb-1 text-muted'>Filter</p>
-                <ul className='text-muted'>
-                    <li>
-                        <button type='button' aria-pressed={!filter} onClick={() => { setFilter(null); setOpen(null) }}
-                        className={`${row} ${!filter ? 'text-ink' : ''}`}>
-                            All photos <span className='ml-auto'>{photos.length}</span>
-                        </button>
-                    </li>
-
-                    {categories.map(({ key, label }) => {
-                        const expanded = open === key
-                        const chosen = filter?.key === key
+                <div role='group' aria-label={categories.find((c) => c.key === by).label}
+                className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                    {tabs.map(({ value: tab, label, count }) => {
+                        const active = value === tab
                         return (
-                            <li key={key}>
-                                <button type='button' aria-expanded={expanded} onClick={() => setOpen(expanded ? null : key)}
-                                className={`${row} ${chosen ? 'text-ink' : ''}`}>
-                                    {label}
-                                    {chosen && <span className='truncate text-muted'>· {filter.value}</span>}
-                                    <span aria-hidden='true' className={`ml-auto transition-transform duration-200 ${expanded ? 'rotate-90' : ''}`}>›</span>
-                                </button>
-
-                                {/* subfilters slide open beneath their category */}
-                                <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-                                    <ul className='overflow-hidden border-l border-step pl-3' inert={!expanded}>
-                                        {optionsFor(photos, key).map(({ value, count }) => {
-                                            const active = chosen && filter.value === value
-                                            return (
-                                                <li key={value}>
-                                                    <button type='button' aria-pressed={active} onClick={() => setFilter(active ? null : { key, value })}
-                                                    className={`${row} ${active ? 'text-ink' : ''}`}>
-                                                        {key === 'colour' && <span aria-hidden='true' className='size-2.5 shrink-0 rounded-full' style={{ background: swatch(value) }}/>}
-                                                        <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-4' : ''}>{value}</span>
-                                                        <span className='ml-auto'>{count}</span>
-                                                    </button>
-                                                </li>
-                                            )
-                                        })}
-                                    </ul>
-                                </div>
-                            </li>
+                            <button key={label} type='button' aria-pressed={active} onClick={() => setValue(tab)}
+                            aria-label={`${label}, ${count} ${count === 1 ? 'photo' : 'photos'}`}
+                            className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                                {by === 'colour' && tab && <span aria-hidden='true' className='mt-[0.3em] mr-[0.35em] size-[0.55em] shrink-0 rounded-full' style={{ background: swatch(tab) }}/>}
+                                <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
+                                <Count n={count}/>
+                            </button>
                         )
                     })}
-                </ul>
-            </aside>
+                </div>
+
+                <label className='flex items-center gap-2 text-muted sm:ml-auto'>
+                    Filter by
+                    <span className='relative'>
+                        <select value={by} onChange={(event) => { setBy(event.target.value); setValue(null) }}
+                        className='cursor-pointer appearance-none rounded-sm bg-transparent py-1 pr-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-blue-600'>
+                            {categories.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+                        </select>
+                        <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className='pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2'/>
+                    </span>
+                </label>
+            </div>
 
             <section aria-label='Photos'>
-                <p aria-live='polite' className='mb-5 text-[13px] text-muted'>
-                    {shown.length} {shown.length === 1 ? 'photo' : 'photos'}{filter && ` · ${filter.value}`}
-                </p>
+                {photos.length === 0 && <p className='text-center text-[13px] leading-[1.4] text-muted'>No photos up yet.</p>}
 
                 {/* keyed so a new view or filter replays the arrival animation */}
-                <ul key={`${view}-${filter?.key}-${filter?.value}`}
+                <ul key={`${view}-${by}-${value}`}
                 className={view === 'grid' ? 'columns-2 gap-[clamp(10px,1.4vw,22px)] lg:columns-3' : 'mx-auto max-w-[720px]'}>
                     {shown.map((photo, i) => (
                         <li key={photo.src} className='mb-[clamp(28px,3vw,48px)] animate-tile-in break-inside-avoid' style={{ animationDelay: `${i * 45}ms` }}>
