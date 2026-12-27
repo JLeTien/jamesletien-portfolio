@@ -29,12 +29,12 @@ const NowPlaying = ({ initial, last }) => {
         : null
 
     return (
-        <article aria-labelledby='listening-now' className='grid content-start gap-5'>
+        <article aria-labelledby='listening-now' className='grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-[clamp(16px,2vw,28px)]'>
             <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
-            className='group block w-[min(13rem,56vw)] min-[640px]:w-[clamp(11rem,15vw,14rem)]'>
-                <Cover src={track.image} sizes='(min-width: 640px) 15vw, 56vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.12)]'/>
+            className='group block w-[clamp(7.5rem,30vw,9rem)] min-[900px]:w-[clamp(9rem,11vw,11.5rem)]'>
+                <Cover src={track.image} sizes='(min-width: 900px) 12vw, 30vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.12)]'/>
             </a>
-            <div className='grid gap-3'>
+            <div className='grid gap-2.5'>
                 <p className='inline-flex items-center gap-2 text-[13px] leading-[1.4]'>
                     {now?.track
                         ? <>
@@ -44,7 +44,7 @@ const NowPlaying = ({ initial, last }) => {
                         : <span className='text-muted'>Last played <Ago time={last.played} now={clock}/></span>}
                 </p>
                 <div className='grid gap-1.5'>
-                    <h2 id='listening-now' className='text-[clamp(1.375rem,1.1rem+0.9vw,1.875rem)] leading-[1.1] font-medium tracking-[-0.025em]'>{track.name}</h2>
+                    <h2 id='listening-now' className='text-[clamp(1.25rem,1.05rem+0.6vw,1.6rem)] leading-[1.1] font-medium tracking-[-0.025em]'>{track.name}</h2>
                     <p className='text-[15px] leading-[1.4] text-muted'>
                         {names(track.artists)}{track.album && <> · {track.album}</>}
                     </p>

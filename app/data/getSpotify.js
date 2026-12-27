@@ -60,9 +60,13 @@ const shape = (item) => item && {
     artists: item.artists?.map((artist) => ({ name: artist.name, link: artist.external_urls?.spotify ?? null }))
         ?? (item.show ? [{ name: item.show.name, link: item.show.external_urls?.spotify ?? null }] : []),
     album: item.album?.name ?? null,
+    albumId: item.album?.id ?? null,
+    albumLink: item.album?.external_urls?.spotify ?? null,
+    albumArtists: item.album?.artists?.map((artist) => artist.name) ?? [],
     image: picture(item.album?.images ?? item.images),
     link: item.external_urls?.spotify ?? null,
     duration: item.duration_ms ?? null,
+    year: Number(item.album?.release_date?.slice(0, 4)) || null,  // when it came out
 }
 
 // What's playing right now, or null. `at` is when it was read, so the page can move the progress bar on from there.
@@ -85,7 +89,8 @@ export async function getRecentlyPlayed() {
     try {
         const recent = await spotify('/me/player/recently-played?limit=50')
         cacheLife('minutes')
-        return (recent?.items ?? []).map(({ track, played_at: played }) => ({ ...shape(track), id: `${track.id}-${played}`, played }))
+        // `from` is where I pressed play: a playlist, an album, an artist's page, or null for anything else (liked songs, search)
+        return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null }))
     } catch (error) {
         console.error('Could not read recently played from Spotify:', error)
         cacheLife('minutes')
@@ -100,13 +105,14 @@ export const ranges = [
     { key: 'long_term', label: 'Last year', short: '1 year' },
 ]
 
-// My ten most played songs and artists over each range: { tracks: { short_term: [...], ... }, artists: { ... } }.
+// My most played songs (50, for the decades chart; the page lists the first ten) and ten most played artists over
+// each range: { tracks: { short_term: [...], ... }, artists: { ... } }.
 export async function getTop() {
     'use cache'
     try {
-        const read = (type, range) => spotify(`/me/top/${type}?limit=10&time_range=${range}`).then((top) => top?.items ?? [])
-        const [tracks, artists] = await Promise.all(['tracks', 'artists'].map((type) =>
-            Promise.all(ranges.map(({ key }) => read(type, key)))))
+        const read = (type, range, limit) => spotify(`/me/top/${type}?limit=${limit}&time_range=${range}`).then((top) => top?.items ?? [])
+        const [tracks, artists] = await Promise.all([['tracks', 50], ['artists', 10]].map(([type, limit]) =>
+            Promise.all(ranges.map(({ key }) => read(type, key, limit)))))
         cacheLife('hours')
         return {
             tracks: Object.fromEntries(ranges.map(({ key }, i) => [key, tracks[i].map(shape)])),
@@ -154,5 +160,40 @@ export async function getPlaylists() {
         console.error('Could not read playlists from Spotify:', error)
         cacheLife('minutes')
         return { playlists: [], profile: null }
+    }
+}
+
+// How many songs I've liked each month, from the day each song in Liked Songs was saved, oldest month first:
+// { total, months: [{ month: '2025-01', n: 12 }, ...] }. Reads the whole list, 50 at a time, a few pages at once.
+export async function getLiked() {
+    'use cache'
+    try {
+        const first = await spotify('/me/tracks?limit=50')
+        const total = first?.total ?? 0
+        const items = [...(first?.items ?? [])]
+        const offsets = []
+        for (let offset = 50; offset < total; offset += 50) offsets.push(offset)
+        for (let i = 0; i < offsets.length; i += 5) {
+            const pages = await Promise.all(offsets.slice(i, i + 5).map((offset) => spotify(`/me/tracks?limit=50&offset=${offset}`)))
+            for (const page of pages) items.push(...(page?.items ?? []))
+        }
+        const counts = {}
+        for (const { added_at: added } of items) if (added) counts[added.slice(0, 7)] = (counts[added.slice(0, 7)] ?? 0) + 1
+        // every month from the first like to now, so a month with none still shows as a gap
+        const months = []
+        const start = Object.keys(counts).sort()[0]
+        if (start) {
+            const now = new Date()
+            for (let [y, m] = start.split('-').map(Number); y < now.getUTCFullYear() || (y === now.getUTCFullYear() && m <= now.getUTCMonth() + 1); m === 12 ? (y++, m = 1) : m++) {
+                const month = `${y}-${String(m).padStart(2, '0')}`
+                months.push({ month, n: counts[month] ?? 0 })
+            }
+        }
+        cacheLife('hours')
+        return { total, months }
+    } catch (error) {
+        console.error('Could not read liked songs from Spotify:', error)
+        cacheLife('minutes')
+        return { total: 0, months: [] }
     }
 }

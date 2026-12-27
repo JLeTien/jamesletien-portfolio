@@ -3,7 +3,7 @@ import PageHead from "../components/PageHead";
 import PageIntro from "../components/PageIntro";
 import Listening from "../components/Listening";
 import NowPlaying from "../components/NowPlaying";
-import { getNowPlaying, getPlaylists, getRecentlyPlayed, getTop, ranges } from "../data/getSpotify";
+import { getLiked, getNowPlaying, getPlaylists, getRecentlyPlayed, getTop, ranges } from "../data/getSpotify";
 
 type Song = Awaited<ReturnType<typeof getRecentlyPlayed>>[number];
 
@@ -14,17 +14,19 @@ async function Now({ last }: { last: Song | null }) {
 }
 
 export default async function ListeningPage() {
-  const [recent, top, { playlists, profile }] = await Promise.all([getRecentlyPlayed(), getTop(), getPlaylists()]);
+  const [recent, top, liked, { playlists, profile }] = await Promise.all([getRecentlyPlayed(), getTop(), getLiked(), getPlaylists()]);
   const last = recent[0] ?? null;
 
   return (
     <main className="min-h-screen">
-      <PageHead title="Listening">
-        <PageIntro description="What I’m playing, what I have on repeat and my playlists, live from my Spotify" />
-      </PageHead>
       <Listening
+        head={
+          <PageHead title="Listening" inline compact>
+            <PageIntro description="What I’m playing, what I have on repeat and my playlists, live from my Spotify" />
+          </PageHead>
+        }
         hero={<Suspense fallback={<NowPlaying initial={null} last={last} />}><Now last={last} /></Suspense>}
-        recent={recent} top={top} ranges={ranges} playlists={playlists} profile={profile} />
+        recent={recent} top={top} ranges={ranges} liked={liked} playlists={playlists} profile={profile} />
     </main>
   );
 }
