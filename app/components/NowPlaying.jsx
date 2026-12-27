@@ -31,8 +31,8 @@ const NowPlaying = ({ initial, last }) => {
     return (
         <article aria-labelledby='listening-now' className='grid content-start gap-5'>
             <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
-            className='group block w-[min(20rem,72vw)] min-[640px]:w-full'>
-                <Cover src={track.image} sizes='(min-width: 900px) 30vw, (min-width: 640px) 45vw, 72vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.12)]'/>
+            className='group block w-[min(13rem,56vw)] min-[640px]:w-[clamp(11rem,15vw,14rem)]'>
+                <Cover src={track.image} sizes='(min-width: 640px) 15vw, 56vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.12)]'/>
             </a>
             <div className='grid gap-3'>
                 <p className='inline-flex items-center gap-2 text-[13px] leading-[1.4]'>

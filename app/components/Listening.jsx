@@ -128,18 +128,24 @@ const Line = ({ title, sub }) => (
     </span>
 )
 
+// A list whose items fade up as they come into view. Give it a new `key` when its items change (another time range,
+// or all of them shown) so it's made afresh and the new items fade in too; otherwise they would stay hidden.
+const Revealing = ({ as: List = 'ul', className = '', children }) => {
+    const ref = useReveal()
+    return <List ref={ref} className={className}>{children}</List>
+}
+
 const none = <p className='py-2 text-[13px] leading-[1.4] text-muted'>Not enough listening yet.</p>
 
 // The last songs I played, beside what's playing: the 8 most recent at first, all 50 when asked.
 const Recent = ({ songs, now }) => {
     const [all, setAll] = useState(false)
     const shown = all ? songs : songs.slice(0, 8)
-    const ref = useReveal()
     return (
         <section aria-labelledby='listening-recent' className='min-w-0'>
             <Head id='listening-recent' title='Recently played'/>
             {/* keyed by how many show, so the reveal replays for the new rows */}
-            <ul key={shown.length} ref={ref} className='text-[13px] leading-[1.35]'>
+            <Revealing key={shown.length} className='text-[13px] leading-[1.35]'>
                 {shown.map((song) => (
                     <li key={song.id} className={`border-b border-step ${reveal}`}>
                         <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[36px_minmax(0,1fr)_auto]`}>
@@ -149,7 +155,7 @@ const Recent = ({ songs, now }) => {
                         </a>
                     </li>
                 ))}
-            </ul>
+            </Revealing>
             {songs.length > shown.length && (
                 <button type='button' onClick={() => setAll(true)}
                 className='mt-3 cursor-pointer text-[13px] leading-[1.4] text-muted transition-colors hover:text-ink'>
@@ -164,14 +170,13 @@ const Recent = ({ songs, now }) => {
 const Artists = ({ artists, ranges }) => {
     const [range, setRange] = useState(ranges[0].key)
     const shown = artists[range] ?? []
-    const ref = useReveal()
     return (
         <section aria-labelledby='listening-artists' className='min-w-0'>
             <Head id='listening-artists' title='Top artists'>
                 <Over ranges={ranges} value={range} onChange={setRange} short/>
             </Head>
             {shown.length === 0 ? none : (
-                <ol key={range} ref={ref} className='text-[13px] leading-[1.35] min-[640px]:grid min-[640px]:grid-cols-2 min-[640px]:gap-x-[clamp(16px,2.4vw,40px)] min-[900px]:block'>
+                <Revealing key={range} as='ol' className='text-[13px] leading-[1.35] min-[640px]:grid min-[640px]:grid-cols-2 min-[640px]:gap-x-[clamp(16px,2.4vw,40px)] min-[900px]:block'>
                     {shown.map((artist, i) => (
                         <li key={artist.id} className={`border-b border-step ${reveal}`}>
                             <a href={artist.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_36px_minmax(0,1fr)]`}>
@@ -181,7 +186,7 @@ const Artists = ({ artists, ranges }) => {
                             </a>
                         </li>
                     ))}
-                </ol>
+                </Revealing>
             )}
         </section>
     )
@@ -191,14 +196,13 @@ const Artists = ({ artists, ranges }) => {
 const TopSongs = ({ tracks, ranges }) => {
     const [range, setRange] = useState(ranges[0].key)
     const shown = tracks[range] ?? []
-    const ref = useReveal()
     return (
         <section aria-labelledby='listening-top' className='mt-16'>
             <Head id='listening-top' title='On repeat'>
                 <Over ranges={ranges} value={range} onChange={setRange}/>
             </Head>
             {shown.length === 0 ? none : (
-                <ol key={range} ref={ref}
+                <Revealing key={range} as='ol'
                 className='text-[13px] leading-[1.35] sm:grid sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-5 sm:gap-x-[clamp(16px,2.4vw,40px)]'>
                     {shown.map((song, i) => (
                         <li key={song.id} className={`border-b border-step ${reveal}`}>
@@ -210,7 +214,7 @@ const TopSongs = ({ tracks, ranges }) => {
                             </a>
                         </li>
                     ))}
-                </ol>
+                </Revealing>
             )}
         </section>
     )
@@ -291,7 +295,7 @@ const Listening = ({ hero, recent, top, ranges, playlists, profile }) => {
 
     return (
         <section aria-label='Listening' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-            <div className='grid items-start gap-x-[clamp(16px,2.4vw,40px)] gap-y-12 min-[640px]:grid-cols-2 min-[900px]:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)]'>
+            <div className='grid items-start gap-x-[clamp(16px,2.4vw,40px)] gap-y-12 min-[640px]:grid-cols-2 min-[900px]:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)]'>
                 {hero}
                 {recent.length > 0 && <Recent songs={recent} now={clock}/>}
                 {Object.values(top.artists).some((list) => list.length) && (
