@@ -163,8 +163,8 @@ export async function getPlaylists() {
     }
 }
 
-// How many songs I've liked each month, from the day each song in Liked Songs was saved, oldest month first:
-// { total, months: [{ month: '2025-01', n: 12 }, ...] }. Reads the whole list, 50 at a time, a few pages at once.
+// How many songs I've liked each month, from the day each song in Liked Songs was saved, oldest month first, and the
+// last 50 I liked, newest first, each with when: { total, months: [{ month: '2025-01', n: 12 }, ...], recent }. Reads the whole list, 50 at a time, a few pages at once.
 export async function getLiked() {
     'use cache'
     try {
@@ -190,10 +190,11 @@ export async function getLiked() {
             }
         }
         cacheLife('hours')
-        return { total, months }
+        const recent = items.slice(0, 50).filter((entry) => entry.track).map(({ track, added_at: liked }) => ({ ...shape(track), id: `${track.id}-liked`, liked }))
+        return { total, months, recent }
     } catch (error) {
         console.error('Could not read liked songs from Spotify:', error)
         cacheLife('minutes')
-        return { total: 0, months: [] }
+        return { total: 0, months: [], recent: [] }
     }
 }

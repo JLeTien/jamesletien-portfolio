@@ -171,32 +171,49 @@ const Revealing = ({ as: List = 'ul', className = '', children }) => {
 const sub = 'mb-1 border-b border-step pb-2 text-[12px] leading-[1.4] text-muted'
 
 const none = <p className='py-2 text-[13px] leading-[1.4] text-muted'>Not enough listening yet.</p>
-const list = 'text-[13px] leading-[1.35]'
+const listText = 'text-[13px] leading-[1.35]'
 
-// The last songs I played, all of them, in a list that fills the rest of its column and scrolls on its own; its foot
-// fades away, to show there's more below. On wide screens its height comes from the column beside it: size containment
-// means its songs add no height to the column, and flex-1 stretches it to fill what's left, so it always ends level with
-// Most played. On narrower screens it's a fixed height.
-const Recent = ({ songs, now }) => (
-    <section aria-labelledby='listening-recent' className='flex min-h-0 min-w-0 flex-col min-[900px]:flex-1'>
-        <Head id='listening-recent' title='Recently played' n={songs.length}/>
-        <div tabIndex={0} aria-label='Recently played, scrolls' data-own-scroll
-        className='h-[22rem] overflow-y-auto overscroll-y-contain outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-blue-600
-        [mask-image:linear-gradient(to_bottom,black_calc(100%-4rem),transparent)] min-[900px]:h-auto min-[900px]:flex-1 min-[900px]:[contain:size] [&::-webkit-scrollbar]:hidden'>
-            <Revealing className={`${list} pb-12`}>
-                {songs.map((song) => (
-                    <li key={song.id} className={`border-b border-step ${reveal}`}>
-                        <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[32px_minmax(0,1fr)_auto]`}>
-                            <Cover src={song.image} sizes='32px' lift={false}/>
-                            <Line title={song.name} sub={names(song.artists)}/>
-                            <span className='text-[12px] text-muted'><Ago time={song.played} now={now}/></span>
-                        </a>
-                    </li>
-                ))}
-            </Revealing>
-        </div>
-    </section>
-)
+// The last songs I played, or the last I liked (a switch at the top), all of them, in a list that fills the rest of
+// its column and scrolls on its own; its foot fades away, to show there's more below. On wide screens its height comes
+// from the column beside it: size containment means its songs add no height to the column, and flex-1 stretches it
+// to fill what's left, so it always ends level with Most played. On narrower screens it's a fixed height.
+const Recent = ({ songs, liked, now }) => {
+    const [showing, setShowing] = useState('played')
+    const list = showing === 'liked' && liked.length > 0 ? liked : songs
+    const kinds = [['played', 'Played'], ...(liked.length > 0 ? [['liked', 'Liked']] : [])]
+    return (
+        <section aria-labelledby='listening-recent' className='flex min-h-0 min-w-0 flex-col min-[900px]:flex-1'>
+            <Head id='listening-recent' title={showing === 'liked' ? 'Recently liked' : 'Recently played'} n={list.length}>
+                {kinds.length > 1 && (
+                    <div role='group' aria-label='Show' className='flex items-baseline gap-x-3.5 text-[12px] leading-[1.4]'>
+                        {kinds.map(([kind, label]) => (
+                            <button key={kind} type='button' aria-pressed={showing === kind} onClick={() => setShowing(kind)}
+                            className={`cursor-pointer rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                            ${showing === kind ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[5px]' : 'text-muted hover:text-ink'}`}>
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </Head>
+            <div tabIndex={0} aria-label={`${showing === 'liked' ? 'Recently liked' : 'Recently played'}, scrolls`} data-own-scroll
+            className='h-[22rem] overflow-y-auto overscroll-y-contain outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-blue-600
+            [mask-image:linear-gradient(to_bottom,black_calc(100%-4rem),transparent)] min-[900px]:h-auto min-[900px]:flex-1 min-[900px]:[contain:size] [&::-webkit-scrollbar]:hidden'>
+                <Revealing key={showing} className={`${listText} pb-12`}>
+                    {list.map((song) => (
+                        <li key={song.id} className={`border-b border-step ${reveal}`}>
+                            <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[32px_minmax(0,1fr)_auto]`}>
+                                <Cover src={song.image} sizes='32px' lift={false}/>
+                                <Line title={song.name} sub={names(song.artists)}/>
+                                <span className='text-[12px] text-muted'><Ago time={song.liked ?? song.played} now={now}/></span>
+                            </a>
+                        </li>
+                    ))}
+                </Revealing>
+            </div>
+        </section>
+    )
+}
 
 // The heading over a list, saying what its arrows compare with.
 const Sub = ({ id, title, than }) => (
@@ -210,7 +227,7 @@ const TopSongs = ({ songs, range, shown, was, than }) => (
     <section aria-labelledby='listening-top' className='min-w-0'>
         <Sub id='listening-top' title='Songs' than={than}/>
         {songs.length === 0 ? none : (
-            <Revealing key={`${range}-${shown}`} as='ol' className={list}>
+            <Revealing key={`${range}-${shown}`} as='ol' className={listText}>
                 {songs.slice(0, shown).map((song, i) => (
                     <li key={song.id} className={`border-b border-step ${reveal}`}>
                         <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_32px_minmax(0,1fr)_auto] pr-1`}>
@@ -231,7 +248,7 @@ const Artists = ({ artists, range, shown, was, than }) => (
     <section aria-labelledby='listening-artists' className='min-w-0'>
         <Sub id='listening-artists' title='Artists' than={than}/>
         {artists.length === 0 ? none : (
-            <Revealing key={`${range}-${shown}`} as='ol' className={list}>
+            <Revealing key={`${range}-${shown}`} as='ol' className={listText}>
                 {artists.slice(0, shown).map((artist, i) => (
                     <li key={artist.id} className={`border-b border-step ${reveal}`}>
                         {/* as tall as a song's row, which has two lines */}
@@ -505,7 +522,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                         {/* on the left, what I'm listening to now and lately */}
                         <div className='flex min-w-0 flex-col gap-5'>
                             {hero}
-                            {recent.length > 0 && <Recent songs={recent} now={clock}/>}
+                            {recent.length > 0 && <Recent songs={recent} liked={liked.recent ?? []} now={clock}/>}
                         </div>
 
                         {/* on the right, what I play most, over the range chosen at its top */}
