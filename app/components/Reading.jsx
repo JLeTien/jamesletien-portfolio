@@ -78,9 +78,9 @@ const turn = 'duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:dura
 // and its slot widens so the cover slides out from between its neighbours.
 // `size` is the book's real [height, width, thickness] in mm and `mm` is pixels per mm on this shelf.
 // Thin spines get a smaller title, and room for the author only once they're wide enough; the title wins when space is short.
-// Clicking it (or Enter or Space once it's focused) opens its details. `gap` is the space before it.
+// Clicking it (or Enter or Space once it's focused) opens its details.
 // `open` turns it to face you for good (the expanded shelf), and `delay` staggers that turn along the shelf.
-const ShelfBook = ({ book, mm, scale, gap = 0, open = false, delay, onOpen }) => {
+const ShelfBook = ({ book, mm, scale, open = false, delay, onOpen }) => {
     const { title, author, cover, width, height, spine, spineText, tbr, read } = book
     const [bookHeight, coverWidth, depth] = measure(book, mm, scale)
     const titleSize = Math.min(12, Math.floor(depth * 0.62))
@@ -91,7 +91,7 @@ const ShelfBook = ({ book, mm, scale, gap = 0, open = false, delay, onOpen }) =>
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(book) } }}
         className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width,height] ${turn}
         ${open ? 'w-[var(--w)] focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground' : 'w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]'}`}
-        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight, marginLeft: gap, transitionDelay: delay }}>
+        style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight, transitionDelay: delay }}>
             <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-[transform,width] ${turn}
             ${open ? '[transform:translateX(0)_rotateY(0deg)]' : `[transform:translateX(calc(var(--d)/2))_rotateY(90deg)]
             group-hover:[transform:translateX(0)_rotateY(0deg)] group-focus-visible:[transform:translateX(0)_rotateY(0deg)]`}`}
@@ -112,8 +112,8 @@ const ShelfBook = ({ book, mm, scale, gap = 0, open = false, delay, onOpen }) =>
     )
 }
 
-// Books stand upright but aren't lined up perfectly: the gaps between them vary, repeating along the shelf.
-const gaps = [0, 3, 1, 6, 2, 1, 11, 2, 4, 1, 8, 3]
+// Books stand upright, evenly spaced: `gap` pixels between each one (Tailwind's gap-1).
+const gap = 4
 
 // Expanded, every book faces you, covers side by side in one line. The books shrink so the whole line fits
 // the shelf's width, but never below `smallest` of their size: past that (on a phone) the shelf scrolls sideways.
@@ -131,12 +131,12 @@ const Shelf = ({ books, expanded, turning, onOpen }) => {
         observer.observe(ref.current)
         return () => observer.disconnect()
     }, [])
-    const spacing = books.reduce((sum, _, i) => sum + (i ? gaps[i % gaps.length] : 0), 0)
+    const spacing = gap * Math.max(0, books.length - 1)
     const covers = books.reduce((sum, book) => sum + measure(book, mm)[1], 0)
     const scale = expanded && room && covers ? Math.min(1, Math.max(smallest, (room - spacing - books.length) / covers)) : 1  // a pixel spare per book, for rounding
     return (
-        <ul ref={ref} className='flex items-end overflow-x-auto border-b border-step pt-2 pb-px'>
-            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} scale={scale} gap={i ? gaps[i % gaps.length] : 0}
+        <ul ref={ref} className='flex items-end gap-1 overflow-x-auto border-b border-step pt-2 pb-px'>
+            {books.map((book, i) => <ShelfBook key={i} book={book} mm={mm} scale={scale}
             open={expanded} delay={turning ? `${i * stagger}ms` : undefined} onOpen={onOpen}/>)}
         </ul>
     )
