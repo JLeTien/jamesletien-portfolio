@@ -54,6 +54,25 @@
   }
 }
 
+/* A page in parts (Listening): on wide screens, when scrolling stops near the start of a part marked data-snap
+   (or the footer at the end), the window settles on it. The page turns this on by giving <html> the `snap-parts`
+   class while it's on screen, and takes it off when you leave. (Keying it on the parts being in the document
+   wouldn't do: Next keeps a page you've left in the document, hidden, so it would snap every other page too,
+   onto its footer.) `proximity`, not `mandatory`: a part taller than the window would otherwise pull the
+   window back to its end and you couldn't scroll on past it. The 60px is the sticky navbar's height. */
+@media (min-width: 900px) {
+  html.snap-parts {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 60px;
+  }
+  html.snap-parts [data-snap] {
+    scroll-snap-align: start;
+  }
+  html.snap-parts footer {
+    scroll-snap-align: end;
+  }
+}
+
 /* A paperback spine on the Reading shelf: flat colour, a little unevenly faded, with a fine paper grain
    and a crease down each edge where it bends when the book is opened. The grain and fading are generated noise.
    The spine must be positioned (it is: absolute) so the grain and creases cover it. */
