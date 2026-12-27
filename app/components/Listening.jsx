@@ -131,8 +131,8 @@ const Line = ({ title, sub }) => (
 )
 const Rank = ({ n }) => <span className='text-right text-[12px] text-muted tabular-nums'>{n}</span>
 
-// A list whose items fade up as they come into view. Give it a new `key` when its items change (another time range)
-// so it's made afresh and the new items fade in too; otherwise they would stay hidden.
+// A list whose items fade up as they come into view. Give it a new `key` when its items change (another time range,
+// or more of them) so it's made afresh and the new items fade in too; otherwise they would stay hidden.
 const Revealing = ({ as: List = 'ul', className = '', children }) => {
     const ref = useReveal()
     return <List ref={ref} className={className}>{children}</List>
@@ -168,13 +168,13 @@ const Recent = ({ songs, now }) => (
     </section>
 )
 
-// My five most played songs over the chosen range.
-const TopSongs = ({ songs, range }) => (
+// My most played songs over the chosen range, the first `shown` of them.
+const TopSongs = ({ songs, range, shown }) => (
     <section aria-labelledby='listening-top' className='min-w-0'>
         <h3 id='listening-top' className={sub}>Songs</h3>
         {songs.length === 0 ? none : (
-            <Revealing key={range} as='ol' className={list}>
-                {songs.slice(0, 5).map((song, i) => (
+            <Revealing key={`${range}-${shown}`} as='ol' className={list}>
+                {songs.slice(0, shown).map((song, i) => (
                     <li key={song.id} className={`border-b border-step ${reveal}`}>
                         <a href={song.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_32px_minmax(0,1fr)]`}>
                             <Rank n={i + 1}/>
@@ -188,13 +188,13 @@ const TopSongs = ({ songs, range }) => (
     </section>
 )
 
-// My five most played artists over the chosen range.
-const Artists = ({ artists, range }) => (
+// My most played artists over the chosen range, the first `shown` of them.
+const Artists = ({ artists, range, shown }) => (
     <section aria-labelledby='listening-artists' className='min-w-0'>
         <h3 id='listening-artists' className={sub}>Artists</h3>
         {artists.length === 0 ? none : (
-            <Revealing key={range} as='ol' className={list}>
-                {artists.slice(0, 5).map((artist, i) => (
+            <Revealing key={`${range}-${shown}`} as='ol' className={list}>
+                {artists.slice(0, shown).map((artist, i) => (
                     <li key={artist.id} className={`border-b border-step ${reveal}`}>
                         {/* as tall as a song's row, which has two lines */}
                         <a href={artist.link} target='_blank' rel='noreferrer' className={`${compactRow} grid-cols-[1.1rem_32px_minmax(0,1fr)]`}>
@@ -208,6 +208,33 @@ const Artists = ({ artists, range }) => (
         )}
     </section>
 )
+
+// How many songs and artists fit in the box `ref` (on wide screens, where it stretches to fill its column): as many
+// whole rows as there's room for, from `least` to `most`. Its least height is set to fit `least` of them.
+const useRows = (ref, least = 5, most = 10) => {
+    const [rows, setRows] = useState(least)
+    useEffect(() => {
+        const box = ref.current
+        if (!box) return
+        const wide = window.matchMedia('(min-width: 900px)')
+        const measure = () => {
+            const list = box.querySelector('ol')
+            const row = list?.firstElementChild
+            if (!wide.matches || !row) { box.style.minHeight = ''; return setRows(least) }
+            // in the window's px, so the site's zoom on wide screens cancels out
+            const zoom = Number(getComputedStyle(document.documentElement).zoom) || 1
+            const top = list.getBoundingClientRect().top - box.getBoundingClientRect().top
+            const height = row.getBoundingClientRect().height
+            box.style.minHeight = `${(top + least * height) / zoom}px`
+            setRows(Math.max(least, Math.min(most, Math.floor((box.getBoundingClientRect().height - top + 1) / height))))
+        }
+        const resize = new ResizeObserver(measure)
+        resize.observe(box)
+        wide.addEventListener('change', measure)
+        return () => { resize.disconnect(); wide.removeEventListener('change', measure) }
+    }, [ref, least, most])
+    return rows
+}
 
 // My most played albums over the chosen range. Spotify has no list of top albums, so these are the albums with the
 // most of my top 50 songs on them (the higher a song ranks, the more it counts), at most six.
@@ -404,6 +431,8 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile }) => {
     const clock = useNow()
     const [range, setRange] = useState(ranges[0].key)
+    const fit = useRef(null)
+    const shown = useRows(fit)  // as many of my top songs and artists as fit
 
     // The window holds on the dashboard and moves on to Discover only on a determined scroll (see useSectionLock.js).
     // Next keeps a page you've left hidden in the background; that stops the hook's listeners, so other pages scroll as usual.
@@ -445,14 +474,15 @@ const Listening = ({ head, hero, recent, top, ranges, liked, playlists, profile 
                                 <Head id='listening-most' title='Most played'>
                                     <Over ranges={ranges} value={range} onChange={setRange}/>
                                 </Head>
-                                <div className='mt-3 grid gap-x-[clamp(16px,2.4vw,32px)] gap-y-8 min-[640px]:grid-cols-2'>
-                                    <TopSongs songs={songs} range={range} />
-                                    <Artists artists={artists} range={range} />
+                                {/* on wide screens the lists take any room to spare (size containment: their rows add no height,
+                                    so the column's height comes from the one beside it), showing as many rows as fit */}
+                                <div ref={fit} className='mt-3 grid gap-x-[clamp(16px,2.4vw,32px)] gap-y-8 min-[640px]:grid-cols-2 min-[900px]:min-h-[15.5rem] min-[900px]:flex-1 min-[900px]:overflow-hidden min-[900px]:[contain:size]'>
+                                    <TopSongs songs={songs} range={range} shown={shown}/>
+                                    <Artists artists={artists} range={range} shown={shown}/>
                                 </div>
                                 <div className='mt-4'><Albums songs={songs} range={range}/></div>
-                                {/* any room to spare goes here, so the figures sit at the foot of the column, under a hairline */}
-                                <div aria-hidden='true' className='min-h-[clamp(12px,1vw,18px)] flex-1'/>
-                                <div className='border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
+                                {/* the figures at the foot of the column, under a hairline */}
+                                <div className='mt-[clamp(12px,1vw,18px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
                                     <Insights recent={recent} top={top} liked={liked}/>
                                 </div>
                             </section>
