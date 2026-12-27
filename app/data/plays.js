@@ -117,3 +117,69 @@ export async function getPlayHistory() {
 // The plays kept under the first way of keeping them, before there was more to each; cleared once, when the new way
 // starts, since Spotify's last 50 (which the new way keeps straight away) still hold them all.
 export const clearOldKeys = () => keeping ? redis([['DEL', 'plays', 'plays:n', 'plays:ms', 'plays:since']]) : []
+
+// ---- Standing in for Spotify -----------------------------------------------------------------------------------
+// When Spotify can't be reached and nothing read from it was saved yet, the page still has the plays kept here: my
+// last plays, and my most played songs and artists over each range, counted from them. They're shaped as
+// getSpotify.js shapes what Spotify gives; what isn't kept (an artist's photo, a song's year) is left empty.
+
+const link = (kind, id) => (id && /^[A-Za-z0-9]{22}$/.test(id) ? `https://open.spotify.com/${kind}/${id}` : null)
+const asSong = (play) => ({
+    id: `${play.id}-${play.t}`,
+    name: play.name,
+    artists: play.artists.map((artist) => ({ id: artist.id, name: artist.name, link: link('artist', artist.id) })),
+    album: play.album?.name ?? null,
+    albumId: play.album?.id ?? null,
+    albumLink: link('album', play.album?.id),
+    albumArtists: [],
+    image: play.image ?? null,
+    link: link('track', play.id),
+    duration: play.length || null,
+    year: null,
+    played: play.t,
+    from: play.from ?? null,
+    fromUri: play.list ?? null,
+})
+
+// The plays kept that started in the last `days` days (all of them, without), newest first, at most `most`.
+const keptPlays = async (days, most) => {
+    const from = days ? Date.now() - days * 86400000 : '-inf'
+    const [members] = await redis([['ZREVRANGEBYSCORE', key('plays'), '+inf', from, 'LIMIT', 0, most]])
+    if (!members?.length) return []
+    const [plays] = await redis([['HMGET', key('play'), ...members]])
+    return plays.filter(Boolean).map((json) => JSON.parse(json))
+}
+
+// My last 50 plays, newest first, as getRecentlyPlayed gives them; empty when none are kept.
+export async function keptRecent() {
+    if (!keeping) return []
+    return (await keptPlays(0, 50)).map(asSong)
+}
+
+// How far back each of Spotify's ranges reaches, in days.
+const reach = { short_term: 28, medium_term: 182, long_term: 365 }
+
+// My most played songs and artists over each range, counted from the plays kept, as getTop gives them; null when
+// none are kept. Ties go to the one played most lately.
+export async function keptTop() {
+    if (!keeping) return null
+    const tracks = {}, artists = {}
+    for (const [range, days] of Object.entries(reach)) {
+        const plays = await keptPlays(days, 20000)
+        const songs = new Map(), people = new Map()
+        for (const play of plays) {
+            const song = songs.get(play.id) ?? { play, n: 0 }
+            song.n++
+            songs.set(play.id, song)
+            for (const artist of play.artists) {
+                const one = people.get(artist.id) ?? { artist, n: 0 }
+                one.n++
+                people.set(artist.id, one)
+            }
+        }
+        const most = (map) => [...map.values()].sort((a, b) => b.n - a.n).slice(0, 50)
+        tracks[range] = most(songs).map(({ play }) => ({ ...asSong(play), id: play.id }))
+        artists[range] = most(people).map(({ artist }) => ({ id: artist.id, name: artist.name, image: null, link: link('artist', artist.id) }))
+    }
+    return Object.values(tracks).some((list) => list.length) ? { tracks, artists } : null
+}

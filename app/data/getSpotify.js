@@ -1,6 +1,6 @@
 import { cacheLife } from 'next/cache'
 import { decode } from './getFilms'
-import { keepPlays } from './plays'
+import { keepPlays, keptRecent, keptTop } from './plays'
 import { keeping, redis } from './redis'
 
 // What I'm listening to, straight from my Spotify account through the Spotify Web API.
@@ -131,7 +131,8 @@ const perPlaylist = 100
 
 // ---- What's read ---------------------------------------------------------------------------------------------
 // Each reads afresh from Spotify and throws if it can't. `fresh` is how long what's read is shown before it's read
-// again, and `empty` is what the page gets when there's nothing.
+// again, `standIn` (if any) makes something like it from the plays kept (plays.js) for when Spotify can't be reached
+// and nothing was saved, and `empty` is what the page gets when there's nothing at all.
 
 const reads = {
     // The last 50 songs played, newest first, each with when it was played. Spotify keeps no more than that.
@@ -140,6 +141,7 @@ const reads = {
     recent: {
         fresh: 2 * 60 * 1000,
         empty: [],
+        standIn: keptRecent,
         read: async () => {
             const recent = await spotify('/me/player/recently-played?limit=50')
             return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null, fromUri: context?.uri ?? null }))
@@ -151,6 +153,7 @@ const reads = {
     top: {
         fresh: 3 * 60 * 60 * 1000,
         empty: { tracks: {}, artists: {} },
+        standIn: keptTop,
         read: async () => {
             const read = (type, range, limit) => spotify(`/me/top/${type}?limit=${limit}&time_range=${range}`).then((top) => top?.items ?? [])
             const [tracks, artists] = await Promise.all([['tracks', 50], ['artists', 50]].map(([type, limit]) =>
@@ -239,7 +242,8 @@ export async function refresh(name) {
 }
 
 // What's saved, read afresh first if it's grown old and Spotify can be asked (by one server at a time: the others
-// show what's saved meanwhile). `ok` is false when there was nothing to show.
+// show what's saved meanwhile). Failing those, what the plays kept can stand in with. `ok` is false when what's shown
+// isn't from Spotify, so it's tried again soon.
 async function saved(name) {
     const { empty, fresh } = reads[name]
     let stored = null
@@ -260,7 +264,14 @@ async function saved(name) {
     } catch (error) {
         console.error(`Could not read ${name} from Spotify:`, error.message)
     }
-    return stored ? { data: stored.data, ok: true } : { data: empty, ok: false }
+    if (stored) return { data: stored.data, ok: true }
+    try {
+        const stand = await reads[name].standIn?.()
+        if (stand && (!Array.isArray(stand) || stand.length)) return { data: stand, ok: false }
+    } catch (error) {
+        console.error(`Could not make up ${name} from the plays kept:`, error.message)
+    }
+    return { data: empty, ok: false }
 }
 
 // ---- For the page --------------------------------------------------------------------------------------------
