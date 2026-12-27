@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import Ticket from './Ticket'
 
 // Opening waits a beat for the bookmarks to appear; closing starts straight away.
 const turn = 'transition-transform duration-[700ms] ease-in-out group-hover:delay-200 motion-reduce:transition-none'
@@ -37,7 +38,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 const ObjectTile = ({ tile, index }) => {
     // the first few tiles are on screen as the page opens, so their pictures load straight away
     const loading = index < 3 ? 'eager' : undefined
-    const { href, image, hoverImage, tucked, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, ticket, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -51,6 +52,13 @@ const ObjectTile = ({ tile, index }) => {
                         {tucked &&
                             <Image src={tucked} alt='' width={1200} height={756} sizes='(min-width: 900px) 25vw, 50vw'
                             className='absolute top-[6%] left-[8%] h-auto w-[84%] transition-transform duration-[375ms] ease-out group-hover:-translate-y-[65%] motion-reduce:transition-none'/>}
+
+                        {/* a cinema ticket tucked behind a poster pops up out of its top on hover, tipped a little to the left,
+                            its foot still tucked in; its shadow only shows once it's out. Phones' tiles sit closer, so there it's smaller and rises less. */}
+                        {ticket &&
+                            <span className='absolute top-[3%] left-[5%] block w-[90%] origin-bottom-left transition-[transform,filter] duration-[450ms] ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none group-hover:drop-shadow-[0_6px_14px_rgb(0_0_0/0.16)] group-hover:[transform:translateY(-100%)_rotate(-5deg)] max-[899px]:w-[80%] max-[899px]:group-hover:[transform:translateY(-78%)_rotate(-5deg)]'>
+                                <Ticket {...ticket}/>
+                            </span>}
 
                         {/* a record hidden in its sleeve slides half out on hover and spins at 33⅓ rpm while it's out */}
                         {record &&
