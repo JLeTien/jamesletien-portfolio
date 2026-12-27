@@ -4,6 +4,22 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Ago, Cover, Embed, length, names, useNow } from './Listening'
 
+// A record: black vinyl with fine grooves, the cover as its label and a hole in the middle; it turns while
+// `spinning`. The light on it stays put while it turns, as a real one's would.
+const Record = ({ image, spinning }) => (
+    <span className='relative block size-full rounded-full shadow-[0_8px_24px_rgb(0_0_0/0.4)]'>
+        <span className={`absolute inset-0 rounded-full [animation:spin_3.6s_linear_infinite] motion-reduce:[animation:none] ${spinning ? '' : '[animation-play-state:paused]'}`}
+        style={{ background: 'repeating-radial-gradient(circle, #121212 0 1.2px, #1d1d1d 1.2px 2.6px)' }}>
+            <span className='absolute inset-[32%] overflow-hidden rounded-full bg-step'>
+                {image && <Image src={image} alt='' width={120} height={120} sizes='60px' className='size-full object-cover'/>}
+            </span>
+            <span className='absolute top-1/2 left-1/2 size-[5%] -translate-1/2 rounded-full bg-[#0b0b0b]'/>
+        </span>
+        <span className='pointer-events-none absolute inset-0 rounded-full'
+        style={{ background: 'conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.13) 14%, transparent 22% 55%, rgb(255 255 255 / 0.09) 62%, transparent 70%)' }}/>
+    </span>
+)
+
 // What I'm playing right now, as a card: its cover and the song, with how far through it is; when nothing is, the last
 // song I played.
 // It asks the site again every 30 seconds while the page is open (and on screen), so it follows along as songs change.
@@ -40,10 +56,17 @@ const NowPlaying = ({ initial, last }) => {
             )}
             <span aria-hidden='true' className='absolute inset-0 -z-10 bg-black/45'/>
             <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[clamp(16px,2vw,24px)] p-[clamp(12px,1.3vw,18px)]'>
-                <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
-                className='group block w-[clamp(8.5rem,34vw,11rem)] min-[900px]:w-[clamp(10.5rem,14vw,15rem)]'>
-                    <Cover src={track.image} sizes='(min-width: 900px) 15vw, 34vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.35)]'/>
-                </a>
+                {/* the cover, with its record behind it: out further and turning while it plays, tucked back when it stops */}
+                <div className='relative w-[calc(var(--c)*1.5)] [--c:clamp(7rem,28vw,9rem)] min-[900px]:[--c:clamp(10.5rem,14vw,15rem)]'>
+                    <span aria-hidden='true' className={`absolute top-[4%] left-0 size-[calc(var(--c)*0.92)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
+                    motion-reduce:transition-none ${now?.playing ? 'translate-x-[calc(var(--c)*0.56)]' : 'translate-x-[calc(var(--c)*0.4)]'}`}>
+                        <Record image={track.image} spinning={!!now?.playing}/>
+                    </span>
+                    <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
+                    className='group relative block w-[var(--c)]'>
+                        <Cover src={track.image} sizes='(min-width: 900px) 15vw, 28vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.35)]'/>
+                    </a>
+                </div>
                 <div className='grid min-w-0 gap-2'>
                     <p className='inline-flex items-center gap-2 text-[12px] leading-[1.4] text-white/75'>
                         {now?.track
