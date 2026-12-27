@@ -31,7 +31,8 @@ const onTheGo = books.filter((book) => !book.tbr && !book.read)
 // Add a cut-out photo (transparent PNG) to /public and set `image` to its path.
 // Set `hoverImage` to fade to a second photo of the object on hover,
 // `tucked` to a card hidden behind the object that slides up out of it, `ticket` to a cinema ticket that pops up
-// out of a poster (see Ticket.jsx for what it shows),
+// out of a poster (see Ticket.jsx for what it shows), `snacks` to a drink and a bucket of popcorn that slide out either
+// side of it (Snacks.jsx),
 // or `record` to a vinyl hidden in its sleeve that slides half out and spins.
 // `spread` is a list of book covers stacked behind the object that fan out to its right on hover.
 // Set `shake` to rattle the object on hover, like shaking a blind box to guess what's inside.

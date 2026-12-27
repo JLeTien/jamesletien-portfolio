@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import Ticket from './Ticket'
+import { Drink, Popcorn } from './Snacks'
 
 // Opening waits a beat for the bookmarks to appear; closing starts straight away.
 const turn = 'transition-transform duration-[700ms] ease-in-out group-hover:delay-200 motion-reduce:transition-none'
@@ -38,7 +39,7 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 const ObjectTile = ({ tile, index }) => {
     // the first few tiles are on screen as the page opens, so their pictures load straight away
     const loading = index < 3 ? 'eager' : undefined
-    const { href, image, hoverImage, tucked, ticket, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, ticket, snacks, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
@@ -59,6 +60,19 @@ const ObjectTile = ({ tile, index }) => {
                             <span className='absolute top-[3%] left-[5%] block w-[90%] origin-bottom-left transition-[transform,filter] duration-[450ms] ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none group-hover:drop-shadow-[0_6px_14px_rgb(0_0_0/0.16)] group-hover:[transform:translateY(-100%)_rotate(-5deg)] max-[899px]:w-[80%] max-[899px]:group-hover:[transform:translateY(-78%)_rotate(-5deg)]'>
                                 <Ticket {...ticket}/>
                             </span>}
+
+                        {/* cinema snacks tucked behind a poster slide out either side on hover, leaning out a little: a drink
+                            to the left and a bucket of popcorn to the right, the popcorn a beat behind. Like the ticket's, their
+                            shadows only show once they're out. On phones the tile sits against the screen's left edge, so there
+                            the drink only peeks out. */}
+                        {snacks && <>
+                            <span className='absolute bottom-[2%] left-[6%] -z-10 block w-[46%] origin-bottom transition-transform duration-[450ms] ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none group-hover:[transform:translateX(-82%)_rotate(-7deg)] max-[899px]:group-hover:[transform:translateX(-28%)_rotate(-7deg)]'>
+                                <Drink className='block h-auto w-full transition-[filter] duration-[450ms] group-hover:drop-shadow-[0_6px_10px_rgb(0_0_0/0.12)]'/>
+                            </span>
+                            <span className='absolute right-[4%] bottom-[2%] -z-10 block w-[62%] origin-bottom transition-transform delay-[60ms] duration-[450ms] ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none group-hover:[transform:translateX(76%)_rotate(7deg)]'>
+                                <Popcorn className='block h-auto w-full transition-[filter] duration-[450ms] group-hover:drop-shadow-[0_6px_10px_rgb(0_0_0/0.12)]'/>
+                            </span>
+                        </>}
 
                         {/* a record hidden in its sleeve slides half out on hover and spins at 33⅓ rpm while it's out */}
                         {record &&

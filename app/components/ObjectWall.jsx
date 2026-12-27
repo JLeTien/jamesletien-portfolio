@@ -3,11 +3,13 @@ import { getFilms } from '@/app/data/getFilms'
 import Stars from './Stars'
 import ObjectTile from './ObjectTile'
 
-// The films tile is the poster of my latest Letterboxd watch, with its cinema ticket popping up from behind on hover.
+// The films tile is the poster of my latest Letterboxd watch, with its cinema ticket popping up from behind on hover,
+// and a drink and a bucket of popcorn sliding out either side.
 // It comes from the feed, so it changes whenever I log a film; with nothing logged there's no tile.
 const filmsTile = ([latest]) => latest && {
     href: '/films', image: latest.poster, ratio: 1.5,
     ticket: { title: latest.title, year: latest.year, watched: latest.watched, rating: latest.rating, liked: latest.liked, rewatch: latest.rewatch },
+    snacks: true,
     width: 0.38, column: 2, object: latest.title,
     detail: <>{latest.year}{latest.rating != null && <>, <Stars rating={latest.rating} className='align-[-0.15em]'/></>}</>,
     section: 'Films', note: 'latest watch', mobile: { width: 0.46, align: 'left' },
