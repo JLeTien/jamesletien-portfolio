@@ -1,11 +1,11 @@
 import { cacheLife } from 'next/cache'
-import { createClient } from 'redis'
+import { keeping, redis } from './redis'
 
 // Every song I play, kept from the day this started, since Spotify itself only remembers my last 50 (and lists a song
 // only once it has played for about 30 seconds). A job asks Spotify for those every half hour (see
-// app/api/spotify/record and .github/workflows/record-plays.yml) and saves any new ones here, in the Redis database
-// added to the project from Vercel's Storage tab, found through the REDIS_URL environment variable Vercel adds for it
-// (KV_URL works too). Without one, nothing is kept and the page counts from the last 50 plays alone.
+// app/api/spotify/record and .github/workflows/record-plays.yml), as does the Listening page whenever it reads them
+// afresh (getSpotify.js), and any new ones are saved here, in Redis (redis.js). Without it, nothing is kept and the
+// page counts from the last 50 plays alone.
 //
 // Time listened: Spotify says when each song started and how long it is, not how long I listened. So a song counts
 // until the next one started, at most its full length (a skip counts for the seconds it played, a pause for no more
@@ -24,24 +24,8 @@ import { createClient } from 'redis'
 //   since          when the first play kept started
 //   last           the newest play kept, and the time counted for it, for correcting when the next comes
 
-const address = process.env.REDIS_URL ?? process.env.KV_URL
-export const keeping = Boolean(address)
+export { keeping }
 const key = (name) => `listening:${name}`
-
-// One connection, opened the first time it's needed and reused while the server stays up (it reconnects by itself
-// if dropped). If it can't open, the next call tries again.
-let connection
-const connect = () => connection ??= createClient({ url: address, socket: { connectTimeout: 5000 } })
-    .on('error', (error) => console.error('The database:', error.message))
-    .connect()
-    .catch((error) => { connection = undefined; throw error })
-
-// Send Redis commands together (they go down the connection in one go); returns each one's result.
-const redis = async (commands) => {
-    if (commands.length === 0) return []
-    const client = await connect()
-    return Promise.all(commands.map((command) => client.sendCommand(command.map(String))))
-}
 
 const timeZone = 'Australia/Brisbane'
 // The date a play falls on in my time zone, as YYYY-MM-DD, and its hour of the day.

@@ -1,44 +1,94 @@
 import { cacheLife } from 'next/cache'
 import { decode } from './getFilms'
+import { keepPlays } from './plays'
+import { keeping, redis } from './redis'
 
-// What I'm listening to, straight from my Spotify account through the Spotify Web API, so nothing is copied into the site.
+// What I'm listening to, straight from my Spotify account through the Spotify Web API.
 // It's set up with three environment variables (on Vercel, and in .env.local on your computer):
 //   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET   from the app in the Spotify Developer Dashboard
 //   SPOTIFY_REFRESH_TOKEN                      my long-lived sign-in; get it once at /api/spotify/connect under `npm run dev`
+//   SPOTIFY_API_URL, SPOTIFY_ACCOUNTS_URL      optional, only to point at a stand-in Spotify when testing
 // Every function returns something empty rather than failing, so the page still loads when Spotify can't be reached.
-const api = 'https://api.spotify.com/v1'
+//
+// Spotify limits how often an app may ask, and once it's asked too often it turns every request away for as long as
+// a day. So what's read is saved in Redis (redis.js) and shared by every server: the page shows what's saved, and
+// only when that's grown old does one server read it afresh, while the rest keep showing what's saved. When Spotify
+// says to wait, nothing asks it again until then. Without Redis (as on a computer with no REDIS_URL), it's read
+// straight from Spotify each time the page is built.
+const api = process.env.SPOTIFY_API_URL || 'https://api.spotify.com/v1'
+const accounts = process.env.SPOTIFY_ACCOUNTS_URL || 'https://accounts.spotify.com'
+const key = (name) => `listening:spotify:${name}`
 
-// A short-lived access token (Spotify's last an hour), swapped for the refresh token and reused for 50 minutes.
+// ---- Asking Spotify ------------------------------------------------------------------------------------------
+
+// When Spotify said to stop asking until: kept here for this server, and in Redis for every server.
+let blockedUntil = 0
+
+// Whether Spotify has asked to be left alone for now.
+async function blocked() {
+    if (Date.now() < blockedUntil) return true
+    if (keeping) {
+        try {
+            const [until] = await redis([['GET', key('blocked')]])
+            blockedUntil = Number(until) || 0
+        } catch (error) {
+            console.error('Could not check whether Spotify asked to wait:', error.message)
+        }
+    }
+    return Date.now() < blockedUntil
+}
+
+// When Spotify answers 429 (too many requests), it says in Retry-After how many seconds to wait.
+async function block(response) {
+    const seconds = Number(response.headers.get('retry-after')) || 60
+    blockedUntil = Date.now() + seconds * 1000
+    console.error(`Spotify asked to wait ${Math.round(seconds / 60)} minutes`)
+    if (keeping) await redis([['SET', key('blocked'), blockedUntil, 'PX', seconds * 1000]]).catch(() => {})
+}
+
+// When the page can expect to read Spotify again, or 0 if it can now.
+export const spotifyBlockedUntil = async () => (await blocked()) ? blockedUntil : 0
+
+// A short-lived access token (Spotify's last an hour), swapped for the refresh token and reused for 50 minutes,
+// by this server and, through Redis, every other.
+let token = null
 async function getToken() {
-    'use cache'
+    if (token && Date.now() < token.until) return token.value
+    if (keeping) {
+        const [saved] = await redis([['GET', key('token')]]).catch(() => [null])
+        if (saved) {
+            token = { value: saved, until: Date.now() + 60 * 1000 }  // checked again in a minute, in case it was replaced
+            return saved
+        }
+    }
     const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refresh } = process.env
-    if (!id || !secret || !refresh) {
-        cacheLife('minutes')
-        return null
-    }
-    try {
-        const response = await fetch('https://accounts.spotify.com/api/token', {
-            method: 'POST',
-            headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
-        })
-        if (!response.ok) throw new Error(`Spotify answered ${response.status}`)
-        const { access_token: token } = await response.json()
-        cacheLife({ stale: 300, revalidate: 50 * 60, expire: 55 * 60 })
-        return token
-    } catch (error) {
-        console.error('Could not sign in to Spotify:', error)
-        cacheLife('minutes')
-        return null
-    }
+    if (!id || !secret || !refresh) throw new Error('Spotify is not set up')
+    const response = await fetch(`${accounts}/api/token`, {
+        method: 'POST',
+        headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
+    })
+    if (response.status === 429) await block(response)
+    if (!response.ok) throw new Error(`Spotify answered ${response.status} when signing in`)
+    const { access_token: value } = await response.json()
+    token = { value, until: Date.now() + 50 * 60 * 1000 }
+    if (keeping) await redis([['SET', key('token'), value, 'EX', 50 * 60]]).catch(() => {})
+    return value
+}
+
+// Forget the token, as when Spotify no longer accepts it.
+const forgetToken = async () => {
+    token = null
+    if (keeping) await redis([['DEL', key('token')]]).catch(() => {})
 }
 
 // GET a path from the Web API as JSON. Null when nothing came back (204, as when nothing is playing).
 const spotify = async (path) => {
-    const token = await getToken()
-    if (!token) throw new Error('Spotify is not set up')
-    const response = await fetch(`${api}${path}`, { headers: { Authorization: `Bearer ${token}` } })
+    if (Date.now() < blockedUntil) throw new Error('Spotify asked to wait')
+    const response = await fetch(`${api}${path}`, { headers: { Authorization: `Bearer ${await getToken()}` } })
     if (response.status === 204) return null
+    if (response.status === 429) await block(response)
+    if (response.status === 401) await forgetToken()
     if (!response.ok) throw new Error(`Spotify answered ${response.status} for ${path.split('?')[0]}`)
     return response.json()
 }
@@ -69,36 +119,6 @@ const shape = (item) => item && {
     year: Number(item.album?.release_date?.slice(0, 4)) || null,  // when it came out
 }
 
-// What's playing right now, or null. `at` is when it was read, so the page can move the progress bar on from there.
-export async function getNowPlaying() {
-    'use cache'
-    cacheLife({ stale: 30, revalidate: 20, expire: 60 })
-    try {
-        const now = await spotify('/me/player/currently-playing?additional_types=track,episode')
-        if (!now?.item) return null
-        return { track: shape(now.item), playing: now.is_playing, progress: now.progress_ms ?? 0, at: Date.now() }
-    } catch (error) {
-        console.error('Could not read what is playing on Spotify:', error)
-        return null
-    }
-}
-
-// The last 50 songs played, newest first, each with when it was played. Spotify keeps no more than that.
-export async function getRecentlyPlayed() {
-    'use cache'
-    try {
-        const recent = await spotify('/me/player/recently-played?limit=50')
-        cacheLife('minutes')
-        // `from` is where I pressed play: a playlist, an album, an artist's page, Liked Songs ('collection'), or null for
-        // anything else (search, the queue); `fromUri` says which one
-        return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null, fromUri: context?.uri ?? null }))
-    } catch (error) {
-        console.error('Could not read recently played from Spotify:', error)
-        cacheLife('minutes')
-        return []
-    }
-}
-
 // The time ranges Spotify works out top tracks and artists over; `short` is for where there's little room.
 export const ranges = [
     { key: 'short_term', label: 'Last 4 weeks', short: '4 weeks' },
@@ -106,96 +126,196 @@ export const ranges = [
     { key: 'long_term', label: 'Last year', short: '1 year' },
 ]
 
-// My 50 most played songs and artists over each range (the page lists the first few, and compares ranges to see
-// what's rising): { tracks: { short_term: [...], ... }, artists: { ... } }.
-export async function getTop() {
-    'use cache'
-    try {
-        const read = (type, range, limit) => spotify(`/me/top/${type}?limit=${limit}&time_range=${range}`).then((top) => top?.items ?? [])
-        const [tracks, artists] = await Promise.all([['tracks', 50], ['artists', 50]].map(([type, limit]) =>
-            Promise.all(ranges.map(({ key }) => read(type, key, limit)))))
-        cacheLife('hours')
-        return {
-            tracks: Object.fromEntries(ranges.map(({ key }, i) => [key, tracks[i].map(shape)])),
-            artists: Object.fromEntries(ranges.map(({ key }, i) => [key, artists[i].map((artist) => ({
-                id: artist.id, name: artist.name, image: picture(artist.images), link: artist.external_urls?.spotify ?? null,
-            }))])),
-        }
-    } catch (error) {
-        console.error('Could not read top tracks and artists from Spotify:', error)
-        cacheLife('minutes')
-        return { tracks: {}, artists: {} }
-    }
-}
-
 // The most songs read from each playlist; its dialog links to Spotify for the rest.
 const perPlaylist = 100
 
-// My public playlists (ones I made, and public ones I follow), each with its first songs. Private playlists are left out.
-export async function getPlaylists() {
-    'use cache'
-    try {
-        const [me, list] = await Promise.all([spotify('/me'), spotify('/me/playlists?limit=50')])
-        const playlists = await Promise.all((list?.items ?? []).filter((playlist) => playlist?.public).map(async (playlist) => {
-            const items = []
-            for (let offset = 0; offset < Math.min(playlist.items?.total ?? 0, perPlaylist); offset += 50) {
-                const page = await spotify(`/playlists/${playlist.id}/items?limit=50&offset=${offset}`)
-                items.push(...(page?.items ?? []))
-                if (!page?.next) break
-            }
+// ---- What's read ---------------------------------------------------------------------------------------------
+// Each reads afresh from Spotify and throws if it can't. `fresh` is how long what's read is shown before it's read
+// again, and `empty` is what the page gets when there's nothing.
+
+const reads = {
+    // The last 50 songs played, newest first, each with when it was played. Spotify keeps no more than that.
+    // `from` is where I pressed play: a playlist, an album, an artist's page, Liked Songs ('collection'), or null for
+    // anything else (search, the queue); `fromUri` says which one.
+    recent: {
+        fresh: 2 * 60 * 1000,
+        empty: [],
+        read: async () => {
+            const recent = await spotify('/me/player/recently-played?limit=50')
+            return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null, fromUri: context?.uri ?? null }))
+        },
+    },
+
+    // My 50 most played songs and artists over each range (the page lists the first few, and compares ranges to see
+    // what's rising): { tracks: { short_term: [...], ... }, artists: { ... } }.
+    top: {
+        fresh: 3 * 60 * 60 * 1000,
+        empty: { tracks: {}, artists: {} },
+        read: async () => {
+            const read = (type, range, limit) => spotify(`/me/top/${type}?limit=${limit}&time_range=${range}`).then((top) => top?.items ?? [])
+            const [tracks, artists] = await Promise.all([['tracks', 50], ['artists', 50]].map(([type, limit]) =>
+                Promise.all(ranges.map(({ key }) => read(type, key, limit)))))
             return {
-                id: playlist.id,
-                name: playlist.name,
-                description: decode(playlist.description?.replace(/<[^>]+>/g, '') ?? '').trim(),
-                image: picture(playlist.images),
-                link: playlist.external_urls?.spotify ?? null,
-                total: playlist.items?.total ?? items.length,
-                collaborative: playlist.collaborative,
-                owner: playlist.owner?.id === me?.id ? null : playlist.owner?.display_name ?? null,  // null when it's mine
-                tracks: items.filter((entry) => entry.item && !entry.is_local).map((entry, i) => ({ ...shape(entry.item), id: `${entry.item.id}-${i}` })),
+                tracks: Object.fromEntries(ranges.map(({ key }, i) => [key, tracks[i].map(shape)])),
+                artists: Object.fromEntries(ranges.map(({ key }, i) => [key, artists[i].map((artist) => ({
+                    id: artist.id, name: artist.name, image: picture(artist.images), link: artist.external_urls?.spotify ?? null,
+                }))])),
             }
-        }))
-        cacheLife('hours')
-        return { playlists, profile: me?.external_urls?.spotify ?? null }
-    } catch (error) {
-        console.error('Could not read playlists from Spotify:', error)
-        cacheLife('minutes')
-        return { playlists: [], profile: null }
-    }
+        },
+    },
+
+    // My public playlists (ones I made, and public ones I follow), each with its first songs. Private playlists are left out.
+    playlists: {
+        fresh: 3 * 60 * 60 * 1000,
+        empty: { playlists: [], profile: null },
+        read: async () => {
+            const [me, list] = await Promise.all([spotify('/me'), spotify('/me/playlists?limit=50')])
+            const playlists = await Promise.all((list?.items ?? []).filter((playlist) => playlist?.public).map(async (playlist) => {
+                const items = []
+                for (let offset = 0; offset < Math.min(playlist.items?.total ?? 0, perPlaylist); offset += 50) {
+                    const page = await spotify(`/playlists/${playlist.id}/items?limit=50&offset=${offset}`)
+                    items.push(...(page?.items ?? []))
+                    if (!page?.next) break
+                }
+                return {
+                    id: playlist.id,
+                    name: playlist.name,
+                    description: decode(playlist.description?.replace(/<[^>]+>/g, '') ?? '').trim(),
+                    image: picture(playlist.images),
+                    link: playlist.external_urls?.spotify ?? null,
+                    total: playlist.items?.total ?? items.length,
+                    collaborative: playlist.collaborative,
+                    owner: playlist.owner?.id === me?.id ? null : playlist.owner?.display_name ?? null,  // null when it's mine
+                    tracks: items.filter((entry) => entry.item && !entry.is_local).map((entry, i) => ({ ...shape(entry.item), id: `${entry.item.id}-${i}` })),
+                }
+            }))
+            return { playlists, profile: me?.external_urls?.spotify ?? null }
+        },
+    },
+
+    // How many songs I've liked each month, from the day each song in Liked Songs was saved, oldest month first, and the
+    // last 50 I liked, newest first, each with when: { total, months: [{ month: '2025-01', n: 12 }, ...], recent }.
+    // Reads the whole list, 50 at a time, a few pages at once.
+    liked: {
+        fresh: 3 * 60 * 60 * 1000,
+        empty: { total: 0, months: [], recent: [] },
+        read: async () => {
+            const first = await spotify('/me/tracks?limit=50')
+            const total = first?.total ?? 0
+            const items = [...(first?.items ?? [])]
+            const offsets = []
+            for (let offset = 50; offset < total; offset += 50) offsets.push(offset)
+            for (let i = 0; i < offsets.length; i += 5) {
+                const pages = await Promise.all(offsets.slice(i, i + 5).map((offset) => spotify(`/me/tracks?limit=50&offset=${offset}`)))
+                for (const page of pages) items.push(...(page?.items ?? []))
+            }
+            const counts = {}
+            for (const { added_at: added } of items) if (added) counts[added.slice(0, 7)] = (counts[added.slice(0, 7)] ?? 0) + 1
+            // every month from the first like to now, so a month with none still shows as a gap
+            const months = []
+            const start = Object.keys(counts).sort()[0]
+            if (start) {
+                const now = new Date()
+                for (let [y, m] = start.split('-').map(Number); y < now.getUTCFullYear() || (y === now.getUTCFullYear() && m <= now.getUTCMonth() + 1); m === 12 ? (y++, m = 1) : m++) {
+                    const month = `${y}-${String(m).padStart(2, '0')}`
+                    months.push({ month, n: counts[month] ?? 0 })
+                }
+            }
+            const recent = items.slice(0, 50).filter((entry) => entry.track).map(({ track, added_at: liked }) => ({ ...shape(track), id: `${track.id}-liked`, liked }))
+            return { total, months, recent }
+        },
+    },
 }
 
-// How many songs I've liked each month, from the day each song in Liked Songs was saved, oldest month first, and the
-// last 50 I liked, newest first, each with when: { total, months: [{ month: '2025-01', n: 12 }, ...], recent }. Reads the whole list, 50 at a time, a few pages at once.
+// Read one afresh and save it. Reading recent plays also keeps any new ones (plays.js); `kept` says how many.
+export async function refresh(name) {
+    const data = await reads[name].read()
+    let kept = 0
+    if (keeping) {
+        await redis([['SET', key(name), JSON.stringify({ at: Date.now(), data })]])
+        if (name === 'recent') kept = await keepPlays(data).catch((error) => (console.error('Could not keep my plays:', error), 0))
+    }
+    return { data, kept }
+}
+
+// What's saved, read afresh first if it's grown old and Spotify can be asked (by one server at a time: the others
+// show what's saved meanwhile). `ok` is false when there was nothing to show.
+async function saved(name) {
+    const { empty, fresh } = reads[name]
+    let stored = null
+    if (keeping) {
+        try {
+            const [json] = await redis([['GET', key(name)]])
+            stored = json ? JSON.parse(json) : null
+        } catch (error) {
+            console.error(`Could not read the saved ${name} songs:`, error.message)
+        }
+        if (stored && Date.now() - stored.at < fresh) return { data: stored.data, ok: true }
+    }
+    try {
+        if (!(await blocked())) {
+            const [mine] = keeping ? await redis([['SET', key(`reading:${name}`), 1, 'NX', 'EX', 60]]) : ['OK']
+            if (mine === 'OK') return { data: (await refresh(name)).data, ok: true }
+        }
+    } catch (error) {
+        console.error(`Could not read ${name} from Spotify:`, error.message)
+    }
+    return stored ? { data: stored.data, ok: true } : { data: empty, ok: false }
+}
+
+// ---- For the page --------------------------------------------------------------------------------------------
+// With Redis, each checks what's saved every minute or so; without it, each keeps what Spotify said for as long as
+// it did before, and tries again in a minute when Spotify couldn't be reached.
+
+export async function getRecentlyPlayed() {
+    'use cache'
+    const { data } = await saved('recent')
+    cacheLife('minutes')
+    return data
+}
+
+export async function getTop() {
+    'use cache'
+    const { data, ok } = await saved('top')
+    cacheLife(keeping || !ok ? 'minutes' : 'hours')
+    return data
+}
+
+export async function getPlaylists() {
+    'use cache'
+    const { data, ok } = await saved('playlists')
+    cacheLife(keeping || !ok ? 'minutes' : 'hours')
+    return data
+}
+
 export async function getLiked() {
     'use cache'
+    const { data, ok } = await saved('liked')
+    cacheLife(keeping || !ok ? 'minutes' : 'hours')
+    return data
+}
+
+// What's playing right now, or null. `at` is when it was read, so the page can move the progress bar on from there.
+// Saved for 20 seconds, so however many people have the page open, Spotify is asked at most three times a minute.
+export async function getNowPlaying() {
+    'use cache'
+    cacheLife({ stale: 30, revalidate: 20, expire: 60 })
+    if (keeping) {
+        try {
+            const [json] = await redis([['GET', key('now')]])
+            if (json) return JSON.parse(json)  // 'null' when nothing was playing
+        } catch (error) {
+            console.error('Could not read what was last playing:', error.message)
+        }
+    }
+    if (await blocked()) return null
     try {
-        const first = await spotify('/me/tracks?limit=50')
-        const total = first?.total ?? 0
-        const items = [...(first?.items ?? [])]
-        const offsets = []
-        for (let offset = 50; offset < total; offset += 50) offsets.push(offset)
-        for (let i = 0; i < offsets.length; i += 5) {
-            const pages = await Promise.all(offsets.slice(i, i + 5).map((offset) => spotify(`/me/tracks?limit=50&offset=${offset}`)))
-            for (const page of pages) items.push(...(page?.items ?? []))
-        }
-        const counts = {}
-        for (const { added_at: added } of items) if (added) counts[added.slice(0, 7)] = (counts[added.slice(0, 7)] ?? 0) + 1
-        // every month from the first like to now, so a month with none still shows as a gap
-        const months = []
-        const start = Object.keys(counts).sort()[0]
-        if (start) {
-            const now = new Date()
-            for (let [y, m] = start.split('-').map(Number); y < now.getUTCFullYear() || (y === now.getUTCFullYear() && m <= now.getUTCMonth() + 1); m === 12 ? (y++, m = 1) : m++) {
-                const month = `${y}-${String(m).padStart(2, '0')}`
-                months.push({ month, n: counts[month] ?? 0 })
-            }
-        }
-        cacheLife('hours')
-        const recent = items.slice(0, 50).filter((entry) => entry.track).map(({ track, added_at: liked }) => ({ ...shape(track), id: `${track.id}-liked`, liked }))
-        return { total, months, recent }
+        const now = await spotify('/me/player/currently-playing?additional_types=track,episode')
+        const playing = now?.item ? { track: shape(now.item), playing: now.is_playing, progress: now.progress_ms ?? 0, at: Date.now() } : null
+        if (keeping) await redis([['SET', key('now'), JSON.stringify(playing), 'PX', 20 * 1000]]).catch(() => {})
+        return playing
     } catch (error) {
-        console.error('Could not read liked songs from Spotify:', error)
-        cacheLife('minutes')
-        return { total: 0, months: [], recent: [] }
+        console.error('Could not read what is playing on Spotify:', error.message)
+        return null
     }
 }
