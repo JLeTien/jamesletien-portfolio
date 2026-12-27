@@ -2,6 +2,7 @@
 
 import { genres } from '../data/genres'
 import { categories } from '../data/journal'
+import { pages } from '../data/credits'
 import { FieldList, Grow, input, ItemActions, move } from './fields'
 
 // What the editor shows for each file in /content. Fields are described in fields.jsx.
@@ -291,6 +292,27 @@ export const about = {
     ],
 }
 
+// ---- Credits -------------------------------------------------------------------------------------------------
+
+export const credits = {
+    file: 'credits',
+    label: 'Credits',
+    itemName: 'credit',
+    title: (credit) => credit.name || 'Unnamed service',
+    detail: (credit) => [credit.how, credit.soon && 'coming soon'].filter(Boolean).join(' · '),
+    newItem: () => ({ name: '', href: '', what: '', how: '', page: pages[0].value }),
+    fields: [
+        { key: 'name', label: 'Service', keep: true, placeholder: 'Spotify' },
+        { key: 'href', label: 'Link', type: 'url', keep: true, placeholder: 'https://' },
+        { key: 'what', label: 'What it supplies', type: 'textarea', rows: 2, keep: true },
+        { key: 'how', label: 'How', placeholder: 'Spotify Web API' },
+        { key: 'page', label: 'Used on', type: 'select', options: pages },
+        { key: 'note', label: 'Small print', type: 'textarea', rows: 2, hint: 'Any attribution the service asks for.' },
+        { key: 'soon', label: 'Coming soon (not in use yet)', type: 'checkbox' },
+    ],
+    check: (list) => list.map((credit) => !credit.name?.trim() ? 'Every credit needs a service name.' : !credit.what?.trim() ? `“${credit.name}” needs to say what it supplies.` : null),
+}
+
 const Section = ({ title, hint, children }) => (
     <section className='border-b border-step pb-6'>
         <h2 className='text-[15px] font-medium'>{title}</h2>
@@ -300,4 +322,4 @@ const Section = ({ title, hint, children }) => (
 )
 const ProfileFields = ({ item, setItem }) => <FieldList fields={profileFields} item={item} onChange={setItem}/>
 
-export const sections = [books, journal, projects, home, about]
+export const sections = [books, journal, projects, home, about, credits]

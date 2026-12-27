@@ -8,6 +8,7 @@ const files = {
     journal: { label: 'the journal', shape: Array.isArray },
     projects: { label: 'the projects', shape: Array.isArray },
     home: { label: 'the home page', shape: (data) => data && typeof data === 'object' && !Array.isArray(data) && data.profile && Array.isArray(data.objects) },
+    credits: { label: 'the credits', shape: Array.isArray },
     about: { label: 'the About page', shape: (data) => data && typeof data === 'object' && typeof data.intro === 'string' && Array.isArray(data.paragraphs) },
 }
 

@@ -1,0 +1,25 @@
+[
+  {
+    "name": "TMDB",
+    "href": "https://www.themoviedb.org",
+    "what": "Each film’s synopsis, cast, stills, runtime and genres.",
+    "how": "TMDB API",
+    "page": "/films",
+    "note": "This product uses the TMDB API but is not endorsed or certified by TMDB."
+  },
+  {
+    "name": "Letterboxd",
+    "href": "https://letterboxd.com/jamesletien/",
+    "what": "The films I’ve watched, with my ratings and reviews, and my watchlist.",
+    "how": "My diary’s RSS feed and public watchlist",
+    "page": "/films"
+  },
+  {
+    "name": "Spotify",
+    "href": "https://developer.spotify.com",
+    "what": "What I have on repeat.",
+    "how": "Spotify Web API",
+    "page": "/listening",
+    "soon": true
+  }
+]

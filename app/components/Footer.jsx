@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { contact, profile } from '@/app/data/home'
 
 const Footer = () => {
@@ -8,6 +9,8 @@ const Footer = () => {
                     <p className='mb-10 text-xl leading-tight font-medium tracking-[-0.01em]'>Get in touch</p>
                     <a href={`mailto:${profile.email}`} className='block underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600'>{profile.email}</a>
                     <p>{profile.location}</p>
+                    {/* where the site's data comes from */}
+                    <Link href='/credits' className='mt-6 inline-block text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-[color,text-decoration-color] duration-200 hover:text-ink hover:decoration-blue-600'>Credits</Link>
                 </div>
 
                 <div className='text-right'>
