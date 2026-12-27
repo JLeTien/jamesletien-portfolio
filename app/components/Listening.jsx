@@ -64,6 +64,13 @@ export const Cover = ({ src, sizes, round = false, lift = true, eager = false, c
     </span>
 )
 
+// Spotify's own player for a song, episode or playlist (`kind`), inside the page. Anyone can play it: visitors signed
+// in to Spotify hear the whole thing, others a preview. 152px tall shows the cover; 80px is a slim bar.
+export const Embed = ({ kind, id, title, height = 152 }) => (
+    <iframe title={title} src={`https://open.spotify.com/embed/${kind}/${id}?utm_source=generator`} width='100%' height={height}
+    loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' className='block rounded-xl border-0'/>
+)
+
 // Songs one to a row: cover, name and artists, then (on wider screens) the album, a time and the length.
 // `when` is the third column (when it was played, or its place in a playlist); each row links to the song on Spotify.
 const rowGrid = 'grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[44px_minmax(0,1fr)_minmax(0,16rem)_6.5rem_3rem]'
@@ -459,6 +466,9 @@ const PlaylistDetails = ({ playlist, onClose }) => (
                         </p>
                     </div>
                 </div>
+
+                {/* play it here, without leaving the page */}
+                <Embed kind='playlist' id={playlist.id} title={`Play ${playlist.name}`}/>
 
                 {playlist.tracks.length > 0
                     ? <Songs songs={playlist.tracks} when={{ label: '#', cell: (song, i) => <span className='tabular-nums'>{i + 1}</span> }}/>

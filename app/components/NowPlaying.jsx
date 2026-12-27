@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { Ago, Cover, length, names, useNow } from './Listening'
+import { Ago, Cover, Embed, length, names, useNow } from './Listening'
 
 // What I'm playing right now, as a card: its cover and the song, with how far through it is; when nothing is, the last
 // song I played.
 // It asks the site again every 30 seconds while the page is open (and on screen), so it follows along as songs change.
 const NowPlaying = ({ initial, last }) => {
     const [now, setNow] = useState(initial)
+    const [player, setPlayer] = useState(false)  // Spotify's player, open under the card
     const clock = useNow(1000)
 
     useEffect(() => {
@@ -69,11 +70,20 @@ const NowPlaying = ({ initial, last }) => {
                             <span>{length(track.duration)}</span>
                         </div>
                     )}
-                    <p className='text-[12px] leading-[1.4]'>
-                        <a href={track.link} target='_blank' rel='noreferrer' className='text-white/75 transition-colors hover:text-white'>Play on Spotify ↗</a>
+                    <p className='flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-[1.4]'>
+                        {track.link && (
+                            <button type='button' onClick={() => setPlayer(!player)} aria-expanded={player}
+                            className='cursor-pointer text-white transition-colors hover:text-white/75'>{player ? 'Hide player' : 'Play here ▸'}</button>
+                        )}
+                        <a href={track.link} target='_blank' rel='noreferrer' className='text-white/75 transition-colors hover:text-white'>Open in Spotify ↗</a>
                     </p>
                 </div>
             </div>
+            {player && track.link && (
+                <div className='px-[clamp(12px,1.3vw,18px)] pb-[clamp(12px,1.3vw,18px)]'>
+                    <Embed kind={track.link.includes('/episode/') ? 'episode' : 'track'} id={track.link.split('/').pop().split('?')[0]} title={`Play ${track.name}`} height={80}/>
+                </div>
+            )}
         </article>
     )
 }
