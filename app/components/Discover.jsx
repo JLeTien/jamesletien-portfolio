@@ -59,6 +59,7 @@ const Row = ({ items, row, direction, still, hover, setHover, onOpen }) => {
     // enough copies to cover the window with one to spare, as the row or the window changes size
     useEffect(() => {
         const measure = () => {
+            if (!group.current || !frame.current) return  // the row has gone, as the page changes
             const width = group.current.offsetWidth
             motion.current.width = width
             if (width) setCopies(Math.max(2, Math.ceil(frame.current.offsetWidth / width) + 1))
@@ -86,7 +87,7 @@ const Row = ({ items, row, direction, still, hover, setHover, onOpen }) => {
                 m.fling *= Math.exp(-dt * (still.current ? 10 : 2.2))
                 m.offset += (speed * direction * m.pace + m.fling) * dt
             }
-            if (m.width) track.current.style.transform = `translate3d(${-wrap(m.offset, m.width)}px,0,0)`
+            if (m.width && track.current) track.current.style.transform = `translate3d(${-wrap(m.offset, m.width)}px,0,0)`
             id = requestAnimationFrame(tick)
         }
         id = requestAnimationFrame(tick)
