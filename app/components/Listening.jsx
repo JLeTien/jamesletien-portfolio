@@ -444,9 +444,10 @@ const Insights = ({ recent, liked, now, history, range, ranges }) => {
 
     const since = liked.months.find((m) => m.n > 0)?.month.slice(0, 4)
     return (
-        // laid out by the width of the column it's in: two across, then three (with hairlines between) once there's room
+        // laid out by the width of the column it's in: two across, then three (with hairlines between) once there's room.
+        // Each hairline is on a card's right edge (divide-x), so the room goes on that side too, the gap on the other.
         <div className='@container'>
-        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-[1.1fr_1fr_1fr] @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:first-child)]:pl-[clamp(16px,1.6vw,28px)]'>
+        <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[46rem]:grid-cols-[1.1fr_1fr_1fr] @min-[46rem]:divide-x @min-[46rem]:divide-step @min-[46rem]:[&>*:not(:last-child)]:pr-[clamp(16px,1.6vw,28px)]'>
             {recent.length > 0 && (
                 <Card title='Around the clock' note={mostly && `Mostly ${mostly}, from my last ${recent.length} plays`}>
                     <SunArc plays={plays} now={now == null ? null : clockOf(now).h + clockOf(now).m / 60}/>
@@ -550,8 +551,9 @@ const Listening = ({ head, hero, recent, top, ranges, liked, history, playlists,
 
     return (
         <>
-            {/* at least a window tall (useSectionLock sets it), its parts stretching to fill */}
-            <div ref={dashboard} className='relative isolate flex flex-col pb-6'>
+            {/* at least a window tall (useSectionLock sets it), its parts stretching to fill; on wide screens the foot
+                leaves room for the "Keep scrolling" hint, so it never sits over the figures */}
+            <div ref={dashboard} className='relative isolate flex flex-col pb-6 min-[900px]:pb-16'>
                 {/* a soft wash of the playing song's colour behind the top of the page (set by NowPlaying.jsx) */}
                 <div aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[90%] transition-[--tint] duration-[1600ms] ease-out motion-reduce:transition-none'
                 style={{ background: 'radial-gradient(55% 50% at 24% 42%, color-mix(in srgb, var(--tint) 36%, transparent), transparent 72%), radial-gradient(40% 40% at 78% 18%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 70%)' }}/>
