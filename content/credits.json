@@ -17,9 +17,9 @@
   {
     "name": "Spotify",
     "href": "https://developer.spotify.com",
-    "what": "What I have on repeat.",
+    "what": "What I’m playing now, the songs I’ve played lately, my most played songs and artists, and my playlists.",
     "how": "Spotify Web API",
     "page": "/listening",
-    "soon": true
+    "soon": false
   }
 ]
