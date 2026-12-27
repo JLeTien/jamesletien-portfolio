@@ -84,14 +84,14 @@
     ]
   },
   {
-    "slug": "love-with-endless-options",
-    "title": "Love, with endless options",
+    "slug": "dating-and-loneliness",
+    "title": "Dating and loneliness",
     "category": "relationships",
     "date": "2026-12-21",
-    "summary": "My take on modern relationships: how we meet, what we expect from each other, and what it takes to stay.",
+    "summary": "My take on modern relationships, from how we meet to what it takes to stay, and on NOW’s piece about the “male loneliness epidemic”.",
     "draft": true,
     "body": [
-      "Placeholder. What got you thinking about modern relationships.",
+      "Placeholder. What got you thinking about modern relationships, and what made you read NOW’s article on the male loneliness epidemic.",
       {
         "heading": "How we meet now"
       },
@@ -101,36 +101,17 @@
       },
       "Placeholder. What people want from a partner today, and whether that’s fair.",
       {
+        "heading": "The loneliness debate"
+      },
+      "Placeholder. Sum up the article in your own words: that there isn’t a loneliness epidemic only men face (it cites a 2025 Pew survey with similar numbers for men and women), that many men lack the social skills and support intimacy takes, and that women are neither the cause nor the fix. Check these against the piece before you publish.",
+      {
+        "heading": "Where I agree, and where I don’t"
+      },
+      "Placeholder. The parts that ring true, from your own life or the people around you, and what you think it misses or gets wrong.",
+      {
         "heading": "What makes it last"
       },
-      "Placeholder. What you’ve learnt about staying, from your own relationships or the ones around you."
-    ]
-  },
-  {
-    "slug": "lonely-or-out-of-practice",
-    "title": "Lonely, or out of practice?",
-    "category": "relationships",
-    "date": "2026-12-21",
-    "summary": "My thoughts on NOW’s take on the “male loneliness epidemic”, and what the debate says about where dating between men and women is heading.",
-    "draft": true,
-    "body": [
-      "Placeholder. Start with what made you read the article, and your first reaction to it.",
-      {
-        "heading": "What the article argues"
-      },
-      "Placeholder. Sum it up in your own words: that there isn’t a loneliness epidemic only men face (it cites a 2025 Pew survey with similar numbers for men and women), that many men lack the social skills and support intimacy takes, and that women are neither the cause nor the fix. Check these against the piece before you publish.",
-      {
-        "heading": "Where I agree"
-      },
-      "Placeholder. The parts that ring true, from your own life or the people around you.",
-      {
-        "heading": "Where I’d push back"
-      },
-      "Placeholder. What you think it misses or gets wrong.",
-      {
-        "heading": "Where dating goes from here"
-      },
-      "Placeholder. What the debate says about the future of relationships between men and women, and what you’d tell a friend who feels lonely."
+      "Placeholder. What you’ve learnt about staying, where you think dating is heading, and what you’d tell a friend who feels lonely."
     ],
     "sources": [
       {
