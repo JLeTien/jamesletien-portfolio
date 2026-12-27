@@ -1,5 +1,5 @@
 import { getRecentlyPlayed } from '../../../data/getSpotify'
-import { keepPlays, keeping } from '../../../data/plays'
+import { clearOldKeys, keepPlays, keeping } from '../../../data/plays'
 
 // Saves my latest plays (Spotify remembers only the last 50), so the Listening page can count every song I play.
 // Called every half hour by a GitHub Action (.github/workflows/record-plays.yml), and once a day by Vercel's cron as
@@ -10,6 +10,7 @@ export async function GET(request) {
     if (!keeping) return Response.json({ error: 'No database is set up' }, { status: 503 })
     try {
         const plays = await getRecentlyPlayed()
+        await clearOldKeys()
         return Response.json({ read: plays.length, kept: await keepPlays(plays) })
     } catch (error) {
         console.error('Could not keep my plays:', error)

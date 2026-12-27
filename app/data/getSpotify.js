@@ -57,7 +57,7 @@ const picture = (images) => larger(images?.slice().sort((a, b) => (b.width ?? 0)
 const shape = (item) => item && {
     id: item.id ?? item.uri,
     name: item.name,
-    artists: item.artists?.map((artist) => ({ name: artist.name, link: artist.external_urls?.spotify ?? null }))
+    artists: item.artists?.map((artist) => ({ id: artist.id ?? null, name: artist.name, link: artist.external_urls?.spotify ?? null }))
         ?? (item.show ? [{ name: item.show.name, link: item.show.external_urls?.spotify ?? null }] : []),
     album: item.album?.name ?? null,
     albumId: item.album?.id ?? null,
@@ -89,8 +89,9 @@ export async function getRecentlyPlayed() {
     try {
         const recent = await spotify('/me/player/recently-played?limit=50')
         cacheLife('minutes')
-        // `from` is where I pressed play: a playlist, an album, an artist's page, or null for anything else (liked songs, search)
-        return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null }))
+        // `from` is where I pressed play: a playlist, an album, an artist's page, Liked Songs ('collection'), or null for
+        // anything else (search, the queue); `fromUri` says which one
+        return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null, fromUri: context?.uri ?? null }))
     } catch (error) {
         console.error('Could not read recently played from Spotify:', error)
         cacheLife('minutes')
