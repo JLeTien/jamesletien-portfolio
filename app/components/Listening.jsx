@@ -6,7 +6,7 @@ import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import { useSectionLock } from './useSectionLock'
 import { Card, DayGrid, SunArc, spent } from './ListeningCharts'
-import AlbumWheel from './AlbumWheel'
+import AlbumWheel, { phone } from './AlbumWheel'
 import Discover from './Discover'
 
 // Spotify's covers and artist photos are square.
@@ -666,7 +666,8 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
             {albums.length >= 6 && (
                 <section ref={spin} aria-labelledby='listening-spin' className='flex flex-col pt-6 pb-10'>
                     <div className='px-[clamp(16px,5.5vw,88px)]'>
-                        <Head id='listening-spin' title='Spin an album' n={albums.length}>
+                        <Head id='listening-spin' title='Spin an album'
+                        n={albums.length > phone ? <><span className='sm:hidden'>{phone}</span><span className='max-sm:hidden'>{albums.length}</span></> : albums.length}>
                             <p className='text-[12px] leading-[1.4] text-muted'>
                                 Ones I’ve played most. <span className='min-[900px]:hidden'>Swipe the wheel or tap Spin</span>
                                 <span className='hidden min-[900px]:inline'>Drag the wheel or press Spin, and see what comes up</span>

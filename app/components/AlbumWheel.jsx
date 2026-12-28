@@ -12,10 +12,13 @@ import SpotifyPlayer, { warmSpotify } from './SpotifyPlayer'
 // The arrow keys turn it one album at a time and Enter picks the one at the front. With reduced motion it doesn't
 // turn by itself, and Spin picks one at random straight away.
 //
-// The wheel's size comes from CSS: `--c` is a cover's width, and the radius is worked out from that, how many there
-// are (`--n`) and how far apart they stand (`--s`, in covers): edge to edge for a few, closer and overlapping, like a
-// stack, the more there are, so the wheel is never more than about three covers across. Turning is done on an
-// animation frame, outside React.
+// Each cover is placed round the wheel here, on an animation frame and outside React: where it sits, how it's turned,
+// and which is in front of which. That last part isn't left to the browser's 3D, which Safari gets wrong for a wheel
+// like this, drawing covers at the back over the ones in front. Covers facing away show a plain back. A cover's width
+// comes from CSS (`--c`); on a phone the wheel holds the first `phone` albums, edge to edge, and on a wider screen up
+// to all of them, closer together the more there are, overlapping like a stack, so it's never more than about three
+// covers across. A cover's picture loads only once the wheel is near the screen and the cover has come round towards
+// the front.
 
 // speeds are in albums a second, so it feels the same however many there are
 const drift = 0.16        // how fast it turns by itself
@@ -23,6 +26,8 @@ const friction = 1.5      // how quickly a fling slows (the higher, the sooner)
 const settle = 1.4        // below this speed it eases into place
 const flung = 5           // a let-go faster than this picks what it stops on
 const spun = [17, 34]     // how fast Spin sets it going, at least and at most
+export const phone = 16   // the most albums on a phone
+const tilt = 0.09         // how much higher the back of the wheel sits, as if seen from a little above
 
 const zoom = () => Number(getComputedStyle(document.documentElement).zoom) || 1
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -33,34 +38,75 @@ const spent = (ms) => {
     return minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`
 }
 
-const AlbumWheel = ({ albums }) => {
+const AlbumWheel = ({ albums: all }) => {
+    // whether it's on a phone isn't known until the page is running, so the covers are put up once it is
+    const [narrow, setNarrow] = useState(null)
+    useEffect(() => {
+        const media = window.matchMedia('(max-width: 639px)')
+        const set = () => setNarrow(media.matches)
+        set()
+        media.addEventListener('change', set)
+        return () => media.removeEventListener('change', set)
+    }, [])
+    const albums = narrow ? all.slice(0, phone) : all
     const n = albums.length
     const step = 360 / n
     const apart = Math.min(1.1, 6 * Math.tan(Math.PI / n))  // how far apart the covers stand, in covers
     const stage = useRef(null)
-    const ring = useRef(null)
     const covers = useRef([])
     // angle: how far round it's turned, in degrees (the album at the front is angle / step); v: how fast, in degrees a second;
     // mode: 'drift' (turning by itself), 'free' (after a fling, slowing), 'snap' (easing into place at `target`),
-    // 'held' (stopped, with one picked or while dragged)
-    const m = useRef({ angle: 0, v: 0, mode: 'drift', target: 0, frame: 0, last: 0, pick: false, drag: null, seen: false, wheelAt: 0 })
+    // 'held' (stopped, with one picked or while dragged); out: the one picked; shown: the one drawn out, `pull` of the way
+    // (0 to 1), which goes back in before another comes out; width: a cover's, in pixels
+    const m = useRef({ angle: 0, v: 0, mode: 'drift', target: 0, frame: 0, last: 0, pick: false, drag: null, seen: false, near: false, wheelAt: 0, out: null, shown: null, pull: 0, width: 160 })
     const [front, setFront] = useState(0)
     const [picked, setPicked] = useState(null)
     const [playing, setPlaying] = useState(false)
+    const [loaded, setLoaded] = useState(() => new Set())
+
+    // the one picked comes out (and the last one goes back) on the wheel's own frames
+    useEffect(() => {
+        m.current.out = picked
+        m.current.run?.()
+    }, [picked])
 
     useEffect(() => {
+        if (narrow == null || !n) return
         const s = m.current
         const paint = () => {
-            if (!ring.current) return
-            ring.current.style.transform = `translateZ(calc(var(--r) * -1)) rotateX(-5deg) rotateY(${-s.angle}deg)`
-            // the further round from the front, the fainter (set on the faces, through --o: opacity on the cover itself
-            // would flatten it, and its back would show the cover mirrored)
+            const w = s.width
+            const r = (w * apart) / (2 * Math.tan(Math.PI / n))
+            let come = null  // covers come round towards the front whose pictures aren't loaded yet
             covers.current.forEach((el, i) => {
                 if (!el) return
-                const off = mod(i * step - s.angle + 180, 360) - 180
-                const near = Math.cos((off * Math.PI) / 180)
+                const turn = mod(i * step - s.angle + 180, 360) - 180  // 0 at the front
+                const a = (turn * Math.PI) / 180
+                const near = Math.cos(a)
+                const pull = s.shown === i ? s.pull : 0
+                const x = r * Math.sin(a) - pull * w * 0.14
+                const z = r * (near - 1) + pull * w * 0.42
+                const y = r * (near - 1) * tilt - pull * w * 0.06
+                el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg)`
+                el.style.zIndex = String(Math.round(1000 + z))
+                // the further round from the front, the fainter
                 el.style.setProperty('--o', String(Math.max(0.12, 0.25 + 0.75 * near)))
+                const back = near < 0 ? '1' : ''
+                if (el.dataset.back !== back) el.dataset.back = back
+                if (s.near && near > 0.3 && !el.dataset.load) {
+                    el.dataset.load = '1'
+                    ;(come ??= []).push(i)
+                }
             })
+            if (come) setLoaded((had) => new Set([...had, ...come]))
+        }
+        // eases the picked one out, or the last one back in; says whether it's still moving
+        const draw = (dt) => {
+            if (s.shown !== s.out && s.pull === 0) s.shown = s.out
+            const goal = s.shown != null && s.shown === s.out ? 1 : 0
+            if (s.pull === goal) return false
+            const next = s.pull + (goal - s.pull) * Math.min(1, dt * 7)
+            s.pull = still() || Math.abs(goal - next) < 0.005 ? goal : next
+            return true
         }
         const rest = () => {
             const i = mod(Math.round(s.angle / step), n)
@@ -85,28 +131,38 @@ const AlbumWheel = ({ albums }) => {
                 s.angle += s.v * dt
                 if (Math.abs(d) < 0.05 && Math.abs(s.v) < 1) { s.angle = s.target; s.v = 0; paint(); rest() }
             }
+            const pulling = draw(dt)
             paint()
-            s.frame = s.seen && (s.mode !== 'held' || s.drag) ? requestAnimationFrame(tick) : 0
+            s.frame = s.seen && (s.mode !== 'held' || s.drag || pulling) ? requestAnimationFrame(tick) : 0
         }
         s.run = () => { if (!s.frame && s.seen) { s.last = performance.now(); s.frame = requestAnimationFrame(tick) } }
         s.paint = paint
         s.rest = rest
         if (still()) s.mode = 'held'
-        paint()
 
-        // only turns while it's on screen
+        // a cover's width sets the wheel's size
+        const measure = () => { s.width = covers.current[0]?.offsetWidth || 160; paint() }
+        const sizing = new ResizeObserver(measure)
+        sizing.observe(stage.current)
+        measure()
+
+        // it turns only while it's on screen, and its pictures load once it's near
         const watch = new IntersectionObserver(([entry]) => {
             s.seen = entry.isIntersecting
             if (s.seen) s.run()
         })
+        const nearby = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && !s.near) { s.near = true; paint() }
+        }, { rootMargin: '800px 0px' })
         watch.observe(stage.current)
+        nearby.observe(stage.current)
 
         // a sideways swipe on a trackpad turns it; an up-and-down one scrolls the page as usual
         const box = stage.current
         const onWheel = (event) => {
             if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
             event.preventDefault()
-            const per = step / ((covers.current[0]?.offsetWidth || 160) * apart)
+            const per = step / (s.width * apart)
             s.angle += event.deltaX * per
             s.v = Math.max(-13 * step, Math.min(13 * step, event.deltaX * per * 30))
             s.mode = 'free'
@@ -116,12 +172,14 @@ const AlbumWheel = ({ albums }) => {
         }
         box.addEventListener('wheel', onWheel, { passive: false })
         return () => {
+            sizing.disconnect()
             watch.disconnect()
+            nearby.disconnect()
             box.removeEventListener('wheel', onWheel)
             cancelAnimationFrame(s.frame)
             s.frame = 0
         }
-    }, [n, step, apart])
+    }, [narrow, n, step, apart])
 
     // turn to album `i` (the short way round) and pick it
     const choose = (i) => {
@@ -160,8 +218,7 @@ const AlbumWheel = ({ albums }) => {
         const dx = (event.clientX - s.drag.x) / zoom()
         s.drag.moved = Math.max(s.drag.moved, Math.abs(dx))
         if (s.drag.moved > 4 && picked != null) { setPicked(null); setPlaying(false) }
-        const per = step / ((covers.current[0]?.offsetWidth || 160) * apart)
-        s.angle = s.drag.angle - dx * per
+        s.angle = s.drag.angle - dx * (step / (s.width * apart))
         const now = performance.now()
         s.drag.samples = [...s.drag.samples.filter(([t]) => now - t < 100), [now, s.angle]]
     }
@@ -203,35 +260,35 @@ const AlbumWheel = ({ albums }) => {
     return (
         <div className='flex flex-col items-center'>
             <div ref={stage} role='listbox' tabIndex={0} aria-label='Albums, on a wheel. Left and right arrows turn it, Enter picks one'
-            aria-activedescendant={`wheel-${front}`} onKeyDown={onKeyDown}
+            aria-activedescendant={narrow != null ? `wheel-${front}` : undefined} onKeyDown={onKeyDown}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
             onPointerEnter={warmSpotify}
-            className='relative w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing key-frame key-inside
+            className='relative isolate w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing key-frame key-inside
             [--c:clamp(118px,16vw,240px)] [perspective:1100px] [perspective-origin:50%_30%]
             [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]'
-            style={{ '--n': n, '--s': apart, '--r': 'calc((var(--c) * var(--s)) / (2 * tan(calc(180deg / var(--n)))))', height: 'calc(var(--c) * 1.75)' }}>
-                <div ref={ring} className='absolute top-[18%] left-1/2 -ml-[calc(var(--c)/2)] size-(--c) [transform-style:preserve-3d]'>
-                    {albums.map((a, i) => {
-                        const out = picked === i
-                        return (
-                            <div key={a.id} id={`wheel-${i}`} role='option' aria-selected={out} aria-label={`${a.name}, ${a.artist}`} data-i={i}
-                            ref={(el) => { covers.current[i] = el }}
-                            className='absolute inset-0 [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
-                            style={{ transform: `rotateY(${i * step}deg) translateZ(calc(var(--r) + ${out ? 'var(--c) * 0.42' : '0px'}))${out ? ' translateY(-6%) translateX(-14%)' : ''}` }}>
-                                {/* the record, sliding out of the sleeve when picked */}
-                                <span aria-hidden='true' className={`absolute inset-[4%] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
-                                ${out ? 'translate-x-[58%]' : 'translate-x-0'}`} style={{ transform: 'translateZ(-1px)' }}>
-                                    {out && <Record image={a.image} spinning={playing}/>}
-                                </span>
-                                {/* the back of the sleeve, seen across the wheel, plain rather than the cover mirrored */}
-                                <span aria-hidden='true' className='absolute inset-0 rounded-sm bg-[#e4e4e8] opacity-(--o) [backface-visibility:hidden] [transform:rotateY(180deg)]'/>
-                                <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 [backface-visibility:hidden] ${out ? 'shadow-lift' : 'shadow-object'}`}>
-                                    <Image src={a.image} alt='' width={420} height={420} sizes='(min-width: 900px) 240px, 120px' draggable={false} className='size-full object-cover'/>
-                                </span>
-                            </div>
-                        )
-                    })}
-                </div>
+            style={{ height: 'calc(var(--c) * 1.75)' }}>
+                {narrow != null && albums.map((a, i) => {
+                    const out = picked === i
+                    return (
+                        <div key={a.id} id={`wheel-${i}`} role='option' aria-selected={out} aria-label={`${a.name}, ${a.artist}`} data-i={i}
+                        ref={(el) => { covers.current[i] = el }}
+                        className='group absolute top-[18%] left-1/2 -ml-[calc(var(--c)/2)] size-(--c) will-change-transform'>
+                            {/* the record, sliding out of the sleeve when picked (behind the sleeve, being first) */}
+                            <span aria-hidden='true' className={`absolute inset-[4%] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
+                            ${out ? 'translate-x-[58%]' : 'translate-x-0'}`}>
+                                {out && <Record image={a.image} spinning={playing}/>}
+                            </span>
+                            {/* the back of the sleeve, for covers facing away: plain rather than the cover mirrored */}
+                            <span aria-hidden='true' className='absolute inset-0 hidden rounded-sm bg-[#e4e4e8] opacity-(--o) group-data-[back=1]:block'/>
+                            <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 group-data-[back=1]:hidden ${out ? 'shadow-lift' : 'shadow-object'}`}>
+                                {loaded.has(i) && (
+                                    <Image src={a.image} alt='' width={360} height={360} loading='eager' sizes='(min-width: 900px) 240px, 120px'
+                                    draggable={false} className='size-full object-cover'/>
+                                )}
+                            </span>
+                        </div>
+                    )
+                })}
             </div>
 
             {/* what's picked, or the button to spin */}
