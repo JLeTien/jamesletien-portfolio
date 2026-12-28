@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 // Holds the window on each part of a page in turn (`parts`, refs to the sections, top to bottom) and moves on to the
 // next only when you mean it. On wide screens (900px and up) and only while the page is open:
-// - Scrolling down in a part goes no further than its bottom. Keep pushing (about `force` px of scroll in one go)
-//   and the window glides to the start of the next part. If a part is taller than the window, you scroll through it
+// - Scrolling down in a part goes no further than its bottom. Keep pushing (about `force` px of scroll in one go,
+//   a short flick) and the window glides to the start of the next part. After a glide, the rest of that flick (a
+//   trackpad keeps sending it, fading) is ignored, but a fresh swipe, coming in stronger, counts straight away. If a part is taller than the window, you scroll through it
 //   as usual until its bottom is in view; it holds from there.
 // - At the start of a part, pushing up the same way glides back to the start of the one before; inside it, you scroll
 //   as usual, and scrolling up stops at its start rather than running on into the one before.
@@ -14,10 +15,10 @@ import { useEffect, useRef, useState } from 'react'
 //   handled by something on the page is left alone. Parts not on the page (a ref to nothing) are skipped.
 // Every part is made at least as tall as the window. Returns how far along a push is (0 to 1, for a hint on screen)
 // and which part the window is holding on, ready to move on to the next (its place in `parts`, or -1).
-export const useSectionLock = (parts, { force = 40, wide = '(min-width: 900px)' } = {}) => {
+export const useSectionLock = (parts, { force = 24, wide = '(min-width: 900px)' } = {}) => {
     const [push, setPush] = useState(0)
     const [holding, setHolding] = useState(-1)
-    const state = useRef({ sum: 0, last: 0, lockUntil: 0, glideEnd: 0, frame: 0 })
+    const state = useRef({ sum: 0, last: 0, lockUntil: 0, glideEnd: 0, frame: 0, size: 0 })
     const all = useRef(parts)
     useEffect(() => { all.current = parts })
 
@@ -52,9 +53,10 @@ export const useSectionLock = (parts, { force = 40, wide = '(min-width: 900px)' 
             const from = window.scrollY
             const way = top - from
             const t0 = performance.now()
-            const duration = smooth() && Math.abs(way) > 2 ? Math.min(1100, 650 + Math.abs(way) * 0.35) : 0
+            const duration = smooth() && Math.abs(way) > 2 ? Math.min(850, 500 + Math.abs(way) * 0.25) : 0
             s.glideEnd = t0 + duration
-            s.lockUntil = s.glideEnd + 250
+            s.lockUntil = s.glideEnd + 200
+            s.size = Infinity
             if (!duration) return window.scrollTo({ top, behavior: 'instant' })
             const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
             const step = (now) => {
@@ -99,14 +101,22 @@ export const useSectionLock = (parts, { force = 40, wide = '(min-width: 900px)' 
             if (count < 2) return
             const s = state.current
             const now = performance.now()
-            // after a glide, the rest of the same flick (a trackpad keeps sending) is swallowed until it stops
-            if (now < s.lockUntil) {
-                event.preventDefault()
-                if (now - s.last < 120) s.lockUntil = Math.max(s.glideEnd, Math.min(now + 300, s.lockUntil + 120))
-                s.last = now
-                return
-            }
             const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
+            // after a glide, the rest of the same flick (a trackpad keeps sending it, each push smaller) is swallowed
+            // until it stops; one clearly stronger than the last is a fresh swipe, and counts
+            if (now < s.lockUntil) {
+                const size = Math.abs(dy)
+                const fresh = now >= s.glideEnd && size >= 8 && size > s.size * 1.5
+                s.size = now >= s.glideEnd ? size : Infinity
+                if (!fresh) {
+                    event.preventDefault()
+                    if (now - s.last < 120) s.lockUntil = Math.max(s.glideEnd, Math.min(now + 200, s.lockUntil + 80))
+                    s.last = now
+                    return
+                }
+                s.lockUntil = 0
+                s.sum = 0
+            }
             if (dy > 0 && k + 1 < count) {
                 if (y < holds[k] - 1) {
                     // still on the way through a part taller than the window: scroll, but stop at its bottom
