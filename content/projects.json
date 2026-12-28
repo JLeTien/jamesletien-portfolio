@@ -526,7 +526,7 @@
   {
     "slug": "decipher",
     "title": "Decipher",
-    "summary": "A word game for two teams of spies on everyone’s phones: one-word clues, 25 words, and one card you must never touch.",
+    "summary": "My own spin on Codenames for everyone’s phones. One word, one number, and may the team that thinks like its spymaster win.",
     "role": "Personal project",
     "timeline": "Dec 2026",
     "stack": [
@@ -544,6 +544,10 @@
     "kind": "design",
     "sections": [
       {
+        "heading": "Why I made it",
+        "body": "My friends and I have spent a lot of evenings playing Codenames, so many that we started to know the words by heart. I wanted a version with more words in the pool, so I made my own. Decipher is a spin-off of the classic with a twist of design. The websites we’d played on before felt clunky, so I kept this one simple: open the link, type your name, take a seat and play. It doesn’t do much else, but it does that job really well."
+      },
+      {
         "heading": "How it plays",
         "body": "Two teams, Green and Pink, share a board of 25 words. Each team has one spymaster, who can see which words belong to which team, which are duds, and which is the tripwire. On their turn, the spymaster sends a single word and a number, like “ocean 3”, to steer their agents towards that many of their own words. The agents keep guessing while they’re right. A dud or the other team’s word ends the turn, and the tripwire loses the game outright."
       },
@@ -557,7 +561,7 @@
       },
       {
         "heading": "The look",
-        "body": "I tried three directions before settling on one I call Specimen, after a type specimen sheet printed in two fluorescent inks. The board is a single hairline grid with no gaps and square corners, and every card has a coordinate, A1 to E5, so you can call out “B5!” across the table. The teams are fluoro green and pink; duds come out hatched like a misprint and the tripwire is solid ink with a cross, so every state reads without colour. Words are set in Inter Tight, and labels, coordinates and counts in JetBrains Mono. When a clue arrives it fills the screen in the team’s colour, with the word running up the side and the number cropped off the edge."
+        "body": "The look started with the FVS design systems book. I wanted to borrow from its colours and its design system, and land somewhere neon, fluorescent and a little techy, a long way from the cartoonish board game. I tried three directions before settling on one I call Specimen, after a type specimen sheet printed in two fluorescent inks: highlighter green and hot pink on white paper, with everything else in black. Like a real design system, it runs on a handful of tokens, two inks, a paper, a misprint grey, a hairline and square corners, and the same tokens are used in the code and in Figma. The board is a single hairline grid with no gaps, and every card has a coordinate, A1 to E5, so you can call out “B5!” across the table. Duds come out hatched like a misprint and the tripwire is solid ink with a cross, so every state reads without colour. Words are set in Inter Tight, and labels, coordinates and counts in JetBrains Mono, which gives the screens the feel of a readout. When a clue arrives it fills the screen in the team’s colour, with the word running up the side and the number cropped off the edge. Cards that have been found are covered by a flap of their colour with a folded corner; tap one to lift it and read the word again."
       },
       {
         "heading": "Under the hood",
