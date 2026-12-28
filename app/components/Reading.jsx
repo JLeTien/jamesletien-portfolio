@@ -53,7 +53,7 @@ const Covers = ({ books, year = false, eager = false, onOpen }) => {
     const tallest = Math.max(...books.map(({ width, height }) => height / width))
     const ref = useReveal()
     return (
-    <ul ref={ref} className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-4 lg:grid-cols-5'>
+    <ul ref={ref} className='grid grid-cols-2 items-start gap-x-[clamp(10px,1.4vw,22px)] gap-y-10 sm:grid-cols-5 lg:grid-cols-6'>
         {books.map((book, i) => {
             const { title, author, cover, width, height, progress, read, rating, take } = book
             return (
@@ -63,8 +63,8 @@ const Covers = ({ books, year = false, eager = false, onOpen }) => {
                     <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                         {cover
                             ? <Image src={cover} alt='' width={width} height={height}
-                            // two covers a row on phones, four on tablets, five on wide screens
-                            sizes='(min-width: 1024px) 18vw, (min-width: 640px) 23vw, 46vw' loading={eager && i < 5 ? 'eager' : undefined}
+                            // two covers a row on phones, five on tablets, six on wide screens
+                            sizes='(min-width: 1024px) 15vw, (min-width: 640px) 18vw, 46vw' loading={eager && i < 6 ? 'eager' : undefined}
                             className={`h-auto w-full rounded-sm ${edge} ${lift}`}/>
                             : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
                     </span>
