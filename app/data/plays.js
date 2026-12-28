@@ -21,6 +21,7 @@ import { keeping, redis, transaction } from './redis'
 //   from:n         songs by where I pressed play: playlist, album, artist, collection (Liked Songs) or other
 //   list:n         songs by the playlist, album or artist page they were played from, by its Spotify uri
 //   names          what each id is called: 'song:<id>', 'artist:<id>', 'album:<id>'
+//   artist:image   each artist's photo, by id, from my top artists (for standing in for Spotify)
 //   total          { n, ms } over all time
 //   since          when the first play kept was played
 //   gaps           list of { after, before }: times between which plays may be missing, as when Spotify couldn't be
@@ -278,6 +279,13 @@ export async function keptRecent() {
 // How far back each of Spotify's ranges reaches, in days.
 const reach = { short_term: 28, medium_term: 182, long_term: 365 }
 
+// Artists' photos, kept whenever my top artists are read from Spotify (a play doesn't say), for standing in.
+export async function keepArtistImages(artists) {
+    if (!keeping) return
+    const pairs = artists.filter((artist) => artist.id && artist.image).flatMap((artist) => [artist.id, artist.image])
+    if (pairs.length > 0) await redis([['HSET', key('artist:image'), ...pairs]])
+}
+
 // My most played songs and artists over each range, counted from the plays kept, as getTop gives them; null when
 // none are kept. Ties go to the one played most lately.
 export async function keptTop() {
@@ -299,6 +307,13 @@ export async function keptTop() {
         const most = (map) => [...map.values()].sort((a, b) => b.n - a.n).slice(0, 50)
         tracks[range] = most(songs).map(({ play }) => ({ ...asSong(play), id: play.id }))
         artists[range] = most(people).map(({ artist }) => ({ id: artist.id, name: artist.name, image: null, link: link('artist', artist.id) }))
+    }
+    // with the photos kept for them
+    const ids = [...new Set(Object.values(artists).flat().map((artist) => artist.id))]
+    if (ids.length > 0) {
+        const [photos] = await redis([['HMGET', key('artist:image'), ...ids]]).catch(() => [[]])
+        const photo = Object.fromEntries(ids.map((id, i) => [id, photos[i] ?? null]))
+        for (const list of Object.values(artists)) for (const artist of list) artist.image = photo[artist.id]
     }
     return Object.values(tracks).some((list) => list.length) ? { tracks, artists } : null
 }

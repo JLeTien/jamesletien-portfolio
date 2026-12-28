@@ -1,6 +1,6 @@
 import { cacheLife } from 'next/cache'
 import { decode } from './getFilms'
-import { keepPlays, keptRecent, keptTop } from './plays'
+import { keepArtistImages, keepPlays, keptRecent, keptTop } from './plays'
 import { keeping, redis } from './redis'
 
 // What I'm listening to, straight from my Spotify account through the Spotify Web API.
@@ -249,6 +249,7 @@ export async function refresh(name) {
             console.error(`Could not save ${name}:`, error.message)
         }
         if (name === 'recent') kept = await keepPlays(data).catch((error) => (console.error('Could not keep my plays:', error), 0))
+        if (name === 'top') await keepArtistImages(Object.values(data.artists).flat()).catch((error) => console.error('Could not keep the artists’ photos:', error.message))
     }
     return { data, kept, saved }
 }
