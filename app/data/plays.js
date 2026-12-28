@@ -1,5 +1,5 @@
 import { cacheLife } from 'next/cache'
-import { keeping, redis } from './redis'
+import { keeping, redis, transaction } from './redis'
 
 // Every song I play, kept from the day this started, since Spotify itself only remembers my last 50 (and lists a song
 // only once it has played for about 30 seconds). A job asks Spotify for those every half hour (see
@@ -7,9 +7,10 @@ import { keeping, redis } from './redis'
 // afresh (getSpotify.js), and any new ones are saved here, in Redis (redis.js). Without it, nothing is kept and the
 // page counts from the last 50 plays alone.
 //
-// Time listened: Spotify says when each song started and how long it is, not how long I listened. So a song counts
-// until the next one started, at most its full length (a skip counts for the seconds it played, a pause for no more
-// than the song). The newest play counts in full until the next one comes, then it's corrected.
+// Time listened: Spotify says when each song was played and how long it is, not how long I listened. Its time for a
+// play is when the song ended (the gaps between plays match the later song's length, less any crossfade), so a song
+// counts from the end of the one before, at most its full length: a skip counts the seconds it played, a pause or a
+// break between sessions no more than the song. The first play kept counts in full.
 //
 // What's kept (all under listening:):
 //   plays          every play once, in time order: `${when it started}|${song id}`
@@ -21,8 +22,11 @@ import { keeping, redis } from './redis'
 //   list:n         songs by the playlist, album or artist page they were played from, by its Spotify uri
 //   names          what each id is called: 'song:<id>', 'artist:<id>', 'album:<id>'
 //   total          { n, ms } over all time
-//   since          when the first play kept started
-//   last           the newest play kept, and the time counted for it, for correcting when the next comes
+//   since          when the first play kept was played
+//   gaps           list of { after, before }: times between which plays may be missing, as when Spotify couldn't be
+//                  asked for long enough that more than 50 songs went by
+//   version        how the counts were worked out; when it's behind, they're worked out again from every play
+//   keeping        held for a moment by the server saving plays, so two never count the same play
 
 export { keeping }
 const key = (name) => `listening:${name}`
@@ -46,52 +50,167 @@ const counts = (play, ms, n = 1) => [
     ...play.artists.map((artist) => ['HINCRBY', key('artist:ms'), artist.id, ms]),
 ]
 
+// What's kept of a play from getRecentlyPlayed (whose id is the song's, then when it was played).
+const toPlay = (song) => ({
+    t: song.played,
+    id: song.id.endsWith(`-${song.played}`) ? song.id.slice(0, -song.played.length - 1) : song.id,
+    name: song.name,
+    artists: song.artists.map((artist) => ({ id: artist.id ?? artist.name, name: artist.name })),
+    album: song.albumId ? { id: song.albumId, name: song.album } : null,
+    image: song.image,
+    length: song.duration ?? 0,
+    from: song.from,
+    list: song.fromUri ?? null,
+})
+const member = (play) => `${play.t}|${play.id}`
+const at = (play) => new Date(play.t).getTime()
+const inOrder = (a, b) => a.t.localeCompare(b.t) || a.id.localeCompare(b.id)
+// The time a play counts for, given the play before it (or none, for the first kept).
+const listened = (play, before) => Math.max(0, Math.min(play.length, before ? at(play) - at(before) : play.length))
+// What each play's name, artists' and album's say, for reading the counts later.
+const names = (play) => [
+    `song:${play.id}`, play.name,
+    ...play.artists.flatMap((artist) => [`artist:${artist.id}`, artist.name]),
+    ...(play.album ? [`album:${play.album.id}`, play.album.name] : []),
+]
+
+// How the counts are worked out now: 2 counts each play from the end of the one before (1 counted it to the start of
+// the next, taking Spotify's time for a play as when it began).
+const version = 2
+const counters = ['day:n', 'day:ms', 'hour:n', 'total', 'song:n', 'song:ms', 'artist:n', 'artist:ms', 'album:n', 'album:ms', 'from:n', 'list:n']
+
+// Work every count out again from the plays kept, as one transaction, and mark them as worked out the current way.
+// Run when the way of counting changes; nothing is lost, as the plays themselves are kept whole.
+async function recount() {
+    const [members] = await redis([['ZRANGE', key('plays'), 0, -1]])
+    const [stored] = members.length ? await redis([['HMGET', key('play'), ...members]]) : [[]]
+    const plays = stored.flatMap((json, i) => json ? [{ ...JSON.parse(json), member: members[i] }] : []).sort(inOrder)
+    // add the counts up here, then write each counter whole
+    const tally = {}
+    plays.forEach((play, i) => {
+        play.ms = listened(play, plays[i - 1])
+        for (const [, name, field, n] of counts(play, play.ms)) {
+            tally[name] ??= {}
+            tally[name][field] = (tally[name][field] ?? 0) + n
+        }
+    })
+    const commands = [['DEL', ...counters.map(key), key('last'), 'plays', 'plays:n', 'plays:ms', 'plays:since']]
+    for (const [name, fields] of Object.entries(tally)) commands.push(['HSET', name, ...Object.entries(fields).flat()])
+    if (plays.length > 0) {
+        commands.push(['HSET', key('play'), ...plays.flatMap(({ member, ...play }) => [member, JSON.stringify({ ...play, member })])])
+        commands.push(['HSET', key('names'), ...plays.flatMap(names)])
+        commands.push(['SET', key('since'), plays[0].t])
+    }
+    commands.push(['SET', key('version'), version])
+    await transaction(commands)
+    return plays.length
+}
+
 // Keep any of these plays (from getRecentlyPlayed) not already kept, and add them to the counts. Returns how many
-// were new.
+// were new. One server at a time; another trying meanwhile keeps none, leaving them for the next try (Spotify still
+// lists them). All of a try is saved as one transaction, so a failure part way never leaves a play half counted.
 export async function keepPlays(recent) {
     if (!keeping || recent.length === 0) return 0
-    // what's kept of each, oldest first
-    const plays = recent.map((song) => ({
-        t: song.played,
-        id: song.id.split('-')[0],
-        name: song.name,
-        artists: song.artists.map((artist) => ({ id: artist.id ?? artist.name, name: artist.name })),
-        album: song.albumId ? { id: song.albumId, name: song.album } : null,
-        image: song.image,
-        length: song.duration ?? 0,
-        from: song.from,
-        list: song.fromUri ?? null,
-    })).sort((a, b) => a.t.localeCompare(b.t))
+    const [mine] = await redis([['SET', key('keeping'), 1, 'NX', 'EX', 30]])
+    if (mine !== 'OK') return 0
+    try {
+        const [counted] = await redis([['GET', key('version')]])
+        if (Number(counted) !== version) await recount()
 
-    const members = plays.map((play) => `${play.t}|${play.id}`)
-    const added = await redis(plays.map((play, i) => ['ZADD', key('plays'), 'NX', new Date(play.t).getTime(), members[i]]))
-    const fresh = plays.map((play, i) => ({ ...play, member: members[i] })).filter((_, i) => added[i] === 1)
-    if (fresh.length === 0) return 0
+        const plays = [...new Map(recent.map(toPlay).map((play) => [member(play), play])).values()].sort(inOrder)
+        const known = await redis(plays.map((play) => ['ZSCORE', key('plays'), member(play)]))
+        const fresh = plays.filter((_, i) => known[i] === null)
+        if (fresh.length === 0) return 0
 
-    // each new play counts until the next one started, the newest in full for now
-    const start = (play) => new Date(play.t).getTime()
-    const fair = (play, next) => Math.max(0, Math.min(play.length, start(next) - start(play)))
-    fresh.forEach((play, i) => { play.ms = fresh[i + 1] ? fair(play, fresh[i + 1]) : play.length })
+        // the kept play just before the first new one, and any kept after it, whose time a new play before them changes
+        const from = at(fresh[0])
+        const [[prior], after] = await redis([
+            ['ZREVRANGEBYSCORE', key('plays'), `(${from}`, '-inf', 'LIMIT', 0, 1],
+            ['ZRANGEBYSCORE', key('plays'), from, '+inf'],
+        ])
+        const near = [...(prior ? [prior] : []), ...after]
+        const [stored] = near.length ? await redis([['HMGET', key('play'), ...near]]) : [[]]
+        const kept = stored.flatMap((json, i) => json ? [{ ...JSON.parse(json), member: near[i], kept: true }] : [])
+        const all = [...kept, ...fresh.map((play) => ({ ...play, member: member(play) }))].sort(inOrder)
 
-    const commands = []
-    // the play that was newest before: now the next has come, count it only up to when that one started
-    const [before] = await redis([['GET', key('last')]])
-    const last = before ? JSON.parse(before) : null
-    if (last && last.t < fresh[0].t) {
-        const ms = fair(last, fresh[0])
-        if (ms !== last.ms) commands.push(...counts(last, ms - last.ms, 0), ['HSET', key('play'), last.member, JSON.stringify({ ...last, ms })])
+        const commands = []
+        all.forEach((play, i) => {
+            if (play.member === prior) return  // its own time hangs on the one before it, which doesn't change
+            const ms = listened(play, all[i - 1])
+            const saved = { ...play, ms }
+            delete saved.kept
+            if (play.kept) {
+                if (ms !== play.ms) commands.push(...counts(play, ms - (play.ms ?? 0), 0), ['HSET', key('play'), play.member, JSON.stringify(saved)])
+                return
+            }
+            commands.push(
+                ['ZADD', key('plays'), at(play), play.member],
+                ['HSET', key('play'), play.member, JSON.stringify(saved)],
+                ['HSET', key('names'), ...names(play)],
+                ...counts(play, ms),
+            )
+        })
+        if (!prior) commands.push(['SET', key('since'), fresh[0].t])
+        // none of Spotify's last 50 was kept yet, though older ones were: some between may never have been seen
+        if (prior && plays.length >= 50 && fresh.length === plays.length) {
+            const before = kept.find((play) => play.member === prior)
+            commands.push(['RPUSH', key('gaps'), JSON.stringify({ after: before?.t ?? null, before: fresh[0].t })])
+        }
+        await transaction(commands)
+        return fresh.length
+    } finally {
+        await redis([['DEL', key('keeping')]]).catch(() => {})
     }
-    for (const play of fresh) {
-        commands.push(['HSET', key('play'), play.member, JSON.stringify(play)], ...counts(play, play.ms))
-        commands.push(['HSET', key('names'), `song:${play.id}`, play.name])
-        for (const artist of play.artists) commands.push(['HSET', key('names'), `artist:${artist.id}`, artist.name])
-        if (play.album) commands.push(['HSET', key('names'), `album:${play.album.id}`, play.album.name])
+}
+
+// How much is kept, in short: how many plays, the songs and time over all time, and how many gaps there may be.
+export async function keptTotals() {
+    if (!keeping) return null
+    const [plays, [n, ms], gaps] = await redis([['ZCARD', key('plays')], ['HMGET', key('total'), 'n', 'ms'], ['LLEN', key('gaps')]])
+    return { plays, songs: Number(n) || 0, ms: Number(ms) || 0, gaps }
+}
+
+// Everything kept, for using the numbers elsewhere: the totals, each day, each hour of the day, each song, artist
+// and album (most played first, with names), where I played from, any gaps, and with `withPlays`, every play.
+export async function exportPlays({ withPlays = false } = {}) {
+    if (!keeping) return null
+    const hashes = [...counters, 'names']
+    const [counted, ...rest] = await redis([['ZCARD', key('plays')], ...hashes.map((name) => ['HGETALL', key(name)]),
+        ['GET', key('since')], ['LRANGE', key('gaps'), 0, -1]])
+    const read = Object.fromEntries(hashes.map((name, i) => {
+        const flat = rest[i]
+        const fields = {}
+        for (let j = 0; j < flat.length; j += 2) fields[flat[j]] = name === 'names' ? flat[j + 1] : Number(flat[j + 1])
+        return [name, fields]
+    }))
+    const [since, gaps] = rest.slice(hashes.length)
+    const each = (kind) => Object.entries(read[`${kind}:n`])
+        .map(([id, n]) => ({ id, name: read.names[`${kind}:${id}`] ?? null, n, ms: read[`${kind}:ms`][id] ?? 0 }))
+        .sort((a, b) => b.n - a.n || b.ms - a.ms)
+    const out = {
+        since,
+        plays: counted,
+        total: { n: read.total.n ?? 0, ms: read.total.ms ?? 0 },
+        days: Object.fromEntries(Object.keys(read['day:n']).sort().map((day) => [day, { n: read['day:n'][day], ms: read['day:ms'][day] ?? 0 }])),
+        hours: read['hour:n'],
+        from: read['from:n'],
+        lists: read['list:n'],
+        songs: each('song'),
+        artists: each('artist'),
+        albums: each('album'),
+        gaps: gaps.map((gap) => JSON.parse(gap)),
     }
-    const newest = fresh.at(-1)
-    if (!last || last.t < newest.t) commands.push(['SET', key('last'), JSON.stringify(newest)])
-    commands.push(['SET', key('since'), fresh[0].t, 'NX'])
-    await redis(commands)
-    return fresh.length
+    if (withPlays) {
+        const [members] = await redis([['ZRANGE', key('plays'), 0, -1]])
+        const [stored] = members.length ? await redis([['HMGET', key('play'), ...members]]) : [[]]
+        out.everyPlay = stored.flatMap((json) => {
+            if (!json) return []
+            const play = JSON.parse(json)
+            delete play.member
+            return [play]
+        })
+    }
+    return out
 }
 
 // The songs I've played each day since keeping began, and the time: { since, days: { '2026-12-27': { n, ms } } },
@@ -113,10 +232,6 @@ export async function getPlayHistory() {
         return null
     }
 }
-
-// The plays kept under the first way of keeping them, before there was more to each; cleared once, when the new way
-// starts, since Spotify's last 50 (which the new way keeps straight away) still hold them all.
-export const clearOldKeys = () => keeping ? redis([['DEL', 'plays', 'plays:n', 'plays:ms', 'plays:since']]) : []
 
 // ---- Standing in for Spotify -----------------------------------------------------------------------------------
 // When Spotify can't be reached and nothing read from it was saved yet, the page still has the plays kept here: my

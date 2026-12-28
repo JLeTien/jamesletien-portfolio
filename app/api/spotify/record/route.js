@@ -1,11 +1,11 @@
 import { refresh, refreshOld, spotifyBlockedUntil } from '../../../data/getSpotify'
-import { clearOldKeys, keeping, keptRecent } from '../../../data/plays'
+import { keeping, keptRecent, keptTotals } from '../../../data/plays'
 
 // Saves my latest plays (Spotify remembers only the last 50), so the Listening page can count every song I play.
 // The page saves them too whenever it reads recent plays afresh; this makes sure it happens even when no one visits.
 // It also saves a fresh copy of the rest the page shows (top songs, playlists, liked songs) twice a day, for the page
 // to fall back on whenever Spotify can't be reached.
-// Called every half hour by a GitHub Action (.github/workflows/record-plays.yml), and once a day by Vercel's cron as
+// Called every 20 minutes by a GitHub Action (.github/workflows/record-plays.yml), and once a day by Vercel's cron as
 // a backup (vercel.json). Both send the CRON_SECRET environment variable, so no one else can set it off.
 export async function GET(request) {
     const secret = process.env.CRON_SECRET
@@ -20,10 +20,11 @@ export async function GET(request) {
     }
     try {
         const { data: plays, kept } = await refresh('recent')
-        await clearOldKeys()
         // and twice a day, the rest the page shows, so a recent copy of it is always saved
         const saved = await refreshOld(['top', 'playlists', 'liked'], 12 * 60 * 60 * 1000)
-        return Response.json({ read: plays.length, kept, saved })
+        // and how much is kept now, to see at a glance that it's counting
+        const totals = await keptTotals().catch((error) => `unknown: ${error.message}`)
+        return Response.json({ read: plays.length, kept, saved, totals })
     } catch (error) {
         console.error('Could not keep my plays:', error)
         return Response.json({ error: 'Could not keep the plays' }, { status: 500 })
