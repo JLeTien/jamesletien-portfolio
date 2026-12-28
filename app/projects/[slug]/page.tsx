@@ -18,17 +18,21 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return project ? { title: project.title, description: project.summary } : {};
 }
 
-// A section's text: each line is a paragraph, and lines that start "1.", "2." and so on make a numbered list.
+// A section's text: each line is a paragraph; lines that start "1.", "2." and so on make a numbered list,
+// and lines that start "-" make a bulleted one.
 function Body({ text }: { text: string }) {
-  const blocks: ({ kind: "p"; text: string } | { kind: "ol"; items: string[] })[] = [];
+  const blocks: ({ kind: "p"; text: string } | { kind: "ol" | "ul"; items: string[] })[] = [];
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (!line) continue;
     const step = line.match(/^\d+[.)]\s+(.*)$/);
+    const dot = line.match(/^[-•]\s+(.*)$/);
+    const kind = step ? "ol" : dot ? "ul" : null;
     const last = blocks[blocks.length - 1];
-    if (step) {
-      if (last?.kind === "ol") last.items.push(step[1]);
-      else blocks.push({ kind: "ol", items: [step[1]] });
+    if (kind) {
+      const item = (step ?? dot)![1];
+      if (last?.kind === kind) last.items.push(item);
+      else blocks.push({ kind, items: [item] });
     } else blocks.push({ kind: "p", text: line });
   }
   return (
@@ -36,10 +40,14 @@ function Body({ text }: { text: string }) {
       {blocks.map((block, i) =>
         block.kind === "p" ? (
           <p key={i}>{block.text}</p>
-        ) : (
+        ) : block.kind === "ol" ? (
           <ol key={i} className="grid list-decimal gap-1.5 pl-5 marker:text-muted">
             {block.items.map((item, j) => <li key={j} className="pl-1">{item}</li>)}
           </ol>
+        ) : (
+          <ul key={i} className="grid list-disc gap-1.5 pl-5 marker:text-muted">
+            {block.items.map((item, j) => <li key={j} className="pl-1">{item}</li>)}
+          </ul>
         ),
       )}
     </div>

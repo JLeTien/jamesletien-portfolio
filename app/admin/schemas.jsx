@@ -236,7 +236,7 @@ export const projects = {
         { key: 'sections', label: 'Write-up', type: 'list', itemName: 'Section', newItem: () => ({ heading: '', body: '' }), itemTitle: (s) => s.heading,
             fields: [
                 { key: 'heading', label: 'Heading', keep: true },
-                { key: 'body', label: 'Text', type: 'textarea', hidden: (s) => s.diagram, hint: 'Each new line is a new paragraph. Start lines with 1., 2., 3. for a numbered list.' },
+                { key: 'body', label: 'Text', type: 'textarea', hidden: (s) => s.diagram, hint: 'Each new line is a new paragraph. Start lines with 1., 2., 3. for a numbered list, or with - for dot points.' },
                 { key: 'diagram', label: 'Diagram', type: 'custom', render: ({ item }) => item.diagram
                     ? <p className='rounded-xl bg-white px-3.5 py-2.5 text-[13px] leading-[1.45] text-muted'>This section is a diagram. It stays as it is; change it on a computer.</p>
                     : null },
