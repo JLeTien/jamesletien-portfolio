@@ -49,6 +49,9 @@ async function block(response) {
 // When the page can expect to read Spotify again, or 0 if it can now.
 export const spotifyBlockedUntil = async () => (await blocked()) ? blockedUntil : 0
 
+// How long to wait for Spotify to answer.
+const wait = 10 * 1000
+
 // A short-lived access token (Spotify's last an hour), swapped for the refresh token and reused for 50 minutes,
 // by this server and, through Redis, every other.
 let token = null
@@ -67,6 +70,7 @@ async function getToken() {
         method: 'POST',
         headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
+        signal: AbortSignal.timeout(wait),
     })
     if (response.status === 429) await block(response)
     if (!response.ok) throw new Error(`Spotify answered ${response.status} when signing in`)
@@ -82,10 +86,11 @@ const forgetToken = async () => {
     if (keeping) await redis([['DEL', key('token')]]).catch(() => {})
 }
 
-// GET a path from the Web API as JSON. Null when nothing came back (204, as when nothing is playing).
+// GET a path from the Web API as JSON. Null when nothing came back (204, as when nothing is playing). Gives up after
+// `wait`, so a Spotify that's down and not answering never holds the page up.
 const spotify = async (path) => {
     if (Date.now() < blockedUntil) throw new Error('Spotify asked to wait')
-    const response = await fetch(`${api}${path}`, { headers: { Authorization: `Bearer ${await getToken()}` } })
+    const response = await fetch(`${api}${path}`, { headers: { Authorization: `Bearer ${await getToken()}` }, signal: AbortSignal.timeout(wait) })
     if (response.status === 204) return null
     if (response.status === 429) await block(response)
     if (response.status === 401) await forgetToken()
@@ -144,7 +149,7 @@ const reads = {
         standIn: keptRecent,
         read: async () => {
             const recent = await spotify('/me/player/recently-played?limit=50')
-            return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id}-${played}`, played, from: context?.type ?? null, fromUri: context?.uri ?? null }))
+            return (recent?.items ?? []).map(({ track, played_at: played, context }) => ({ ...shape(track), id: `${track.id ?? track.uri}-${played}`, played, from: context?.type ?? null, fromUri: context?.uri ?? null }))
         },
     },
 
@@ -230,15 +235,21 @@ const reads = {
     },
 }
 
-// Read one afresh and save it. Reading recent plays also keeps any new ones (plays.js); `kept` says how many.
+// Read one afresh and save it. Reading recent plays also keeps any new ones (plays.js); `kept` says how many, and
+// `saved` whether it was saved (it isn't without Redis, or when Redis can't be reached; what was read still is shown).
 export async function refresh(name) {
     const data = await reads[name].read()
-    let kept = 0
+    let kept = 0, saved = false
     if (keeping) {
-        await redis([['SET', key(name), JSON.stringify({ at: Date.now(), data })]])
+        try {
+            await redis([['SET', key(name), JSON.stringify({ at: Date.now(), data })]])
+            saved = true
+        } catch (error) {
+            console.error(`Could not save ${name}:`, error.message)
+        }
         if (name === 'recent') kept = await keepPlays(data).catch((error) => (console.error('Could not keep my plays:', error), 0))
     }
-    return { data, kept }
+    return { data, kept, saved }
 }
 
 // Read afresh and save each of `names` whose saved copy is missing or older than `age` (ms), one at a time, stopping
@@ -265,7 +276,9 @@ export async function refreshOld(names, age) {
 
 // What's saved, read afresh first if it's grown old and Spotify can be asked (by one server at a time: the others
 // show what's saved meanwhile). Failing those, what the plays kept can stand in with. `ok` is false when what's shown
-// isn't from Spotify, so it's tried again soon.
+// isn't from Spotify. `life` is how long the page may keep it: a minute or so when it's from Redis (which is checked
+// again then) or there's nothing yet, and hours when it was read straight from Spotify without being saved (without
+// Redis, or when Redis is down), so Spotify isn't asked for everything every minute.
 async function saved(name) {
     const { empty, fresh } = reads[name]
     let stored = null
@@ -276,29 +289,35 @@ async function saved(name) {
         } catch (error) {
             console.error(`Could not read the saved ${name} songs:`, error.message)
         }
-        if (stored && Date.now() - stored.at < fresh) return { data: stored.data, ok: true }
+        if (stored && Date.now() - stored.at < fresh) return { data: stored.data, ok: true, life: 'minutes' }
     }
     try {
         if (!(await blocked())) {
-            const [mine] = keeping ? await redis([['SET', key(`reading:${name}`), 1, 'NX', 'EX', 60]]) : ['OK']
-            if (mine === 'OK') return { data: (await refresh(name)).data, ok: true }
+            // one server at a time reads it; if Redis can't say whose turn it is, this one reads it anyway
+            const [mine] = keeping
+                ? await redis([['SET', key(`reading:${name}`), 1, 'NX', 'EX', 60]]).catch(() => ['OK'])
+                : ['OK']
+            if (mine === 'OK') {
+                const { data, saved: put } = await refresh(name)
+                return { data, ok: true, life: put ? 'minutes' : 'hours' }
+            }
         }
     } catch (error) {
         console.error(`Could not read ${name} from Spotify:`, error.message)
     }
-    if (stored) return { data: stored.data, ok: true }
+    if (stored) return { data: stored.data, ok: true, life: 'minutes' }
     try {
         const stand = await reads[name].standIn?.()
-        if (stand && (!Array.isArray(stand) || stand.length)) return { data: stand, ok: false }
+        if (stand && (!Array.isArray(stand) || stand.length)) return { data: stand, ok: false, life: 'minutes' }
     } catch (error) {
         console.error(`Could not make up ${name} from the plays kept:`, error.message)
     }
-    return { data: empty, ok: false }
+    return { data: empty, ok: false, life: 'minutes' }
 }
 
 // ---- For the page --------------------------------------------------------------------------------------------
-// With Redis, each checks what's saved every minute or so; without it, each keeps what Spotify said for as long as
-// it did before, and tries again in a minute when Spotify couldn't be reached.
+// With Redis, each checks what's saved every minute or so; without it, each keeps what Spotify said for hours (recent
+// plays for minutes), and tries again in a minute when Spotify couldn't be reached.
 
 export async function getRecentlyPlayed() {
     'use cache'
@@ -309,22 +328,22 @@ export async function getRecentlyPlayed() {
 
 export async function getTop() {
     'use cache'
-    const { data, ok } = await saved('top')
-    cacheLife(keeping || !ok ? 'minutes' : 'hours')
+    const { data, life } = await saved('top')
+    cacheLife(life)
     return data
 }
 
 export async function getPlaylists() {
     'use cache'
-    const { data, ok } = await saved('playlists')
-    cacheLife(keeping || !ok ? 'minutes' : 'hours')
+    const { data, life } = await saved('playlists')
+    cacheLife(life)
     return data
 }
 
 export async function getLiked() {
     'use cache'
-    const { data, ok } = await saved('liked')
-    cacheLife(keeping || !ok ? 'minutes' : 'hours')
+    const { data, life } = await saved('liked')
+    cacheLife(life)
     return data
 }
 
@@ -348,7 +367,9 @@ export async function getNowPlaying() {
         if (keeping) await redis([['SET', key('now'), JSON.stringify(playing), 'PX', 20 * 1000]]).catch(() => {})
         return playing
     } catch (error) {
+        // shown as nothing playing (so the last song played) for the next 20 seconds, rather than asked again at once
         console.error('Could not read what is playing on Spotify:', error.message)
+        if (keeping) await redis([['SET', key('now'), 'null', 'PX', 20 * 1000]]).catch(() => {})
         return null
     }
 }
