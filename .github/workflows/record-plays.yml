@@ -1,7 +1,11 @@
-# Every half hour, asks the site to save my latest Spotify plays (Spotify keeps only the last 50, so they're saved
+# Asks the site every 20 minutes to save my latest Spotify plays (Spotify keeps only the last 50, so they're saved
 # before they drop off). Needs two settings in the repo (Settings, Secrets and variables, Actions):
 #   secret   CRON_SECRET   the same value as the CRON_SECRET environment variable on Vercel
 #   variable SITE_URL      the live site's address, such as https://example.com
+#
+# GitHub starts scheduled runs late, often hours apart, so a scheduled run doesn't ask once and stop: it asks every
+# 20 minutes for about five and a half hours, and the next one starts as it finishes (one at a time). Started by hand
+# (Actions, Record plays, Run workflow), it asks once.
 name: Record plays
 
 on:
@@ -9,10 +13,14 @@ on:
     - cron: '*/30 * * * *'
   workflow_dispatch:
 
+concurrency:
+  group: record-plays-${{ github.event_name }}
+  cancel-in-progress: false
+
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 350
     steps:
       - name: Save the latest plays
         env:
@@ -20,4 +28,16 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           if [ -z "$CRON_SECRET" ] || [ -z "$SITE_URL" ]; then echo "CRON_SECRET or SITE_URL is not set yet"; exit 0; fi
-          curl --fail --silent --show-error --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/spotify/record"
+          times=1
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then times=17; fi
+          failed=0
+          for i in $(seq 1 $times); do
+            if curl --fail --silent --show-error --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/spotify/record"; then
+              echo
+            else
+              echo "Could not reach the site this time"; failed=$((failed + 1))
+            fi
+            if [ "$i" -lt "$times" ]; then sleep 1200; fi
+          done
+          # fail the run (so GitHub says so) only if every try failed
+          if [ "$failed" -eq "$times" ]; then exit 1; fi
