@@ -25,10 +25,12 @@ export async function GET(request) {
         // and twice a day, the rest the page shows, so a recent copy of it is always saved
         const lists = ['top', 'playlists', 'liked']
         const now = new URL(request.url).searchParams.get('now')?.split(',').filter((name) => lists.includes(name)) ?? []
-        const saved = [...await refreshOld(now, 0), ...await refreshOld(lists.filter((name) => !now.includes(name)), 12 * 60 * 60 * 1000)]
+        const asked = {}
+        for (const name of now) asked[name] = await refresh(name).then(({ saved }) => (saved ? 'saved' : 'read, not saved'), (error) => error.message)
+        const saved = await refreshOld(lists.filter((name) => !now.includes(name)), 12 * 60 * 60 * 1000)
         // and how much is kept now, to see at a glance that it's counting
         const totals = await keptTotals().catch((error) => `unknown: ${error.message}`)
-        return Response.json({ read: plays.length, kept, saved, totals })
+        return Response.json({ read: plays.length, kept, saved, totals, ...(now.length && { now: asked }) })
     } catch (error) {
         console.error('Could not keep my plays:', error)
         return Response.json({ error: 'Could not keep the plays' }, { status: 500 })
