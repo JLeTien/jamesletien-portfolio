@@ -37,7 +37,7 @@ const tintOf = (src, done) => {
 
 // A record: black vinyl with fine grooves, the cover as its label and a hole in the middle; it turns while
 // `spinning`. The light on it stays put while it turns, as a real one's would.
-const Record = ({ image, spinning }) => (
+export const Record = ({ image, spinning }) => (
     <span className='relative block size-full rounded-full shadow-[0_8px_24px_rgb(0_0_0/0.4)]'>
         <span className={`absolute inset-0 rounded-full [animation:spin_3.6s_linear_infinite] motion-reduce:[animation:none] ${spinning ? '' : '[animation-play-state:paused]'}`}
         style={{ background: 'repeating-radial-gradient(circle, #121212 0 1.2px, #1d1d1d 1.2px 2.6px)' }}>

@@ -6,6 +6,7 @@ import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import { useSectionLock } from './useSectionLock'
 import { Card, DayGrid, SunArc, spent } from './ListeningCharts'
+import AlbumWheel from './AlbumWheel'
 import Discover from './Discover'
 
 // Spotify's covers and artist photos are square.
@@ -544,7 +545,20 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // at its top; under them three cards of figures (Insights). The second, Discover, is my playlists drifting
 // across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
-const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, playlists, profile }) => {
+// The albums for the wheel: the ones I've played most, from the plays kept, then any more from my top songs and
+// recent plays, so there are enough to go round from the start. Each needs a cover.
+const wheelOf = (kept, top, recent) => {
+    const albums = new Map((kept ?? []).map((album) => [album.id, album]))
+    const songs = [...(top.tracks.short_term ?? []), ...(top.tracks.medium_term ?? []), ...(top.tracks.long_term ?? []), ...recent]
+    for (const song of songs) {
+        if (albums.size >= 20) break
+        if (!song.albumId || !song.image || albums.has(song.albumId)) continue
+        albums.set(song.albumId, { id: song.albumId, name: song.album, artist: song.albumArtists?.[0] ?? song.artists[0]?.name ?? null, image: song.image, link: song.albumLink, n: 0, ms: 0 })
+    }
+    return [...albums.values()].slice(0, 20)
+}
+
+const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, playlists, profile, albums: kept }) => {
     const clock = useNow()
     const [range, setRange] = useState(ranges[0].key)
     const fit = useRef(null)
@@ -565,6 +579,7 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
     const songWas = places(longer[range] && top.tracks[longer[range]], songKey)
     const artistWas = places(longer[range] && top.artists[longer[range]], (artist) => artist.id)
     const hasTop = Object.values(top.tracks).some((l) => l.length) || Object.values(top.artists).some((l) => l.length)
+    const albums = wheelOf(kept, top, recent)
 
     if (recent.length === 0 && !hasTop && playlists.length === 0) {
         return (
@@ -639,6 +654,23 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
                             <a href={profile} target='_blank' rel='noreferrer' className={quiet}>From my Spotify ↗</a>
                         </p>
                     )}
+                </section>
+            )}
+
+            {/* the albums I've played, on a wheel to spin (AlbumWheel.jsx) */}
+            {albums.length >= 6 && (
+                <section aria-labelledby='listening-spin' className='flex flex-col pt-6 pb-16'>
+                    <div className='px-[clamp(16px,5.5vw,88px)]'>
+                        <Head id='listening-spin' title='Spin an album' n={albums.length}>
+                            <p className='text-[12px] leading-[1.4] text-muted'>
+                                Ones I’ve played most. <span className='min-[900px]:hidden'>Swipe the wheel or tap Spin</span>
+                                <span className='hidden min-[900px]:inline'>Drag the wheel or press Spin, and see what comes up</span>
+                            </p>
+                        </Head>
+                    </div>
+                    <div className='pt-[clamp(16px,4vh,48px)]'>
+                        <AlbumWheel albums={albums}/>
+                    </div>
                 </section>
             )}
 

@@ -136,6 +136,21 @@ test('stand-ins from the plays kept: recent newest first, top songs by range, ar
     assert.equal(top.artists.short_term[0].image, 'https://i.scdn.co/image/x')
 })
 
+test('albums for the wheel: most played first, with covers, times and links', async () => {
+    clear()
+    const album = (c) => ({ albumId: id(c), album: `Album ${c}`, image: `https://i.scdn.co/image/${c}` })
+    await plays.keepPlays([
+        song(T, 'a', 200e3, album('P')), song(T + 3 * min, 'b', 190e3, album('Q')), song(T + 6 * min, 'c', 200e3, album('Q')),
+        song(T + 9 * min, 'd', 200e3, { albumId: id('R'), album: 'No cover', image: null }),
+    ])
+    const albums = await plays.getKeptAlbums()
+    assert.deepEqual(albums.map((a) => [a.name, a.n]), [['Album Q', 2], ['Album P', 1]])
+    assert.equal(albums[0].ms, 180e3 + 180e3)
+    assert.equal(albums[0].link, `https://open.spotify.com/album/${id('Q')}`)
+    assert.equal(albums[0].artist, 'Artist')
+})
+
+// last, as it leaves the database counted as down for half a minute
 test('a slow database is given up on after 5 seconds, then left alone for a while', async () => {
     control.delay = 6000
     const start = Date.now()

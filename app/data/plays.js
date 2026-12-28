@@ -317,3 +317,30 @@ export async function keptTop() {
     }
     return Object.values(tracks).some((list) => list.length) ? { tracks, artists } : null
 }
+
+// The albums I've played most, counted from the plays kept, for the album wheel on the Listening page: up to `most`,
+// most played first, each { id, name, artist, image, link, n, ms, last } (`last` when I last played it). Empty when
+// nothing is kept.
+export async function getKeptAlbums(most = 24) {
+    'use cache'
+    cacheLife('minutes')
+    if (!keeping) return []
+    try {
+        const albums = new Map()
+        for (const play of await keptPlays(0, 20000)) {
+            if (!play.album?.id) continue
+            const album = albums.get(play.album.id) ?? {
+                id: play.album.id, name: play.album.name, artist: play.artists[0]?.name ?? null, image: play.image ?? null,
+                link: link('album', play.album.id), n: 0, ms: 0, last: play.t,
+            }
+            album.n++
+            album.ms += play.ms ?? 0
+            album.image ??= play.image
+            albums.set(play.album.id, album)
+        }
+        return [...albums.values()].filter((album) => album.image).sort((a, b) => b.n - a.n || b.ms - a.ms).slice(0, most)
+    } catch (error) {
+        console.error('Could not count the albums kept:', error.message)
+        return []
+    }
+}
