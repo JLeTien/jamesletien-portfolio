@@ -150,12 +150,12 @@ const NowPlaying = ({ initial, last }) => {
                             <span>{length(track.duration)}</span>
                         </div>
                     )}
-                    <p className='flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-[1.4]'>
+                    <p className='flex flex-wrap gap-x-4 gap-y-1 pointer-coarse:gap-y-3 text-[12px] leading-[1.4]'>
                         {track.link && (
                             <button type='button' onClick={press} onPointerEnter={ready} onFocus={ready} aria-expanded={player === 'on'}
-                            className='key-light cursor-pointer text-white transition-colors hover:text-white/75'>{player === 'on' ? 'Hide player' : 'Play ▸'}</button>
+                            className='tap key-light cursor-pointer text-white transition-colors hover:text-white/75'>{player === 'on' ? 'Hide player' : 'Play ▸'}</button>
                         )}
-                        <a href={track.link} target='_blank' rel='noreferrer' className='key-light text-white/75 transition-colors hover:text-white'>Open in Spotify ↗</a>
+                        <a href={track.link} target='_blank' rel='noreferrer' className='tap key-light text-white/75 transition-colors hover:text-white'>Open in Spotify ↗</a>
                     </p>
                 </div>
             </div>

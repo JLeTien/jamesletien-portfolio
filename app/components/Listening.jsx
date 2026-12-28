@@ -123,7 +123,7 @@ const Over = ({ ranges, value, onChange }) => (
     <div role='group' aria-label='Most played over' className='flex flex-wrap items-baseline gap-x-3.5 gap-y-1 text-[12px] leading-[1.4]'>
         {ranges.map((range) => (
             <button key={range.key} type='button' aria-pressed={value === range.key} onClick={() => onChange(range.key)}
-            className={`cursor-pointer rounded-sm transition-colors outline-none
+            className={`tap cursor-pointer rounded-sm transition-colors outline-none
             ${value === range.key ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[5px]' : 'text-muted hover:text-ink'}`}>
                 {range.label}
             </button>
@@ -211,7 +211,7 @@ const Recent = ({ songs, liked, now, updated }) => {
                     <div role='group' aria-label='Show' className='flex items-baseline gap-x-3.5 text-[12px] leading-[1.4]'>
                         {kinds.map(([kind, label]) => (
                             <button key={kind} type='button' aria-pressed={showing === kind} onClick={() => setShowing(kind)}
-                            className={`cursor-pointer rounded-sm transition-colors outline-none
+                            className={`tap cursor-pointer rounded-sm transition-colors outline-none
                             ${showing === kind ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[5px]' : 'text-muted hover:text-ink'}`}>
                                 {label}
                             </button>
@@ -546,16 +546,17 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
 // The albums for the wheel: the ones I've played most, from the plays kept, then any more from my top songs and
-// recent plays, so there are enough to go round from the start. Each needs a cover.
+// recent plays, so there are enough to go round from the start, up to `wheel`. Each needs a cover.
+const wheel = 30
 const wheelOf = (kept, top, recent) => {
     const albums = new Map((kept ?? []).map((album) => [album.id, album]))
     const songs = [...(top.tracks.short_term ?? []), ...(top.tracks.medium_term ?? []), ...(top.tracks.long_term ?? []), ...recent]
     for (const song of songs) {
-        if (albums.size >= 40) break
+        if (albums.size >= wheel) break
         if (!song.albumId || !song.image || albums.has(song.albumId)) continue
         albums.set(song.albumId, { id: song.albumId, name: song.album, artist: song.albumArtists?.[0] ?? song.artists[0]?.name ?? null, image: song.image, link: song.albumLink, n: 0, ms: 0 })
     }
-    return [...albums.values()].slice(0, 40)
+    return [...albums.values()].slice(0, wheel)
 }
 
 const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, playlists, profile, albums: kept }) => {

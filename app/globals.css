@@ -63,6 +63,17 @@
   }
 }
 
+/* On touch screens, `tap` gives a small link or button a bigger invisible area to tap (at least 40px each way,
+   centred on it) without changing how it looks. Use it where there's room around the target; for links stacked
+   close together, give them real room on touch screens instead (pointer-coarse:py-…), so the areas don't overlap.
+   In the components layer, so a positioning utility on the same element (`absolute`) still wins. */
+@layer components {
+  @media (pointer: coarse) {
+    .tap { position: relative; }
+    .tap::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); translate: -50% -50%; }
+  }
+}
+
 /* Keyboard focus, across the whole site: the link or button you've reached with Tab turns ink with white text,
    like a key held down. This one rule covers them all; a class marks the few that can't simply turn ink:
      key-name    a card with a picture: only its name (the part marked data-key) turns ink; marking the picture

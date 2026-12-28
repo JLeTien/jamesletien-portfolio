@@ -5,7 +5,7 @@ import credits, { pages } from "../data/credits";
 
 export const metadata = { title: "Credits" };
 
-const link = "underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600";
+const link = "tap underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600";
 
 const row = "grid gap-x-[clamp(10px,1.4vw,22px)] gap-y-3 border-t border-step py-7 min-[900px]:grid-cols-[5fr_3fr_4fr]";
 const name = "text-[clamp(1.125rem,0.95rem+0.6vw,1.5rem)] leading-[1.2] font-medium tracking-[-0.02em]";

@@ -61,13 +61,13 @@ const PhotoGallery = ({ photos }) => {
                 </div>
 
                 <div role='group' aria-label={categories.find((c) => c.key === by).label}
-                className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 pointer-coarse:gap-y-3 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
                     {tabs.map(({ value: tab, label, count }) => {
                         const active = value === tab
                         return (
                             <button key={label} type='button' aria-pressed={active} onClick={() => setValue(tab)}
                             aria-label={`${label}, ${count} ${count === 1 ? 'photo' : 'photos'}`}
-                            className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                            className={`tap flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
                                 {by === 'colour' && tab && <span aria-hidden='true' className='mt-[0.3em] mr-[0.35em] size-[0.55em] shrink-0 rounded-full' style={{ background: swatch(tab) }}/>}
                                 <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
                                 <Count n={count}/>

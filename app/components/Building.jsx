@@ -242,7 +242,7 @@ const Building = () => {
                     style={{ opacity: 'var(--caption)' }}>
                         <span>Tap a level to look inside</span>
                         <button type='button' onClick={close} tabIndex={level === -1 && open ? 0 : -1}
-                        className='rounded-full border border-step px-3 py-1 text-[12px] leading-none whitespace-nowrap transition-colors hover:border-muted'>
+                        className='tap rounded-full border border-step px-3 py-1 text-[12px] leading-none whitespace-nowrap transition-colors hover:border-muted'>
                             Put it back together
                         </button>
                     </div>
@@ -253,7 +253,7 @@ const Building = () => {
                         {floors.map((floor, k) => (
                             <li key={floor.level}>
                                 <button type='button' tabIndex={open ? 0 : -1} onClick={() => go(k)} aria-pressed={k === level}
-                                className={`flex items-center gap-2 rounded-full border px-2.5 py-1 text-[12px] leading-none transition-colors ${k === level ? 'border-ink bg-ink text-white' : 'border-step bg-white/85 text-ink hover:border-muted'}`}>
+                                className={`flex items-center justify-center gap-2 rounded-full border px-2.5 py-1 text-[12px] leading-none pointer-coarse:min-h-8 pointer-coarse:min-w-8 transition-colors ${k === level ? 'border-ink bg-ink text-white' : 'border-step bg-white/85 text-ink hover:border-muted'}`}>
                                     <span className='font-medium'>{floor.level}</span>
                                     <span className='hidden min-[900px]:inline'>{floor.name}</span>
                                 </button>

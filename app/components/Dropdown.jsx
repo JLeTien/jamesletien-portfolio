@@ -62,7 +62,7 @@ const Dropdown = ({ label, options, value, onChange, align = 'right', className 
             <button ref={button} type='button' aria-haspopup='listbox' aria-expanded={open} aria-controls={`${id}-list`}
             aria-labelledby={`${id}-label ${id}-button`} id={`${id}-button`}
             onClick={() => (open ? close() : show())} onKeyDown={onButtonKey}
-            className='flex cursor-pointer items-center gap-1 rounded-sm py-1 text-ink outline-none'>
+            className='tap flex cursor-pointer items-center gap-1 rounded-sm py-1 text-ink outline-none'>
                 {options[chosen]?.label}
                 <ChevronDown size={14} strokeWidth={1.75} aria-hidden='true' className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}/>
             </button>

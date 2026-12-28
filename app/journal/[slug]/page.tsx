@@ -19,7 +19,7 @@ export function generateStaticParams() {
 export const metadata = { title: "Journal", robots: { index: false, follow: false } };
 
 const underline = "underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600";
-const backLink = <Link href="/journal/edit" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All entries</Link>;
+const backLink = <Link href="/journal/edit" className="tap mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All entries</Link>;
 
 // The slug is read inside Suspense so every entry link can share one prefetched shell;
 // this placeholder mirrors the page's layout so nothing jumps when the entry streams in.

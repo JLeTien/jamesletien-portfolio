@@ -105,10 +105,10 @@ const Latest = ({ film, onOpen }) => (
             <Review review={film.review} spoilers={film.spoilers}/>
             <p className='flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-[1.4]'>
                 <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
-                className='cursor-pointer underline decoration-step decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-blue-600'>
+                className='tap cursor-pointer underline decoration-step decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-blue-600'>
                     About the film
                 </button>
-                <a href={film.link} target='_blank' rel='noreferrer' className='text-muted transition-colors hover:text-ink'>View on Letterboxd ↗</a>
+                <a href={film.link} target='_blank' rel='noreferrer' className='tap text-muted transition-colors hover:text-ink'>View on Letterboxd ↗</a>
             </p>
         </div>
     </article>
@@ -314,7 +314,7 @@ const FilmDetails = ({ film, onClose }) => {
                         )}
 
                         <p className='flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-[1.4] text-muted min-[720px]:col-span-2'>
-                            <a href={film.link} target='_blank' rel='noreferrer' className='transition-colors hover:text-ink'>View on Letterboxd ↗</a>
+                            <a href={film.link} target='_blank' rel='noreferrer' className='tap transition-colors hover:text-ink'>View on Letterboxd ↗</a>
                             {details && <a href={details.link} target='_blank' rel='noreferrer' className='transition-colors hover:text-ink'>More on TMDB ↗</a>}
                         </p>
                     </div>
@@ -404,13 +404,13 @@ const Films = ({ films, watchlist }) => {
                     style={{ transform: `translateX(${views.findIndex((v) => v.key === view) * 40}px)` }}/>
                 </div>
 
-                <nav aria-label='Films' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                <nav aria-label='Films' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 pointer-coarse:gap-y-3 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
                     {lists.map(({ key, label, films: inList }) => {
                         const active = inView === key
                         return (
                             <a key={key} href={`#films-${key}`} onClick={(event) => jump(event, key)} aria-current={active ? 'location' : undefined}
                             aria-label={`${label}, ${inList.length} ${inList.length === 1 ? 'film' : 'films'}`}
-                            className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                            className={`tap flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
                                 <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
                                 <Count n={inList.length}/>
                             </a>

@@ -179,14 +179,14 @@ const Reading = ({ books: allBooks }) => {
                     style={{ transform: `translateX(${views.findIndex((v) => v.key === view) * 40}px)` }}/>
                 </div>
 
-                <div role='group' aria-label='Genre' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
+                <div role='group' aria-label='Genre' className='flex flex-wrap gap-x-[clamp(18px,2vw,28px)] gap-y-2 pointer-coarse:gap-y-3 text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
                     {[{ key: null, label: 'All' }, ...genres].map(({ key, label }) => {
                         const active = genre === key
                         const count = key ? allBooks.filter((book) => book.genres?.includes(key)).length : allBooks.length
                         return (
                             <button key={label} type='button' aria-pressed={active} onClick={() => setGenre(key)}
                             aria-label={`${label}, ${count} ${count === 1 ? 'book' : 'books'}`}
-                            className={`flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                            className={`tap flex items-start transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
                                 <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-[5px]' : ''}>{label}</span>
                                 {/* the count sits up by the label's top, like a footnote number */}
                                 <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{count}</sup>

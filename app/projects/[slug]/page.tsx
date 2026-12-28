@@ -54,7 +54,7 @@ function Body({ text }: { text: string }) {
   );
 }
 
-const backLink = <Link href="/projects" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All projects</Link>;
+const backLink = <Link href="/projects" className="tap mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All projects</Link>;
 
 // The slug is read inside Suspense so every project link can share one prefetched shell;
 // this placeholder mirrors the page's layout so nothing jumps when the project streams in.
@@ -117,7 +117,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
             <div>
               <dt className="text-muted">Links</dt>
               {links.map(({ label, href }) => (
-                <dd key={href}>
+                <dd key={href} className="pointer-coarse:[&:not(:first-of-type)]:mt-3">
                   {wip ? (
                     // held back until it's finished: a note comes out on hover, or on tap (focus) on a phone
                     <span tabIndex={0} aria-disabled="true" aria-describedby={`soon-${href}`} className="group/soon relative inline-block cursor-not-allowed text-muted outline-none">
@@ -127,7 +127,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
                       </span>
                     </span>
                   ) : (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600">{label} ↗</a>
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="tap underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600">{label} ↗</a>
                   )}
                 </dd>
               ))}

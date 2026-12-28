@@ -24,13 +24,13 @@ export default function AboutPage() {
           {about.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
           <p>
             {about.closing}{" "}
-            <a href={`mailto:${profile.email}`} className="underline underline-offset-[3px]">Reach out</a>
+            <a href={`mailto:${profile.email}`} className="tap underline underline-offset-[3px]">Reach out</a>
             , and let’s talk.
           </p>
         </ScrollLit>
 
         <a href={profile.resume} target="_blank" rel="noopener noreferrer"
-        className="group mt-8 inline-block text-[13px] leading-[1.45] underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600">
+        className="tap group mt-8 inline-block text-[13px] leading-[1.45] underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-blue-600">
           The full story is in my résumé <span aria-hidden="true" className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
         </a>
       </section>

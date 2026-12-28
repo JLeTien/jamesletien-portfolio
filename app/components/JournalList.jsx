@@ -84,12 +84,12 @@ const JournalList = ({ posts: allPosts, locked = false }) => {
         .filter((filter) => filter.count > 0)
     return (
         <section aria-label='Entries' className='overflow-x-clip px-[clamp(16px,5.5vw,88px)] pb-28'>
-            <div role='group' aria-label='Category' className='mb-14 flex flex-wrap gap-x-5 gap-y-2 text-[13px] leading-[1.4]'>
+            <div role='group' aria-label='Category' className='mb-14 flex flex-wrap gap-x-5 gap-y-2 pointer-coarse:gap-y-3 text-[13px] leading-[1.4]'>
                 {filters.map(({ key, label, count }) => {
                     const active = category === key
                     return (
                         <button key={label} type='button' aria-pressed={active} onClick={() => setCategory(key)}
-                        className={`flex items-baseline gap-1.5 transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
+                        className={`tap flex items-baseline gap-1.5 transition-colors hover:text-ink ${active ? 'text-ink' : 'text-muted'}`}>
                             {key && <span aria-hidden='true' className='inline-block h-2.5 w-3.5 rotate-[-6deg] self-center' style={{ background: tapeColour(key) }}/>}
                             <span className={active ? 'underline decoration-blue-600 decoration-2 underline-offset-4' : ''}>{label}</span>
                             <span className='text-muted'>{count}</span>
