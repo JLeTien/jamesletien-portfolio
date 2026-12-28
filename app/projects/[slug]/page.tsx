@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHead from "../../components/PageHead";
@@ -136,9 +136,12 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
         </dl>
 
         <div className="min-w-0">
+          {/* named like the cover on the project's card (ProjectCard.jsx), so it grows from there into place */}
+          <ViewTransition name={`cover-${slug}`} share="morph" default="none">
           {cover
             ? <ProjectCover src={cover} alt={wip ? `${title}, work in progress` : title} wip={wip} eager width={1600} height={1000} sizes="(min-width: 900px) 75vw, 100vw" className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
             : <span role="img" aria-label={`Placeholder for ${title} screenshot`} className="block aspect-[16/10] w-full rounded-sm bg-step" />}
+          </ViewTransition>
 
           <div className="mt-14 grid gap-10 text-[15px] leading-[1.6]">
             {/* text stays at a comfortable reading width; a diagram uses the full column */}
