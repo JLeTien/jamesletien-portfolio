@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import { useSectionLock } from './useSectionLock'
-import { Card, LikedGrid, SunArc } from './ListeningCharts'
+import { Card, DayGrid, SunArc, spent } from './ListeningCharts'
 import Discover from './Discover'
 
 // Spotify's covers and artist photos are square.
@@ -377,10 +377,6 @@ const weekday = (day) => new Intl.DateTimeFormat('en-AU', { weekday: 'long', tim
 const partOf = (h) => h < 6 ? 'at night' : h < 12 ? 'in the morning' : h < 18 ? 'in the afternoon' : 'in the evening'
 
 // "1 hr 17 min", or "42 min".
-const spent = (ms) => {
-    const minutes = Math.round(ms / 60000)
-    return minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`
-}
 
 // How many days back each range reaches.
 const reach = { short_term: 28, medium_term: 182, long_term: 365 }
@@ -391,8 +387,9 @@ const shortDate = (time) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', m
 // If a day is known only from Spotify's 50 and they reach back into it, it's only partly known: it says "at least".
 // With history kept, the big number is the songs played over the range chosen at the top (or since keeping began, if
 // that's more recent); without, it's today's.
-const Played = ({ recent, now, history, range, ranges }) => {
-    // each day of Spotify's last plays (newest first), then each kept day, taking the kept count where it's as high
+// The songs and time each day, newest first: from Spotify's last plays, then each kept day, taking the kept count
+// where it's as high. The oldest day of Spotify's 50, if not kept, is only partly known (`more`).
+const daysOf = (recent, history) => {
     const byDay = new Map()
     for (const song of recent) {
         const day = dayOf(song.played)
@@ -408,7 +405,11 @@ const Played = ({ recent, now, history, range, ranges }) => {
         if (!d) byDay.set(day, { day, ...k, more: false })
         else if (k.n >= d.n) Object.assign(d, k, { more: false })
     }
-    const days = [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day))
+    return [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day))
+}
+
+const Played = ({ recent, now, history, range, ranges }) => {
+    const days = daysOf(recent, history)
     const today = dayOf(now ?? recent[0].played)
     const yesterday = dayOf(new Date(`${today}T12:00:00Z`).getTime() - 86400000)
     const name = (day) => day === today ? 'Today' : day === yesterday ? 'Yesterday' : weekday(day)
@@ -447,9 +448,9 @@ const Played = ({ recent, now, history, range, ranges }) => {
     )
 }
 
-// Three cards at the foot of Most played: when in the day I listen, how much I've played lately, and how many songs
-// I've liked, month by month.
-const Insights = ({ recent, liked, now, history, range, ranges }) => {
+// Three cards at the foot of Most played: when in the day I listen, how much I've played lately, and how long I've
+// listened each day over the last six months.
+const Insights = ({ recent, now, history, range, ranges }) => {
     // when, from the last plays
     const plays = recent.map((song) => {
         const { h, m } = clockOf(song.played)
@@ -464,7 +465,10 @@ const Insights = ({ recent, liked, now, history, range, ranges }) => {
     const mostly = Object.entries(parts).sort((a, b) => b[1] - a[1])[0]?.[0]
     const from = hourly ? `from all ${kept.toLocaleString('en-GB')} plays since ${shortDate(history.since)}` : `from my last ${recent.length} plays`
 
-    const since = liked.months.find((m) => m.n > 0)?.month.slice(0, 4)
+    // every day's songs and time, for the calendar; counting begins with the oldest of Spotify's plays, or keeping
+    const days = Object.fromEntries(daysOf(recent, history).map(({ day, n, ms }) => [day, { n, ms }]))
+    const today = recent.length > 0 ? dayOf(now ?? recent[0].played) : null
+    const counted = history ? dayOf(history.since) : recent.length > 0 ? dayOf(recent.at(-1).played) : null
     return (
         // laid out by the width of the column it's in: two across, then three (with hairlines between) once there's room,
         // which is from about an 1180px window, so the liked songs don't drop out of the dashboard on a laptop screen;
@@ -484,9 +488,9 @@ const Insights = ({ recent, liked, now, history, range, ranges }) => {
                 </Card>
             )}
 
-            {liked.total > 0 && (
-                <Card title={`${liked.total.toLocaleString('en-GB')} liked songs`} note={since && `Each month since ${since}`}>
-                    <LikedGrid months={liked.months}/>
+            {recent.length > 0 && (
+                <Card title='Every day' note={`Time listened each day, the last 6 months${history ? '' : ' (from my last plays)'}`}>
+                    <DayGrid days={days} today={today} since={counted}/>
                 </Card>
             )}
         </div>
@@ -608,7 +612,7 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
                                 </>}
                                 {/* the figures at the foot of the column, under a hairline */}
                                 <div className={hasTop ? 'mt-[clamp(12px,1vw,18px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]' : 'min-[900px]:mt-auto'}>
-                                    <Insights recent={recent} liked={liked} now={clock} history={history} range={range} ranges={ranges}/>
+                                    <Insights recent={recent} now={clock} history={history} range={range} ranges={ranges}/>
                                 </div>
                             </section>
                         )}

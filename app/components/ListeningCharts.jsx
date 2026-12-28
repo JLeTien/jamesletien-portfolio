@@ -25,6 +25,12 @@ const Table = ({ title, rows }) => (
 
 export const hourName = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 
+// Time listened, as "1 hr 42 min" or "38 min".
+export const spent = (ms) => {
+    const minutes = Math.round(ms / 60000)
+    return minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`
+}
+
 // When songs were played, as the sun's path through a day: the arc over the horizon runs from 6am on the left, over
 // noon, to 6pm on the right; a flatter one under it runs on through the night, past midnight at the bottom. Each hour
 // is a ray out from the path with a dot for each play in it, so the busiest hours shine furthest; the busiest glows.
@@ -130,46 +136,62 @@ export const SunArc = ({ plays, hourly, now }) => {
     )
 }
 
-const monthLetters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// Songs liked each month as a grid: a row for each year, a square for each month, a darker blue the more were liked.
-// `months` is [{ month: '2025-01', n }], oldest first. The line under it names the busiest month, or the one pointed at.
-export const LikedGrid = ({ months }) => {
+const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const plusDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
+const dayName = (day) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+
+// How long I listened each day over the last `weeks` weeks, as a calendar: a row for each day of the week (Monday at
+// the top), a column for each week (this one on the right), months named above; a darker blue the longer.
+// `days` is { '2026-12-28': { n, ms } } by date in my time zone, `today` today's date, and `since` the day counting
+// began: days before it are fainter, as not counted, rather than shown as days with no music. The line under it
+// names the longest day, or the one pointed at.
+export const DayGrid = ({ days, today, since, weeks = 26 }) => {
     const [hover, setHover] = useState(null)
-    const counts = Object.fromEntries(months.map(({ month, n }) => [month, n]))
-    const years = [...new Set(months.map(({ month }) => month.slice(0, 4)))]
-    // four steps of one blue, lightest for the fewest. The steps split the months with any likes into quarters by
-    // rank, so one huge month doesn't wash all the others out to the palest step.
-    const ranked = months.map(({ n }) => n).filter((n) => n > 0).sort((a, b) => a - b)
+    const monday = plusDays(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7))
+    const first = plusDays(monday, -7 * (weeks - 1))
+    const columns = Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => plusDays(first, w * 7 + d)))
+    const shown = columns.flat().filter((day) => day <= today && day >= since)
+    // four steps of one blue, split by rank among the days with any music, so one long day doesn't wash out the rest
+    const ranked = shown.map((day) => days[day]?.ms ?? 0).filter((ms) => ms > 0).sort((a, b) => a - b)
     const cut = [0.25, 0.5, 0.75].map((q) => ranked[Math.floor(q * (ranked.length - 1))] ?? 0)
-    const shade = (n) => n === 0 ? 'bg-step' : ['bg-blue-600/25', 'bg-blue-600/45', 'bg-blue-600/70', 'bg-blue-600'][cut.filter((c) => n > c).length]
-    const busiest = months.reduce((a, b) => (b.n > a.n ? b : a), months[0])
-    const read = hover ?? busiest?.month
-    const label = (month) => `${monthNames[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`
+    const shade = (ms) => ms === 0 ? 'bg-step' : ['bg-blue-600/25', 'bg-blue-600/45', 'bg-blue-600/70', 'bg-blue-600'][cut.filter((c) => ms > c).length]
+    const longest = shown.reduce((a, day) => ((days[day]?.ms ?? 0) > (days[a]?.ms ?? 0) ? day : a), shown[0])
+    const line = (day) => {
+        if (day < since) return <>Counting since {dayName(since)}</>
+        const { n = 0, ms = 0 } = days[day] ?? {}
+        return n === 0 ? <>{dayName(day)}: none</> : <>{dayName(day)}: <span className='font-medium text-ink tabular-nums'>{spent(ms)}</span>, {n} {n === 1 ? 'song' : 'songs'}</>
+    }
     return (
         <div onPointerLeave={() => setHover(null)}>
-            <div aria-hidden='true' className='grid grid-cols-[2.1rem_repeat(12,minmax(0,1fr))] gap-[3px] text-[10px] leading-none text-muted'>
+            <div aria-hidden='true' className='grid gap-[2px] text-[10px] leading-none text-muted' style={{ gridTemplateColumns: `0.9rem repeat(${weeks}, minmax(0, 1fr))` }}>
+                {/* the months, over the first week starting in each */}
                 <span/>
-                {monthLetters.map((letter, i) => <span key={i} className='pb-0.5 text-center'>{letter}</span>)}
-                {years.map((year) => [
-                    <span key={year} className='self-center tabular-nums'>{year}</span>,
-                    ...monthLetters.map((_, i) => {
-                        const month = `${year}-${String(i + 1).padStart(2, '0')}`
-                        const known = month in counts
+                {columns.map((week, w) => {
+                    const starts = w === 0 || week[0].slice(5, 7) !== columns[w - 1][0].slice(5, 7)
+                    return <span key={week[0]} className='overflow-visible pb-1 whitespace-nowrap'>{starts && w < weeks - 2 ? monthNames[Number(week[0].slice(5, 7)) - 1] : ''}</span>
+                })}
+                {dayLetters.map((letter, d) => [
+                    <span key={`l${d}`} className='self-center'>{d % 2 === 0 ? letter : ''}</span>,
+                    ...columns.map((week) => {
+                        const day = week[d]
+                        if (day > today) return <span key={day}/>
+                        const counted = day >= since
                         return (
-                            <span key={month} onPointerEnter={() => known && setHover(month)}
-                            className={`h-[clamp(7px,0.6vw,11px)] rounded-[3px] transition-opacity ${known ? shade(counts[month]) : ''} ${hover && hover !== month && known ? 'opacity-50' : ''}`}/>
+                            <span key={day} onPointerEnter={() => setHover(day)}
+                            className={`aspect-square rounded-[2px] transition-opacity ${counted ? shade(days[day]?.ms ?? 0) : 'bg-step/40'}
+                            ${day === today ? 'ring-1 ring-ink/40 ring-offset-1 ring-offset-ground' : ''} ${hover && hover !== day ? 'opacity-50' : ''}`}/>
                         )
                     }),
                 ])}
             </div>
-            {read && (
+            {(hover || longest) && (
                 <p aria-hidden='true' className='mt-2 text-[12px] leading-[1.4] text-muted'>
-                    {!hover && 'Most: '}<span className='font-medium text-ink tabular-nums'>{counts[read]}</span> in {label(read)}
+                    {hover ? line(hover) : <>Longest: {line(longest)}</>}
                 </p>
             )}
-            <Table title='Songs liked each month' rows={months.map(({ month, n }) => [label(month), n])}/>
+            <Table title='Time listened each day' rows={shown.map((day) => [dayName(day), `${spent(days[day]?.ms ?? 0)}, ${days[day]?.n ?? 0} songs`])}/>
         </div>
     )
 }
