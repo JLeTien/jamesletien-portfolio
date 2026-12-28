@@ -321,7 +321,7 @@ export async function keptTop() {
 // The albums I've played most, counted from the plays kept, for the album wheel on the Listening page: up to `most`,
 // most played first, each { id, name, artist, image, link, n, ms, last } (`last` when I last played it). Empty when
 // nothing is kept.
-export async function getKeptAlbums(most = 40) {
+export async function getKeptAlbums(most = 30) {
     'use cache'
     cacheLife('minutes')
     if (!keeping) return []

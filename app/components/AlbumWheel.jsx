@@ -265,7 +265,7 @@ const AlbumWheel = ({ albums: all }) => {
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
             onPointerEnter={warmSpotify}
             className='relative isolate w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing key-frame key-inside
-            [--c:clamp(118px,16vw,240px)] [perspective:1100px] [perspective-origin:50%_30%]
+            [--c:clamp(132px,18vw,270px)] [perspective:1100px] [perspective-origin:50%_30%]
             [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]'
             style={{ height: 'calc(var(--c) * 1.95)' }}>
                 {narrow != null && albums.map((a, i) => {
@@ -276,7 +276,7 @@ const AlbumWheel = ({ albums: all }) => {
                         className='absolute top-[16%] left-1/2 -ml-[calc(var(--c)/2)] size-(--c) will-change-transform'>
                             <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 ${out ? 'shadow-lift' : 'shadow-object'}`}>
                                 {loaded.has(i) && (
-                                    <Image src={a.image} alt='' width={360} height={360} loading='eager' sizes='(min-width: 900px) 240px, 120px'
+                                    <Image src={a.image} alt='' width={360} height={360} loading='eager' sizes='(min-width: 900px) 270px, 132px'
                                     draggable={false} className='size-full object-cover'/>
                                 )}
                             </span>
