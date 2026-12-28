@@ -53,7 +53,7 @@ const Note = ({ post, index, latest, locked }) => {
                 <h2 className={`mt-3 font-medium ${latest
                     ? 'text-[clamp(1.75rem,1.2rem+1.6vw,2.6rem)] leading-[1.06] tracking-[-0.03em]'
                     : 'text-[clamp(1.2rem,1.05rem+0.5vw,1.5rem)] leading-[1.2] tracking-[-0.02em]'}`}>
-                    <span className='underline decoration-transparent decoration-2 underline-offset-[5px] transition-[text-decoration-color] group-hover:decoration-blue-600' data-key>{post.title}</span>
+                    <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600' data-key>{post.title}</span>
                     <Draft draft={post.draft}/>
                 </h2>
 

@@ -24,7 +24,7 @@ export default function AboutPage() {
           {about.paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
           <p>
             {about.closing}{" "}
-            <a href={`mailto:${profile.email}`} className="tap underline underline-offset-[3px]">Reach out</a>
+            <a href={`mailto:${profile.email}`} className="tap text-ink underline decoration-step decoration-1 underline-offset-[3px] transition-[text-decoration-color] hover:decoration-blue-600">Reach out</a>
             , and let’s talk.
           </p>
         </ScrollLit>
