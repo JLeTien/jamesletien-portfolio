@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
+import { lift as rise } from './lift'
 import { useSectionLock } from './useSectionLock'
 import { Card, DayGrid, SunArc, spent } from './ListeningCharts'
 import AlbumWheel, { phone } from './AlbumWheel'
@@ -58,7 +59,7 @@ export const names = (artists) => artists.map((artist) => artist.name).join(', '
 // With `eager` it loads straight away, for the large cover at the top of the page.
 export const Cover = ({ src, sizes, round = false, lift = true, eager = false, className = '' }) => (
     <span className={`block overflow-hidden bg-step ${round ? 'rounded-full' : 'rounded-sm'}
-    ${lift ? 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none' : ''} ${className}`}>
+    ${lift ? rise : ''} ${className}`}>
         {src
             ? <Image src={src} alt='' {...square} sizes={sizes} loading={eager ? 'eager' : 'lazy'} className='aspect-square h-auto w-full object-cover'/>
             : <span className='block aspect-square'/>}

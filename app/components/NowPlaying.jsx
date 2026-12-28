@@ -121,7 +121,8 @@ const NowPlaying = ({ initial, last }) => {
                     </span>
                     <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
                     className='group key-frame key-light relative block w-[var(--c)]'>
-                        <Cover src={track.image} sizes='(min-width: 900px) 15vw, 28vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.35)]'/>
+                        <Cover src={track.image} sizes='(min-width: 900px) 15vw, 28vw' eager lift={false}
+                        className='shadow-[0_10px_30px_rgb(0_0_0/0.35)] transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_rgb(0_0_0/0.45)] motion-reduce:transition-none'/>
                     </a>
                 </div>
                 <div className='grid min-w-0 gap-2'>

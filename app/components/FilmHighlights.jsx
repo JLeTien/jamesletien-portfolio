@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Stars from './Stars'
+import { lift } from './lift'
 import { day } from '../data/dates'
 
 // The top of the Films page: my three highest-rated films, and a few figures from my diary, like how long I've
@@ -74,7 +75,7 @@ const FilmHighlights = ({ films }) => {
                         {top.map((film, i) => (
                             <li key={film.id}>
                                 <a href={film.link} target='_blank' rel='noreferrer' className='group key-name block'>
-                                    <span className='block overflow-hidden rounded-sm bg-step transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none'>
+                                    <span className={`block overflow-hidden rounded-sm bg-step ${lift}`}>
                                         {film.poster
                                             ? <Image src={film.poster} alt='' width={600} height={900} sizes='(min-width: 900px) 15vw, 30vw' loading='eager' className='aspect-[2/3] h-auto w-full object-cover'/>
                                             : <span className='block aspect-[2/3]'/>}

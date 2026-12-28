@@ -6,6 +6,7 @@ import { LayoutGrid, List, RotateCw } from 'lucide-react'
 import Dropdown from './Dropdown'
 import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
+import { lift as rise } from './lift'
 import Stars from './Stars'
 import { day } from '../data/dates'
 
@@ -52,8 +53,8 @@ const Review = ({ review, spoilers, short = false }) => {
 }
 
 // A film's poster, which lifts a little when the button it sits in is hovered.
-const Poster = ({ src, sizes, eager = false, className = '' }) => (
-    <span className={`block overflow-hidden rounded-sm bg-step transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none ${className}`}>
+const Poster = ({ src, sizes, eager = false, lift = true, className = '' }) => (
+    <span className={`block overflow-hidden rounded-sm bg-step ${lift ? rise : ''} ${className}`}>
         {src
             ? <Image src={src} alt='' {...poster} sizes={sizes} loading={eager ? 'eager' : undefined} className='aspect-[2/3] h-auto w-full object-cover'/>
             : <span className='block aspect-[2/3]'/>}
@@ -200,7 +201,7 @@ const Rows = ({ films, which, onOpen }) => {
                     <li key={film.id} className={`border-b border-step ${reveal}`}>
                         <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
                         className={`${rowGrid} group w-full cursor-pointer py-2.5 text-left transition-colors hover:bg-step/50`}>
-                            <Poster src={film.poster} sizes='44px'/>
+                            <Poster src={film.poster} sizes='44px' lift={false}/>
                             <span className='min-w-0'>
                                 <span className='block truncate underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'>{film.title}</span>
                                 {/* on phones the columns fold into one line under the title */}

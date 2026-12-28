@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { FoldHorizontal, LayoutGrid, LibraryBig, UnfoldHorizontal } from 'lucide-react'
 import { useReveal, reveal } from './useReveal'
+import { lift } from './lift'
 import BookDetails, { Progress } from './BookDetails'
 import { genres } from '../data/genres'
 
@@ -49,7 +50,7 @@ const Covers = ({ books, onOpen }) => {
                     <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                         {cover
                             ? <Image src={cover} alt='' width={width} height={height}
-                            className='h-auto w-full rounded-sm transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-lift motion-reduce:transition-none'/>
+                            className={`h-auto w-full rounded-sm ${lift}`}/>
                             : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
                     </span>
 
