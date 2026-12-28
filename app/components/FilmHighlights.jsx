@@ -1,12 +1,11 @@
 import Image from 'next/image'
-import Stars from './Stars'
-import { lift } from './lift'
-import { day } from '../data/dates'
+import Equivalent from './Equivalent'
 
-// The top of the Films page: my three highest-rated films standing on a podium, and a few figures from my diary,
-// like how long I've spent watching, printed on a cinema receipt. Both come from the diary entries Letterboxd's
-// feed holds (see getFilms.js), so they cover the films I've watched lately rather than every film I've ever
-// logged; the receipt says from when.
+// The top of the Films page: a couple of sentences about the films I've watched lately. They name my three
+// highest-rated films, with small posters dropped into the line, and say how long I've spent watching and what
+// that time is like ("longer than all three extended Lord of the Rings films"; a button swaps in another way).
+// It all comes from the diary entries Letterboxd's feed holds (see getFilms.js), so it covers the films I've
+// watched lately rather than every film I've ever logged; the label above says how many entries.
 
 // 1300 minutes as "21h 40m".
 const length = (minutes) => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(' ')
@@ -28,104 +27,76 @@ const topRated = (films) => distinct(films)
     .sort((a, b) => b.rating - a.rating || b.liked - a.liked || (b.watched ?? '').localeCompare(a.watched ?? ''))
     .slice(0, 3)
 
-// The receipt's lines, each a label and a value; a line is left off when there's nothing to put on it.
-const lines = (films) => {
-    const timed = films.filter((film) => film.details?.runtime)
-    const minutes = timed.reduce((sum, film) => sum + film.details.runtime, 0)
-    const rated = films.filter((film) => film.rating != null)
-    const rewatches = films.filter((film) => film.rewatch).length
-    const longest = timed.reduce((most, film) => (film.details.runtime > (most?.details.runtime ?? 0) ? film : most), null)
-
-    // the genre most of the films share
+// The genre most of the films share.
+const mostlyGenre = (films) => {
     const genres = new Map()
     for (const film of distinct(films)) for (const genre of film.details?.genres ?? []) genres.set(genre, (genres.get(genre) ?? 0) + 1)
-    const [genre] = [...genres].sort((a, b) => b[1] - a[1])[0] ?? []
-
-    // the most films I watched in one day
-    const days = new Map()
-    for (const film of films) if (film.watched) days.set(film.watched, (days.get(film.watched) ?? 0) + 1)
-    const most = Math.max(0, ...days.values())
-
-    return [
-        minutes > 0 && ['Time watching', length(minutes)],
-        ['Films', films.length],
-        rewatches > 0 && ['Rewatches', rewatches],
-        rated.length > 0 && ['Average', <>{(rated.reduce((sum, film) => sum + film.rating, 0) / rated.length).toFixed(1)}<span aria-label=' stars'> ★</span></>],
-        genre && ['Mostly', genre],
-        longest && ['Longest sit', length(longest.details.runtime)],
-        most > 1 && ['Most in a day', most],
-    ].filter(Boolean)
+    return [...genres].sort((a, b) => b[1] - a[1])[0]?.[0]
 }
 
-// How tall each place's step is, and where it stands: second on the left, first in the middle, third on the right.
-const step = ['h-16', 'h-11', 'h-7']
-const stand = ['order-2', 'order-1', 'order-3']
+// A film in a series by the part of its title after the series' name ("The Hunger Games: Catching Fire" as
+// "Catching Fire"), so it reads well in a sentence. Titles where that part means nothing alone, like
+// "Dune: Part Three" or "Mission: Impossible", stay whole.
+const shortTitle = (title) => {
+    const [, after] = title.split(/: (.+)/)
+    return after && after.split(' ').length > 1 && !/^(part|chapter|volume|vol\.)\b/i.test(after) ? after : title
+}
 
-const rule = <p aria-hidden='true' className='my-3 overflow-hidden whitespace-nowrap text-muted'>{'- '.repeat(40)}</p>
+// Ways of picturing a stretch of minutes, for the button to go through. The film marathons are the extended
+// Lord of the Rings trilogy (726 minutes) and the eight Harry Potter films (1179); walking is at 5 km an hour,
+// a heart beats 70 times a minute, and a night's sleep is 8 hours.
+const marathons = [
+    { minutes: 726, what: 'all three extended Lord of the Rings films' },
+    { minutes: 1179, what: 'all eight Harry Potter films' },
+]
+const counted = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+const pictured = (minutes) => {
+    const ways = []
+    for (const { minutes: runs, what } of marathons) {
+        if (minutes >= runs) ways.push(`longer than ${what} back to back`)
+        else if (minutes >= runs * 0.6) ways.push(`${Math.floor((minutes / runs) * 100)}% of the way through ${what}`)
+    }
+    const nights = Math.round(minutes / 480)
+    ways.push(nights <= 1 ? 'about a night’s sleep' : `about ${counted[nights] ?? nights} nights’ sleep`)
+    ways.push(`enough time to walk ${Math.round((minutes / 60) * 5)} km`)
+    ways.push(`about ${(Math.round((minutes * 70) / 1000) * 1000).toLocaleString('en-AU')} heartbeats`)
+    return ways
+}
+
+const Ink = ({ children }) => <span className='text-ink'>{children}</span>
+
+// A film's name in the sentence, a small poster just before it, linking to the film on Letterboxd.
+const Named = ({ film }) => (
+    <a href={film.link} target='_blank' rel='noreferrer' title={film.title} className='group key-name inline whitespace-nowrap'>
+        {film.poster && <Image src={film.poster} alt='' width={60} height={90} className='mr-[0.25em] inline-block h-[1.15em] w-auto -translate-y-[0.08em] rounded-[3px] align-middle transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125 motion-reduce:transition-none'/>}
+        <span data-key className='text-ink underline decoration-step decoration-2 underline-offset-[0.18em] transition-colors group-hover:decoration-blue-600'>{shortTitle(film.title)}</span>
+    </a>
+)
+
+// "A", "A and B", "A, B and C"
+const listed = (films) => films.map((film, i) => (
+    <span key={film.id}>
+        {i > 0 && (i === films.length - 1 ? ' and ' : ', ')}
+        <Named film={film}/>
+    </span>
+))
 
 const FilmHighlights = ({ films }) => {
     if (films.length === 0) return null
     const top = topRated(films)
-    const since = films.map((film) => film.watched).filter(Boolean).sort()[0]
+    const minutes = films.reduce((sum, film) => sum + (film.details?.runtime ?? 0), 0)
+    const genre = mostlyGenre(films)
     return (
-        <section aria-label='Highlights'
-        className='grid items-end gap-x-[clamp(32px,5vw,96px)] gap-y-14 px-[clamp(16px,5.5vw,88px)] pb-20 min-[900px]:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)]'>
-            {top.length > 0 && (
-                <div>
-                    <h2 id='films-top' className='mb-6 text-[13px] leading-[1.4] font-medium'>James’ top {top.length}</h2>
-                    {/* In the page's order the films go first to third; only the podium puts first in the middle. Each
-                        film is two rows of the list's grid, so the steps all stand on one line whatever the titles' length. */}
-                    <ol aria-labelledby='films-top' className='grid max-w-[620px] grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)] grid-rows-[auto_auto] gap-x-[clamp(8px,1.4vw,20px)]'>
-                        {top.map((film, i) => (
-                            <li key={film.id} className={`row-span-2 grid grid-rows-subgrid ${stand[i]}`}>
-                                <a href={film.link} target='_blank' rel='noreferrer' className='group key-name row-span-2 grid grid-rows-subgrid'>
-                                    <span className='self-end'>
-                                        <span className={`block overflow-hidden rounded-[4px] bg-step shadow-[0_10px_30px_-14px_rgb(0_0_0/0.4)] ${lift}`}>
-                                            {film.poster
-                                                ? <Image src={film.poster} alt='' width={400} height={600} sizes='(min-width: 900px) 16vw, 32vw' loading='eager' className='aspect-[2/3] h-auto w-full object-cover'/>
-                                                : <span className='block aspect-[2/3]'/>}
-                                        </span>
-                                        <span className={`mt-3 flex items-end justify-center rounded-t-[4px] bg-step ${step[i]}`}>
-                                            <span className='pb-1 text-[clamp(1.2rem,1rem+1vw,1.9rem)] leading-none font-semibold tracking-[-0.04em] text-muted tabular-nums'>
-                                                <span className='sr-only'>No. </span>{i + 1}
-                                            </span>
-                                        </span>
-                                    </span>
-                                    <span className='self-start pt-2 text-center'>
-                                        <span className='line-clamp-3 text-[12px] leading-[1.35] underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600 min-[900px]:line-clamp-2 min-[900px]:text-[13px]'>
-                                            <span data-key>{film.title}</span>
-                                        </span>
-                                        <span className='mt-1 flex items-center justify-center gap-1.5 text-[11px]'>
-                                            <Stars rating={film.rating}/>
-                                            {film.liked && <span role='img' aria-label='Liked' className='text-orange-600'>♥</span>}
-                                        </span>
-                                    </span>
-                                </a>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            )}
-
-            {/* The numbers, as a receipt from the cinema: white paper, a torn bottom edge, set a little crooked. */}
-            <div className='mx-auto w-full max-w-[340px] -rotate-1 bg-white px-6 pt-6 pb-8 font-mono text-[12px] leading-[1.9] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_30px_-16px_rgb(0_0_0/0.25)] [mask:radial-gradient(circle_at_50%_100%,transparent_5px,#000_5.5px)_bottom/14px_100%_repeat-x]'>
-                <h2 className='text-center text-[13px] font-semibold tracking-[0.2em] uppercase'>Le Tien Cinema</h2>
-                {since && <p className='text-center text-muted'>{day(since)} – today</p>}
-                {rule}
-                <dl>
-                    {lines(films).map(([label, value]) => (
-                        <div key={label} className='flex gap-2'>
-                            <dt className='flex min-w-0 flex-1 gap-2'>
-                                <span className='shrink-0'>{label}</span>
-                                <span aria-hidden='true' className='min-w-0 flex-1 overflow-hidden whitespace-nowrap text-muted/50'>{'.'.repeat(60)}</span>
-                            </dt>
-                            <dd className='shrink-0 tabular-nums'>{value}</dd>
-                        </div>
-                    ))}
-                </dl>
-                {rule}
-                <p className='text-center text-muted'>From my last {films.length} diary {films.length === 1 ? 'entry' : 'entries'}</p>
-            </div>
+        <section aria-labelledby='films-lately' className='px-[clamp(16px,5.5vw,88px)] pb-20'>
+            <h2 id='films-lately' className='mb-5 text-[13px] leading-[1.4] font-medium'>
+                Lately <span className='font-normal text-muted'>· from my last {films.length} diary {films.length === 1 ? 'entry' : 'entries'}</span>
+            </h2>
+            <p className='max-w-[32ch] text-[clamp(1.5rem,0.9rem+2.4vw,3.1rem)] leading-[1.22] font-medium tracking-[-0.03em] text-muted'>
+                {top.length > 0 && <>My {top.length === 1 ? 'favourite is' : 'favourites are'} {listed(top)}. </>}
+                {minutes > 0
+                    ? <>I’ve spent <span className='whitespace-nowrap text-ink'>{length(minutes)}</span> watching <Ink>{films.length} {films.length === 1 ? 'film' : 'films'}</Ink>{genre && <>, mostly <Ink>{genre}</Ink></>}. That’s <Equivalent ways={pictured(minutes)}/>.</>
+                    : <>I’ve watched <Ink>{films.length} {films.length === 1 ? 'film' : 'films'}</Ink>{genre && <>, mostly <Ink>{genre}</Ink></>}.</>}
+            </p>
         </section>
     )
 }
