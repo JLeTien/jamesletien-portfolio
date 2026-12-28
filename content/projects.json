@@ -549,7 +549,7 @@
       },
       {
         "heading": "How it plays",
-        "body": "Two teams, Green and Pink, share a board of 25 words. Each team has one spymaster, who can see which words belong to which team, which are duds, and which is the tripwire. On their turn, the spymaster sends a single word and a number, like “ocean 3”, to steer their agents towards that many of their own words. The agents keep guessing while they’re right. A dud or the other team’s word ends the turn, and the tripwire loses the game outright."
+        "body": "The rules are simple, exactly like Codenames, but if you need a refresher:\n1. Split into two teams, Green and Pink. Each team has one spymaster, and everyone else is an agent.\n2. 25 words are dealt. Only the spymasters can see which words are their team’s, which are duds, and which is the tripwire.\n3. On your turn, your spymaster sends one word and a number, like “ocean 3”.\n4. Agents tap the words they think it points to, and keep going while they’re right. A dud or the other team’s word ends the turn.\n5. Find all your words first to win, but turn over the tripwire and you lose."
       },
       {
         "heading": "Teams, roles and spectators",

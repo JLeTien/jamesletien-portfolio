@@ -18,6 +18,34 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return project ? { title: project.title, description: project.summary } : {};
 }
 
+// A section's text: each line is a paragraph, and lines that start "1.", "2." and so on make a numbered list.
+function Body({ text }: { text: string }) {
+  const blocks: ({ kind: "p"; text: string } | { kind: "ol"; items: string[] })[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const step = line.match(/^\d+[.)]\s+(.*)$/);
+    const last = blocks[blocks.length - 1];
+    if (step) {
+      if (last?.kind === "ol") last.items.push(step[1]);
+      else blocks.push({ kind: "ol", items: [step[1]] });
+    } else blocks.push({ kind: "p", text: line });
+  }
+  return (
+    <div className="grid gap-3">
+      {blocks.map((block, i) =>
+        block.kind === "p" ? (
+          <p key={i}>{block.text}</p>
+        ) : (
+          <ol key={i} className="grid list-decimal gap-1.5 pl-5 marker:text-muted">
+            {block.items.map((item, j) => <li key={j} className="pl-1">{item}</li>)}
+          </ol>
+        ),
+      )}
+    </div>
+  );
+}
+
 const backLink = <Link href="/projects" className="mb-4 inline-block text-[13px] text-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-blue-600">← All projects</Link>;
 
 // The slug is read inside Suspense so every project link can share one prefetched shell;
@@ -112,7 +140,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
                 <section key={section.heading} className={diagram ? "my-4" : "max-w-[38rem]"}>
                   <h2 className="mb-2 text-[13px] font-medium text-muted">{section.heading}</h2>
                   {/* a diagram with `rows` reads top to bottom, one with `columns` left to right */}
-                  {diagram ? ("rows" in diagram ? <StackDiagram {...diagram} /> : <FlowDiagram {...diagram} />) : <p>{"body" in section ? section.body : null}</p>}
+                  {diagram ? ("rows" in diagram ? <StackDiagram {...diagram} /> : <FlowDiagram {...diagram} />) : <Body text={"body" in section ? section.body ?? "" : ""} />}
                 </section>
               );
             })}
