@@ -551,11 +551,11 @@ const wheelOf = (kept, top, recent) => {
     const albums = new Map((kept ?? []).map((album) => [album.id, album]))
     const songs = [...(top.tracks.short_term ?? []), ...(top.tracks.medium_term ?? []), ...(top.tracks.long_term ?? []), ...recent]
     for (const song of songs) {
-        if (albums.size >= 20) break
+        if (albums.size >= 40) break
         if (!song.albumId || !song.image || albums.has(song.albumId)) continue
         albums.set(song.albumId, { id: song.albumId, name: song.album, artist: song.albumArtists?.[0] ?? song.artists[0]?.name ?? null, image: song.image, link: song.albumLink, n: 0, ms: 0 })
     }
-    return [...albums.values()].slice(0, 20)
+    return [...albums.values()].slice(0, 40)
 }
 
 const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, playlists, profile, albums: kept }) => {

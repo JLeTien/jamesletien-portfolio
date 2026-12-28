@@ -12,13 +12,17 @@ import SpotifyPlayer, { warmSpotify } from './SpotifyPlayer'
 // The arrow keys turn it one album at a time and Enter picks the one at the front. With reduced motion it doesn't
 // turn by itself, and Spin picks one at random straight away.
 //
-// The wheel's size comes from CSS: `--c` is a cover's width, and the radius is worked out from that and how many
-// there are (`--n`), so the covers sit edge to edge. Turning is done on an animation frame, outside React.
+// The wheel's size comes from CSS: `--c` is a cover's width, and the radius is worked out from that, how many there
+// are (`--n`) and how far apart they stand (`--s`, in covers): edge to edge for a few, closer and overlapping, like a
+// stack, the more there are, so the wheel is never more than about three covers across. Turning is done on an
+// animation frame, outside React.
 
-const drift = 5           // how fast it turns by itself, in degrees a second
+// speeds are in albums a second, so it feels the same however many there are
+const drift = 0.16        // how fast it turns by itself
 const friction = 1.5      // how quickly a fling slows (the higher, the sooner)
-const settle = 40         // below this speed (degrees a second) it eases into place
-const flung = 160         // a let-go faster than this picks what it stops on
+const settle = 1.4        // below this speed it eases into place
+const flung = 5           // a let-go faster than this picks what it stops on
+const spun = [17, 34]     // how fast Spin sets it going, at least and at most
 
 const zoom = () => Number(getComputedStyle(document.documentElement).zoom) || 1
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -32,10 +36,11 @@ const spent = (ms) => {
 const AlbumWheel = ({ albums }) => {
     const n = albums.length
     const step = 360 / n
+    const apart = Math.min(1.1, 6 * Math.tan(Math.PI / n))  // how far apart the covers stand, in covers
     const stage = useRef(null)
     const ring = useRef(null)
     const covers = useRef([])
-    // angle: how far round it's turned (the album at the front is angle / step); v: how fast, in degrees a second;
+    // angle: how far round it's turned, in degrees (the album at the front is angle / step); v: how fast, in degrees a second;
     // mode: 'drift' (turning by itself), 'free' (after a fling, slowing), 'snap' (easing into place at `target`),
     // 'held' (stopped, with one picked or while dragged)
     const m = useRef({ angle: 0, v: 0, mode: 'drift', target: 0, frame: 0, last: 0, pick: false, drag: null, seen: false, wheelAt: 0 })
@@ -65,12 +70,12 @@ const AlbumWheel = ({ albums }) => {
         const tick = (now) => {
             const dt = Math.min(0.05, (now - s.last) / 1000)
             s.last = now
-            if (s.mode === 'drift' && !s.drag) s.angle += drift * dt
+            if (s.mode === 'drift' && !s.drag) s.angle += drift * step * dt
             else if (s.mode === 'free') {
                 s.angle += s.v * dt
                 s.v *= Math.exp(-friction * dt)
                 // a trackpad swipe holds it where it's put until the swipe ends
-                if (Math.abs(s.v) < settle && now - s.wheelAt > 140) {
+                if (Math.abs(s.v) < settle * step && now - s.wheelAt > 140) {
                     s.mode = 'snap'
                     s.target = (s.v >= 0 ? Math.ceil(s.angle / step) : Math.floor(s.angle / step)) * step
                 }
@@ -101,9 +106,9 @@ const AlbumWheel = ({ albums }) => {
         const onWheel = (event) => {
             if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
             event.preventDefault()
-            const per = step / ((covers.current[0]?.offsetWidth || 160) * 1.1)
+            const per = step / ((covers.current[0]?.offsetWidth || 160) * apart)
             s.angle += event.deltaX * per
-            s.v = Math.max(-400, Math.min(400, event.deltaX * per * 30))
+            s.v = Math.max(-13 * step, Math.min(13 * step, event.deltaX * per * 30))
             s.mode = 'free'
             s.wheelAt = performance.now()
             setPicked(null)
@@ -116,7 +121,7 @@ const AlbumWheel = ({ albums }) => {
             cancelAnimationFrame(s.frame)
             s.frame = 0
         }
-    }, [n, step])
+    }, [n, step, apart])
 
     // turn to album `i` (the short way round) and pick it
     const choose = (i) => {
@@ -136,7 +141,7 @@ const AlbumWheel = ({ albums }) => {
         setPlaying(false)
         s.pick = true
         if (still()) return choose(Math.floor(Math.random() * n))
-        s.v = 520 + Math.random() * 520
+        s.v = (spun[0] + Math.random() * (spun[1] - spun[0])) * step
         s.mode = 'free'
         s.run()
     }
@@ -155,7 +160,7 @@ const AlbumWheel = ({ albums }) => {
         const dx = (event.clientX - s.drag.x) / zoom()
         s.drag.moved = Math.max(s.drag.moved, Math.abs(dx))
         if (s.drag.moved > 4 && picked != null) { setPicked(null); setPlaying(false) }
-        const per = step / ((covers.current[0]?.offsetWidth || 160) * 1.1)
+        const per = step / ((covers.current[0]?.offsetWidth || 160) * apart)
         s.angle = s.drag.angle - dx * per
         const now = performance.now()
         s.drag.samples = [...s.drag.samples.filter(([t]) => now - t < 100), [now, s.angle]]
@@ -174,7 +179,7 @@ const AlbumWheel = ({ albums }) => {
         const [t0, a0] = drag.samples[0]
         const [t1, a1] = drag.samples.at(-1)
         s.v = t1 > t0 ? ((a1 - a0) / (t1 - t0)) * 1000 : 0
-        s.pick = Math.abs(s.v) > flung
+        s.pick = Math.abs(s.v) > flung * step
         s.mode = still() ? 'snap' : 'free'
         if (still()) s.target = Math.round(s.angle / step) * step
         s.run()
@@ -204,7 +209,7 @@ const AlbumWheel = ({ albums }) => {
             className='relative w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-blue-600
             [--c:clamp(118px,16vw,240px)] [perspective:1100px] [perspective-origin:50%_30%]
             [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]'
-            style={{ '--n': n, '--r': 'calc((var(--c) * 1.1) / (2 * tan(calc(180deg / var(--n)))))', height: 'calc(var(--c) * 1.75)' }}>
+            style={{ '--n': n, '--s': apart, '--r': 'calc((var(--c) * var(--s)) / (2 * tan(calc(180deg / var(--n)))))', height: 'calc(var(--c) * 1.75)' }}>
                 <div ref={ring} className='absolute top-[18%] left-1/2 -ml-[calc(var(--c)/2)] size-(--c) [transform-style:preserve-3d]'>
                     {albums.map((a, i) => {
                         const out = picked === i
