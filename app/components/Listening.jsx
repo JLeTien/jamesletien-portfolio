@@ -586,7 +586,7 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
             <>
                 {head}
                 <section aria-label='Listening' className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-                    <p className='text-[13px] leading-[1.4] text-muted'>Spotify can’t be reached just now. Try again in a minute.</p>
+                    <p className='text-center text-[13px] leading-[1.4] text-muted'>Spotify can’t be reached just now. Try again in a minute.</p>
                 </section>
             </>
         )

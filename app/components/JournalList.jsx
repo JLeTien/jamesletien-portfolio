@@ -98,7 +98,7 @@ const JournalList = ({ posts: allPosts, locked = false }) => {
                 })}
             </div>
 
-            {posts.length === 0 && <p className='text-[13px] leading-[1.4] text-muted'>Nothing written yet.</p>}
+            {posts.length === 0 && <p className='text-center text-[13px] leading-[1.4] text-muted'>Nothing written yet.</p>}
 
             {/* keyed by category so a new filter replays the reveal for the notes it shows */}
             <div key={category ?? 'all'}>
