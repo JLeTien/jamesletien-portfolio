@@ -568,7 +568,8 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
     // Next keeps a page you've left hidden in the background; that stops the hook's listeners, so other pages scroll as usual.
     const dashboard = useRef(null)
     const lists = useRef(null)
-    const { push, holding } = useSectionLock(dashboard, lists)
+    const spin = useRef(null)
+    const { push, holding } = useSectionLock([dashboard, lists, spin])
     const [open, setOpen] = useState(null)  // the playlist whose songs are showing, or null
     const songs = top.tracks[range] ?? []
     const artists = top.artists[range] ?? []
@@ -580,6 +581,10 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
     const artistWas = places(longer[range] && top.artists[longer[range]], (artist) => artist.id)
     const hasTop = Object.values(top.tracks).some((l) => l.length) || Object.values(top.artists).some((l) => l.length)
     const albums = wheelOf(kept, top, recent)
+    // what the window moves on to from the part it's holding on, for the hint at the foot of the screen
+    const next = holding < 0 ? undefined : ['dashboard', playlists.length > 0 && 'discover', albums.length >= 6 && 'spin'].filter(Boolean)[holding + 1]
+    const [hint, setHint] = useState('discover')
+    if (next && next !== hint) setHint(next)
 
     if (recent.length === 0 && !hasTop && playlists.length === 0) {
         return (
@@ -659,7 +664,7 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
 
             {/* the albums I've played, on a wheel to spin (AlbumWheel.jsx) */}
             {albums.length >= 6 && (
-                <section aria-labelledby='listening-spin' className='flex flex-col pt-6 pb-16'>
+                <section ref={spin} aria-labelledby='listening-spin' className='flex flex-col pt-6 pb-10'>
                     <div className='px-[clamp(16px,5.5vw,88px)]'>
                         <Head id='listening-spin' title='Spin an album' n={albums.length}>
                             <p className='text-[12px] leading-[1.4] text-muted'>
@@ -668,19 +673,21 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
                             </p>
                         </Head>
                     </div>
-                    <div className='pt-[clamp(16px,4vh,48px)]'>
+                    {/* the wheel in the middle of the window */}
+                    <div className='flex flex-1 flex-col justify-center py-[clamp(16px,4vh,48px)]'>
                         <AlbumWheel albums={albums}/>
                     </div>
                 </section>
             )}
 
-            {/* while the window holds on the dashboard, a hint at the foot of the screen, filling as you push on */}
-            {playlists.length > 0 && (
+            {/* while the window holds on a part with another after it, a hint at the foot of the screen, filling as you
+                push on; it keeps its words while it fades out */}
+            {(playlists.length > 0 || albums.length >= 6) && (
                 <div aria-hidden='true' className={`pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center transition-opacity duration-300 min-[900px]:flex
-                ${holding ? 'opacity-100' : 'opacity-0'}`}>
+                ${next ? 'opacity-100' : 'opacity-0'}`}>
                     <span className='relative overflow-hidden rounded-full bg-white/90 px-3.5 py-1.5 text-[12px] leading-[1.4] text-muted shadow-float backdrop-blur-sm'>
                         <span className='absolute inset-y-0 left-0 bg-blue-600/12 transition-[width] duration-150 ease-out' style={{ width: `${push * 100}%` }}/>
-                        <span className='relative'>Keep scrolling to discover ↓</span>
+                        <span className='relative'>{(next ?? hint) === 'spin' ? 'Keep scrolling to spin an album ↓' : 'Keep scrolling to discover ↓'}</span>
                     </span>
                 </div>
             )}
