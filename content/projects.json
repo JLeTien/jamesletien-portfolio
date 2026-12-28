@@ -524,45 +524,6 @@
     ]
   },
   {
-    "slug": "liars-dice",
-    "title": "Liar’s Dice",
-    "summary": "吹牛, the Chinese bluffing game with a cup of dice each, made for a table of friends on their phones.",
-    "role": "Personal project",
-    "timeline": "Dec 2026",
-    "stack": [
-      "Figma",
-      "Claude Code",
-      "Next.js",
-      "Socket.io"
-    ],
-    "cover": "/project-liars-dice-cover-2x.jpg",
-    "links": [
-      {
-        "label": "Play it",
-        "href": "https://liars-dice-kb82.onrender.com/"
-      }
-    ],
-    "kind": "design",
-    "sections": [
-      {
-        "heading": "Why I made it",
-        "body": "On a recent trip to China, my Chinese friends taught me 吹牛 (chuīniú, “bragging”). Everyone hides a few dice under a cup and takes turns guessing how many of a face are on the whole table, until someone thinks the last guess is a bluff and calls 开 to lift the cups. We were at a bar, and even though none of us were drinking, we played it the entire night and had one of the best evenings of the trip. I wanted that night to be easy to have again, with anyone, without needing a cup and dice for every player."
-      },
-      {
-        "heading": "How it plays",
-        "body": "The host opens a table and gets a four-letter code. Friends join from their own phones by link or QR code, choose a name, and a cup appears for each of them around a round table seen from above. When the host starts a round, a timer runs while everyone rubs their cup with a finger to shake it, with the rattle of dice. When time is up the cups land, and from then on you can only pull yours up to peek at your dice and drag it down to hide them. Bids and 开 happen in the app, which counts the dice and picks the loser, or can be called out loud while the host lifts every cup."
-      },
-      {
-        "heading": "Designed in Figma, built with AI",
-        "body": "The code was written with AI, so most of my effort went into the design. I worked on it in Figma, screen by screen: how the table shows who is sitting there, how the cup feels to rub and lift, and how a bid reads at a glance across the table."
-      },
-      {
-        "heading": "Under the hood",
-        "body": "A Next.js app and a Socket.io server on Render keep every phone in step. The server rolls the dice and keeps them to itself, sending each player only their own until the cups are lifted, so nobody can peek at anyone else’s dice from their phone."
-      }
-    ]
-  },
-  {
     "slug": "decipher",
     "title": "Decipher",
     "summary": "A word game for two teams of spies on everyone’s phones: one-word clues, 25 words, and one card you must never touch.",
@@ -601,6 +562,45 @@
       {
         "heading": "Under the hood",
         "body": "Like Liar’s Dice, it is a Next.js app with a Socket.io server that keeps every phone in step. The key never leaves the server except to the spymasters’ phones, so agents can’t find it in their browser. The words come from an original list of 519 everyday nouns, many with two meanings, like pitch, seal and trunk, which is what lets one clue reach across several cards."
+      }
+    ]
+  },
+  {
+    "slug": "liars-dice",
+    "title": "Liar’s Dice",
+    "summary": "吹牛, the Chinese bluffing game with a cup of dice each, made for a table of friends on their phones.",
+    "role": "Personal project",
+    "timeline": "Dec 2026",
+    "stack": [
+      "Figma",
+      "Claude Code",
+      "Next.js",
+      "Socket.io"
+    ],
+    "cover": "/project-liars-dice-cover-2x.jpg",
+    "links": [
+      {
+        "label": "Play it",
+        "href": "https://liars-dice-kb82.onrender.com/"
+      }
+    ],
+    "kind": "design",
+    "sections": [
+      {
+        "heading": "Why I made it",
+        "body": "On a recent trip to China, my Chinese friends taught me 吹牛 (chuīniú, “bragging”). Everyone hides a few dice under a cup and takes turns guessing how many of a face are on the whole table, until someone thinks the last guess is a bluff and calls 开 to lift the cups. We were at a bar, and even though none of us were drinking, we played it the entire night and had one of the best evenings of the trip. I wanted that night to be easy to have again, with anyone, without needing a cup and dice for every player."
+      },
+      {
+        "heading": "How it plays",
+        "body": "The host opens a table and gets a four-letter code. Friends join from their own phones by link or QR code, choose a name, and a cup appears for each of them around a round table seen from above. When the host starts a round, a timer runs while everyone rubs their cup with a finger to shake it, with the rattle of dice. When time is up the cups land, and from then on you can only pull yours up to peek at your dice and drag it down to hide them. Bids and 开 happen in the app, which counts the dice and picks the loser, or can be called out loud while the host lifts every cup."
+      },
+      {
+        "heading": "Designed in Figma, built with AI",
+        "body": "The code was written with AI, so most of my effort went into the design. I worked on it in Figma, screen by screen: how the table shows who is sitting there, how the cup feels to rub and lift, and how a bid reads at a glance across the table."
+      },
+      {
+        "heading": "Under the hood",
+        "body": "A Next.js app and a Socket.io server on Render keep every phone in step. The server rolls the dice and keeps them to itself, sending each player only their own until the cups are lifted, so nobody can peek at anyone else’s dice from their phone."
       }
     ]
   }
