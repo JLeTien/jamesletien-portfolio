@@ -565,7 +565,7 @@
       },
       {
         "heading": "Under the hood",
-        "body": "Like Liar’s Dice, it is a Next.js app with a Socket.io server that keeps every phone in step. The key never leaves the server except to the spymasters’ phones, so agents can’t find it in their browser. The words come from an original list of 519 everyday nouns, many with two meanings, like pitch, seal and trunk, which is what lets one clue reach across several cards."
+        "body": "It’s a Next.js app with a Socket.io server that keeps every phone connected.\nThe words come from an original list of 519 everyday nouns, many with two meanings, like pitch, seal and trunk, which is what lets one clue reach across several cards and makes it challenging and fun."
       }
     ]
   },
