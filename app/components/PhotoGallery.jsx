@@ -44,7 +44,8 @@ const PhotoGallery = ({ photos }) => {
 
     return (
         <div className='px-[clamp(16px,5.5vw,88px)] pb-24'>
-            <div className='mb-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
+            {/* nothing to lay out or filter until there are photos */}
+            {photos.length > 0 && <div className='mb-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-[13px] leading-[1.4]'>
                 {/* two line icons; a short blue bar, like the tabs' underline, slides under the one showing */}
                 <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
                     {views.map(({ key, label, Icon }) => (
@@ -76,7 +77,7 @@ const PhotoGallery = ({ photos }) => {
                 </div>
 
                 <Dropdown label='Filter by' options={categories} value={by} onChange={(key) => { setBy(key); setValue(null) }} className='sm:ml-auto'/>
-            </div>
+            </div>}
 
             <section aria-label='Photos'>
                 {photos.length === 0 && <p className='text-center text-[13px] leading-[1.4] text-muted'>No photos up yet.</p>}
