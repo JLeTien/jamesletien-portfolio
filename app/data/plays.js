@@ -213,20 +213,24 @@ export async function exportPlays({ withPlays = false } = {}) {
     return out
 }
 
-// The songs I've played each day since keeping began, and the time: { since, days: { '2026-12-27': { n, ms } } },
+// The songs I've played each day since keeping began, and the time, and by hour of the day:
+// { since, days: { '2026-12-27': { n, ms } }, hours: [n at midnight, n at 1am, ...] },
 // or null when nothing is kept.
 export async function getPlayHistory() {
     'use cache'
     cacheLife('minutes')
     if (!keeping) return null
     try {
-        const [n, ms, since] = await redis([['HGETALL', key('day:n')], ['HGETALL', key('day:ms')], ['GET', key('since')]])
+        const [n, ms, since, byHour] = await redis([['HGETALL', key('day:n')], ['HGETALL', key('day:ms')], ['GET', key('since')], ['HGETALL', key('hour:n')]])
         if (!since) return null
         // a hash comes back as a flat list: field, value, field, value
         const days = {}
         for (let i = 0; i < n.length; i += 2) days[n[i]] = { n: Number(n[i + 1]), ms: 0 }
         for (let i = 0; i < ms.length; i += 2) if (days[ms[i]]) days[ms[i]].ms = Number(ms[i + 1])
-        return { since, days }
+        // and the songs played in each hour of the day, 0 (midnight) to 23
+        const hours = Array(24).fill(0)
+        for (let i = 0; i < byHour.length; i += 2) hours[Number(byHour[i])] = Number(byHour[i + 1])
+        return { since, days, hours }
     } catch (error) {
         console.error('Could not read the plays kept:', error)
         return null

@@ -31,21 +31,29 @@ export const hourName = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
 // `plays` is [{ at, time, name }], `at` the hour of the day as a fraction (14.5 for 2:30pm). The middle names the
 // busiest hour, or the play pointed at. The dots come up from 6am onwards, like a sunrise, and a marker on the path
 // shows the time now (`now`, the hour as a fraction, once the page knows it).
-export const SunArc = ({ plays, now }) => {
+export const SunArc = ({ plays, hourly, now }) => {
     const [hover, setHover] = useState(null)
     const glow = useId()
-    const hours = Array.from({ length: 24 }, () => [])
-    plays.forEach((play, i) => hours[Math.floor(play.at)].push({ ...play, i }))
-    for (const hour of hours) hour.sort((a, b) => a.at - b.at)
-    const counts = hours.map((hour) => hour.length)
+    // a dot for each play, each with its song to point at; or, with `hourly` (every play kept, counted by hour), a dot
+    // for each few plays, so no ray grows past a dozen dots, each pointing at its hour
+    const per = hourly ? Math.max(1, Math.ceil(Math.max(...hourly) / 12)) : 1
+    const hours = hourly
+        ? hourly.map((n, h) => Array.from({ length: Math.ceil(n / per) }, (_, k) => ({ i: `${h}:${k}`, hour: h })))
+        : Array.from({ length: 24 }, () => [])
+    if (!hourly) {
+        plays.forEach((play, i) => hours[Math.floor(play.at)].push({ ...play, i }))
+        for (const hour of hours) hour.sort((a, b) => a.at - b.at)
+    }
+    const counts = hourly ?? hours.map((hour) => hour.length)
+    const sizes = hours.map((hour) => hour.length)
     const busiest = counts.indexOf(Math.max(...counts))
-    const most = Math.max(1, ...counts)
+    const most = Math.max(1, ...sizes)
 
     const cx = 120, R = 58, low = 24, reach = 46
     const gap = Math.min(5.6, reach / Math.max(1, most - 1))   // closer together when an hour has a lot
     const dot = Math.min(2.1, gap * 0.36)                       // with a little air between dots
-    const night = Math.max(0, ...counts.filter((_, h) => h < 6 || h >= 18)) // how far the night's rays reach, in dots
-    const cy = R + Math.max(...counts.filter((_, h) => h >= 6 && h < 18), 0) * gap + 10
+    const night = Math.max(0, ...sizes.filter((_, h) => h < 6 || h >= 18)) // how far the night's rays reach, in dots
+    const cy = R + Math.max(...sizes.filter((_, h) => h >= 6 && h < 18), 0) * gap + 10
     const height = cy + low + night * gap + 14
 
     // the point for an hour of the day, `k` dots out from the path
@@ -57,10 +65,15 @@ export const SunArc = ({ plays, now }) => {
         const a = -((((t - 18) % 24) + 24) % 24 / 12) * Math.PI
         return [cx + (R + k * gap) * Math.cos(a), cy - (low + k * gap) * Math.sin(a)]
     }
-    const sun = spot(busiest + 0.5, (counts[busiest] - 1) / 2)
+    const sun = spot(busiest + 0.5, (sizes[busiest] - 1) / 2)
     // the time now, written like a play's
     const nowTime = now == null ? null : `${Math.floor(now) % 12 || 12}:${String(Math.floor((now % 1) * 60)).padStart(2, '0')}${now < 12 ? 'am' : 'pm'}`
-    const shown = hover === 'now' ? { time: nowTime, name: 'Now, in Brisbane' } : hover != null ? plays[hover] : null
+    const pointed = hourly ? hours.flat().find((d) => d.i === hover) : null
+    const shown = hover === 'now' ? { time: nowTime, name: 'Now, in Brisbane' }
+        : pointed ? { time: hourName(pointed.hour), name: `${counts[pointed.hour]} ${counts[pointed.hour] === 1 ? 'play' : 'plays'}` }
+        : hover != null ? plays[hover] : null
+    // with a dot for each few plays, pointing at one lights up its whole hour
+    const lit = (d) => hover == null || hover === 'now' ? true : pointed ? d.hour === pointed.hour : d.i === hover
     const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text)
 
     return (
@@ -89,10 +102,10 @@ export const SunArc = ({ plays, now }) => {
                     return (
                         <g key={play.i} onPointerEnter={() => setHover(play.i)}>
                             <circle cx={x} cy={y} r={Math.max(3, gap / 2 + 0.5)} fill='transparent'/>
-                            <circle cx={x} cy={y} r={hover === play.i ? dot + 1.1 : dot} pointerEvents='none' style={{ '--delay': `${delay}ms` }}
+                            <circle cx={x} cy={y} r={hover === play.i || (pointed && lit(play)) ? dot + 1.1 : dot} pointerEvents='none' style={{ '--delay': `${delay}ms` }}
                             className={`fill-blue-600 transition-opacity [transform-box:fill-box] [transform-origin:center]
                             [animation:rise_0.5s_cubic-bezier(0.22,1,0.36,1)_var(--delay)_both] motion-reduce:[animation:none]
-                            ${hover != null && hover !== play.i ? 'opacity-30' : ''}`}/>
+                            ${lit(play) ? '' : 'opacity-30'}`}/>
                         </g>
                     )
                 }))}

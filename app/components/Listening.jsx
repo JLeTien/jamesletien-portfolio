@@ -440,9 +440,14 @@ const Insights = ({ recent, liked, now, history, range, ranges }) => {
         const { h, m } = clockOf(song.played)
         return { at: h + m / 60, time: `${h % 12 || 12}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`, name: song.name }
     })
+    // or, once more are kept than Spotify's last plays, every play kept, by hour
+    const kept = history?.hours?.reduce((sum, n) => sum + n, 0) ?? 0
+    const hourly = kept > plays.length ? history.hours : null
     const parts = {}
-    for (const play of plays) parts[partOf(Math.floor(play.at))] = (parts[partOf(Math.floor(play.at))] ?? 0) + 1
+    if (hourly) hourly.forEach((n, h) => { parts[partOf(h)] = (parts[partOf(h)] ?? 0) + n })
+    else for (const play of plays) parts[partOf(Math.floor(play.at))] = (parts[partOf(Math.floor(play.at))] ?? 0) + 1
     const mostly = Object.entries(parts).sort((a, b) => b[1] - a[1])[0]?.[0]
+    const from = hourly ? `from all ${kept.toLocaleString('en-GB')} plays since ${shortDate(history.since)}` : `from my last ${recent.length} plays`
 
     const since = liked.months.find((m) => m.n > 0)?.month.slice(0, 4)
     return (
@@ -453,8 +458,8 @@ const Insights = ({ recent, liked, now, history, range, ranges }) => {
         <div className='@container'>
         <div className='grid gap-x-[clamp(16px,1.6vw,28px)] gap-y-8 @min-[30rem]:grid-cols-2 @min-[40rem]:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,1fr)] @min-[40rem]:divide-x @min-[40rem]:divide-step @min-[40rem]:[&>*:not(:last-child)]:pr-[clamp(16px,1.6vw,28px)]'>
             {recent.length > 0 && (
-                <Card title='Around the clock' note={mostly && `Mostly ${mostly}, from my last ${recent.length} plays`}>
-                    <SunArc plays={plays} now={now == null ? null : clockOf(now).h + clockOf(now).m / 60}/>
+                <Card title='Around the clock' note={mostly && `Mostly ${mostly}, ${from}`}>
+                    <SunArc plays={plays} hourly={hourly} now={now == null ? null : clockOf(now).h + clockOf(now).m / 60}/>
                 </Card>
             )}
 
