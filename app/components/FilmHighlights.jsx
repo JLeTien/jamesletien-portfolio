@@ -73,14 +73,14 @@ const FilmHighlights = ({ films }) => {
                     <ol aria-labelledby='films-top' className='grid grid-cols-3 gap-[clamp(10px,1.4vw,22px)]'>
                         {top.map((film, i) => (
                             <li key={film.id}>
-                                <a href={film.link} target='_blank' rel='noreferrer' className='group block'>
+                                <a href={film.link} target='_blank' rel='noreferrer' className='group key-name block'>
                                     <span className='block overflow-hidden rounded-sm bg-step transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none'>
                                         {film.poster
                                             ? <Image src={film.poster} alt='' width={600} height={900} sizes='(min-width: 900px) 15vw, 30vw' loading='eager' className='aspect-[2/3] h-auto w-full object-cover'/>
                                             : <span className='block aspect-[2/3]'/>}
                                     </span>
                                     <span className='mt-3 block text-[11px] leading-[1.4] text-muted tabular-nums'>No. {i + 1}{film.year && <> · {film.year}</>}</span>
-                                    <span className='mt-0.5 line-clamp-2 text-[13px] leading-[1.35] underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'>{film.title}</span>
+                                    <span className='mt-0.5 line-clamp-2 text-[13px] leading-[1.35] underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'><span data-key>{film.title}</span></span>
                                     <span className='mt-1 flex items-center gap-2 text-[12px] leading-[1.4]'>
                                         <Stars rating={film.rating}/>
                                         {film.liked && <span role='img' aria-label='Liked' className='text-orange-600'>♥</span>}
