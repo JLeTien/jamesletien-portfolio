@@ -202,14 +202,34 @@ const reads = {
     },
 
     // How many songs I've liked each month, from the day each song in Liked Songs was saved, oldest month first, and the
-    // last 50 I liked, newest first, each with when: { total, months: [{ month: '2025-01', n: 12 }, ...], recent }.
-    // Reads the whole list, 50 at a time, a few pages at once.
+    // last 50 I liked, newest first, each with when: { total, months: [{ month: '2025-01', n: 12 }, ...], recent, full }.
+    // The whole list is read (50 at a time, a few pages at once) once a week, `full` saying when; between, only the
+    // songs liked since the saved copy, usually one page. If the count doesn't then add up (a song was unliked), it's
+    // read whole again.
     liked: {
         fresh: 3 * 60 * 60 * 1000,
-        empty: { total: 0, months: [], recent: [] },
+        empty: { total: 0, months: [], recent: [], full: 0 },
         read: async () => {
             const first = await spotify('/me/tracks?limit=50')
             const total = first?.total ?? 0
+            const before = keeping ? await redis([['GET', key('liked')]]).then(([json]) => json && JSON.parse(json).data, () => null) : null
+            const newest = before?.recent?.[0]?.liked
+            if (before?.months && newest && Date.now() - (before.full ?? 0) < 7 * 24 * 60 * 60 * 1000) {
+                const since = []
+                for (let page = first, offset = 0; ;) {
+                    const items = page?.items ?? []
+                    const end = items.findIndex((entry) => !entry.added_at || entry.added_at <= newest)
+                    since.push(...(end === -1 ? items : items.slice(0, end)))
+                    if (end !== -1 || !page?.next || since.length > 500) break
+                    offset += 50
+                    page = await spotify(`/me/tracks?limit=50&offset=${offset}`)
+                }
+                if (since.length <= 500 && before.total + since.length === total) {
+                    const counts = Object.fromEntries(before.months.map(({ month, n }) => [month, n]))
+                    for (const { added_at: added } of since) if (added) counts[added.slice(0, 7)] = (counts[added.slice(0, 7)] ?? 0) + 1
+                    return { total, months: monthsOf(counts), recent: [...since.map(likedSong).filter(Boolean), ...before.recent].slice(0, 50), full: before.full }
+                }
+            }
             const items = [...(first?.items ?? [])]
             const offsets = []
             for (let offset = 50; offset < total; offset += 50) offsets.push(offset)
@@ -219,20 +239,26 @@ const reads = {
             }
             const counts = {}
             for (const { added_at: added } of items) if (added) counts[added.slice(0, 7)] = (counts[added.slice(0, 7)] ?? 0) + 1
-            // every month from the first like to now, so a month with none still shows as a gap
-            const months = []
-            const start = Object.keys(counts).sort()[0]
-            if (start) {
-                const now = new Date()
-                for (let [y, m] = start.split('-').map(Number); y < now.getUTCFullYear() || (y === now.getUTCFullYear() && m <= now.getUTCMonth() + 1); m === 12 ? (y++, m = 1) : m++) {
-                    const month = `${y}-${String(m).padStart(2, '0')}`
-                    months.push({ month, n: counts[month] ?? 0 })
-                }
-            }
-            const recent = items.slice(0, 50).filter((entry) => entry.track).map(({ track, added_at: liked }) => ({ ...shape(track), id: `${track.id}-liked`, liked }))
-            return { total, months, recent }
+            return { total, months: monthsOf(counts), recent: items.slice(0, 50).map(likedSong).filter(Boolean), full: Date.now() }
         },
     },
+}
+
+// A song from Liked Songs, with when I liked it; null for one Spotify no longer has.
+const likedSong = ({ track, added_at: liked }) => track ? { ...shape(track), id: `${track.id}-liked`, liked } : null
+
+// Songs liked each month, from { '2025-01': 12, ... }: every month from the first like to now, so a month with none
+// still shows as a gap.
+function monthsOf(counts) {
+    const months = []
+    const start = Object.keys(counts).filter((month) => counts[month] > 0).sort()[0]
+    if (!start) return months
+    const now = new Date()
+    for (let [y, m] = start.split('-').map(Number); y < now.getUTCFullYear() || (y === now.getUTCFullYear() && m <= now.getUTCMonth() + 1); m === 12 ? (y++, m = 1) : m++) {
+        const month = `${y}-${String(m).padStart(2, '0')}`
+        months.push({ month, n: counts[month] ?? 0 })
+    }
+    return months
 }
 
 // Read one afresh and save it. Reading recent plays also keeps any new ones (plays.js); `kept` says how many, and
