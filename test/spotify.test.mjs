@@ -30,6 +30,7 @@ test('the sign-in is refused: empty, never an error', async () => {
     spotify.token = 'bad'
     const liked = await s.getLiked()
     assert.equal(liked.total, 0)
+    assert.deepEqual(liked.recent, [])
     assert.deepEqual(await s.getRecentlyPlayed(), [])
 })
 
@@ -88,40 +89,14 @@ test('the record job saves only what is older than asked', async () => {
 
 // Liked Songs: 120 songs, liked a day apart, the newest yesterday
 const likes = (n, from = Date.now() - 86400e3) => Array.from({ length: n }, (_, i) => ({ id: `l${i}`, added: new Date(from - i * 86400e3).toISOString() }))
-const read = () => s.refresh('liked')
 
-test('liked songs: read whole the first time, then only the ones liked since', async () => {
+test('liked songs: one page, the last 50 and how many in all', async () => {
     spotify.liked = likes(120)
-    const first = (await read()).data
-    assert.equal(first.total, 120)
-    assert.equal(first.months.reduce((sum, m) => sum + m.n, 0), 120)
-    assert.equal(spotify.hits.filter((path) => path === '/v1/me/tracks').length, 3, 'all three pages')
-
-    spotify.hits = []
-    spotify.liked = [{ id: 'new', added: new Date().toISOString() }, ...spotify.liked]
-    const next = (await read()).data
-    assert.equal(spotify.hits.filter((path) => path === '/v1/me/tracks').length, 1, 'one page')
-    assert.equal(next.total, 121)
-    assert.equal(next.months.reduce((sum, m) => sum + m.n, 0), 121)
-    assert.equal(next.recent[0].name, 'Song new')
-    assert.equal(next.recent.length, 50)
-})
-
-test('liked songs: read whole again when one was unliked, or a week on', async () => {
-    spotify.liked = likes(120)
-    await read()
-    spotify.liked = [{ id: 'new', added: new Date().toISOString() }, ...spotify.liked.slice(0, 60), ...spotify.liked.slice(61)]
-    spotify.hits = []
-    const after = (await read()).data
-    assert.ok(spotify.hits.filter((path) => path === '/v1/me/tracks').length >= 3, 'read whole')
-    assert.equal(after.months.reduce((sum, m) => sum + m.n, 0), 120)
-
-    const copy = saved('liked')
-    copy.data.full = Date.now() - 8 * 86400e3
-    db.str.set('listening:spotify:liked', { v: JSON.stringify(copy), until: 0 })
-    spotify.hits = []
-    await read()
-    assert.ok(spotify.hits.filter((path) => path === '/v1/me/tracks').length >= 3, 'read whole after a week')
+    const { data } = await s.refresh('liked')
+    assert.equal(data.total, 120)
+    assert.equal(data.recent.length, 50)
+    assert.equal(data.recent[0].name, 'Song l0')
+    assert.equal(spotify.hits.filter((path) => path === '/v1/me/tracks').length, 1)
 })
 
 // last, as the wait Spotify asks for is kept in memory too
