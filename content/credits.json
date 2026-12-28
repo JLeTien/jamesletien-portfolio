@@ -23,5 +23,30 @@
     "page": "/listening",
     "soon": false,
     "note": "Song, album and artist details, cover art and links are provided by Spotify."
+  },
+  {
+    "name": "Simon Nam",
+    "href": "https://simonnam.dev/",
+    "kind": "inspiration"
+  },
+  {
+    "name": "Jayden Teo",
+    "href": "https://www.jaydenteo.com/",
+    "kind": "inspiration"
+  },
+  {
+    "name": "Joffrey Spitzer",
+    "href": "https://joffreyspitzer.com/",
+    "kind": "inspiration"
+  },
+  {
+    "name": "Micha Brandt",
+    "href": "https://michabrandt.de/",
+    "kind": "inspiration"
+  },
+  {
+    "name": "Peter Tran",
+    "href": "https://petertran.au/",
+    "kind": "inspiration"
   }
 ]

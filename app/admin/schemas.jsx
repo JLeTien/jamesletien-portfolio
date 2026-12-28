@@ -298,23 +298,27 @@ export const about = {
 
 // ---- Credits -------------------------------------------------------------------------------------------------
 
+const isInspiration = (credit) => credit.kind === 'inspiration'
+
 export const credits = {
     file: 'credits',
     label: 'Credits',
     itemName: 'credit',
     title: (credit) => credit.name || 'Unnamed service',
-    detail: (credit) => [credit.how, credit.soon && 'coming soon'].filter(Boolean).join(' · '),
+    detail: (credit) => credit.kind === 'inspiration' ? 'Inspiration' : [credit.how, credit.soon && 'coming soon'].filter(Boolean).join(' · '),
     newItem: () => ({ name: '', href: '', what: '', how: '', page: pages[0].value }),
     fields: [
-        { key: 'name', label: 'Service', keep: true, placeholder: 'Spotify' },
+        { key: 'kind', label: 'Section', type: 'select', options: [{ value: 'inspiration', label: 'Inspiration' }], placeholder: 'Data' },
+        { key: 'name', label: 'Name', keep: true, placeholder: 'Spotify' },
         { key: 'href', label: 'Link', type: 'url', keep: true, placeholder: 'https://' },
-        { key: 'what', label: 'What it supplies', type: 'textarea', rows: 2, keep: true },
-        { key: 'how', label: 'How', placeholder: 'Spotify Web API' },
-        { key: 'page', label: 'Used on', type: 'select', options: pages },
-        { key: 'note', label: 'Small print', type: 'textarea', rows: 2, hint: 'Any attribution the service asks for.' },
-        { key: 'soon', label: 'Coming soon (not in use yet)', type: 'checkbox' },
+        { key: 'what', label: 'What it supplies', type: 'textarea', rows: 2, hint: 'For inspiration, what you took from it (optional).' },
+        { key: 'how', label: 'How', placeholder: 'Spotify Web API', hidden: isInspiration },
+        { key: 'page', label: 'Used on', type: 'select', options: pages, hidden: isInspiration },
+        { key: 'note', label: 'Small print', type: 'textarea', rows: 2, hint: 'Any attribution the service asks for.', hidden: isInspiration },
+        { key: 'soon', label: 'Coming soon (not in use yet)', type: 'checkbox', hidden: isInspiration },
     ],
-    check: (list) => list.map((credit) => !credit.name?.trim() ? 'Every credit needs a service name.' : !credit.what?.trim() ? `“${credit.name}” needs to say what it supplies.` : null),
+    check: (list) => list.map((credit) => !credit.name?.trim() ? 'Every credit needs a name.'
+        : credit.kind !== 'inspiration' && !credit.what?.trim() ? `“${credit.name}” needs to say what it supplies.` : null),
 }
 
 const Section = ({ title, hint, children }) => (
