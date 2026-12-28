@@ -242,7 +242,8 @@ export async function refresh(name) {
     let kept = 0, saved = false
     if (keeping) {
         try {
-            await redis([['SET', key(name), JSON.stringify({ at: Date.now(), data })]])
+            const at = Date.now()
+            await redis([['SET', key(name), JSON.stringify({ at, data })], ['SET', key(`${name}:at`), at]])
             saved = true
         } catch (error) {
             console.error(`Could not save ${name}:`, error.message)
@@ -345,6 +346,21 @@ export async function getLiked() {
     const { data, life } = await saved('liked')
     cacheLife(life)
     return data
+}
+
+// When my recent plays were last read from Spotify, so the page can say how old they are once Spotify can't be
+// reached: a time (ms), null if they've never been read and the page shows the plays kept instead, or undefined when
+// it isn't known (no Redis, which means they were just read).
+export async function getRecentAt() {
+    'use cache'
+    cacheLife('minutes')
+    if (!keeping) return undefined
+    try {
+        const [at] = await redis([['GET', key('recent:at')]])
+        return Number(at) || null
+    } catch {
+        return undefined
+    }
 }
 
 // What's playing right now, or null. `at` is when it was read, so the page can move the progress bar on from there.

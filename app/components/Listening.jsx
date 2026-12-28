@@ -108,10 +108,10 @@ const Songs = ({ songs, when }) => {
 }
 
 // A part's name, with how many are in it and any controls on the right, over a hairline.
-const Head = ({ id, title, n, children }) => (
+const Head = ({ id, title, n, note, children }) => (
     <div className='mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-step pb-2.5'>
         <h2 id={id} className='text-[13px] leading-[1.4] font-medium'>
-            {title}{n != null && <span className='ml-1.5 font-normal text-muted tabular-nums'>{n}</span>}
+            {title}{n != null && <span className='ml-1.5 font-normal text-muted tabular-nums'>{n}</span>}{note}
         </h2>
         {children}
     </div>
@@ -184,13 +184,28 @@ const listText = 'text-[13px] leading-[1.35]'
 // its column and scrolls on its own; its foot fades away, to show there's more below. On wide screens its height comes
 // from the column beside it: size containment means its songs add no height to the column, and flex-1 stretches it
 // to fill what's left, so it always ends level with Most played. On narrower screens it's a fixed height.
-const Recent = ({ songs, liked, now }) => {
+// How long ago my plays were read from Spotify before it's worth saying so: they're read every couple of minutes
+// while it can be reached, and the page is rebuilt every few.
+const late = 15 * 60 * 1000
+
+// When Spotify can't be reached, what the plays shown are: as of when they were last read, or the plays kept.
+const Updated = ({ at, now }) => {
+    if (at === undefined || now == null || (at && now - at < late)) return null
+    return (
+        <span title='Spotify can’t be reached just now' className='ml-1.5 font-normal text-muted'>
+            · {at ? <>updated <Ago time={new Date(at).toISOString()} now={now}/></> : 'from my saved plays'}
+        </span>
+    )
+}
+
+const Recent = ({ songs, liked, now, updated }) => {
     const [showing, setShowing] = useState('played')
     const list = showing === 'liked' && liked.length > 0 ? liked : songs
     const kinds = [['played', 'Played'], ...(liked.length > 0 ? [['liked', 'Liked']] : [])]
     return (
         <section aria-labelledby='listening-recent' className='flex min-h-0 min-w-0 flex-col min-[900px]:flex-1'>
-            <Head id='listening-recent' title={showing === 'liked' ? 'Recently liked' : 'Recently played'} n={list.length}>
+            <Head id='listening-recent' title={showing === 'liked' ? 'Recently liked' : 'Recently played'} n={list.length}
+            note={showing === 'played' && <Updated at={updated} now={now}/>}>
                 {kinds.length > 1 && (
                     <div role='group' aria-label='Show' className='flex items-baseline gap-x-3.5 text-[12px] leading-[1.4]'>
                         {kinds.map(([kind, label]) => (
@@ -525,7 +540,7 @@ const PlaylistDetails = ({ playlist, onClose }) => (
 // at its top; under them three cards of figures (Insights). The second, Discover, is my playlists drifting
 // across the screen (Discover.jsx). Breakpoints are written
 // in px (min-[640px] rather than sm) so they sort correctly against min-[900px].
-const Listening = ({ head, hero, recent, top, ranges, liked, history, playlists, profile }) => {
+const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, playlists, profile }) => {
     const clock = useNow()
     const [range, setRange] = useState(ranges[0].key)
     const fit = useRef(null)
@@ -572,7 +587,7 @@ const Listening = ({ head, hero, recent, top, ranges, liked, history, playlists,
                         {/* on the left, what I'm listening to now and lately */}
                         <div className='flex min-w-0 flex-col gap-5'>
                             {hero}
-                            {recent.length > 0 && <Recent songs={recent} liked={liked.recent ?? []} now={clock}/>}
+                            {recent.length > 0 && <Recent songs={recent} liked={liked.recent ?? []} now={clock} updated={updated}/>}
                         </div>
 
                         {/* on the right, what I play most, over the range chosen at its top (and the figures, even if
