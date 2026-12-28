@@ -36,7 +36,8 @@ const Columns = ({ objects, layout, className }) => (
 
 // Phones get one line down the middle, laid out by each tile's `mobile` settings (see home.js): tiles come in `order`,
 // at their `width`, nudged off centre by `shift`; one marked `beside` shares a row with the tile after it, the two sized
-// in proportion to their widths, and `drop` lowers a tile in its row so the pair don't sit on the same line.
+// in proportion to their widths; `drop` moves a tile down (or up, when it's negative), a fraction of its row's width,
+// so a pair don't sit on the same line, or a tile on its own sits closer to the one above.
 const toRows = (objects) => {
     const tiles = objects.map((tile, index) => ({ tile: { ...tile, ...tile.mobile }, index }))
         .sort((a, b) => (a.tile.order ?? a.index) - (b.tile.order ?? b.index))
@@ -52,7 +53,7 @@ const toRows = (objects) => {
 const Line = ({ objects, className }) => (
     <div className={`flex-col gap-16 ${className}`}>
         {toRows(objects).map((row) => row.length === 1
-            ? <div key={row[0].index} style={{ transform: row[0].tile.shift ? `translateX(${row[0].tile.shift * 100}%)` : undefined }}>
+            ? <div key={row[0].index} style={{ transform: row[0].tile.shift ? `translateX(${row[0].tile.shift * 100}%)` : undefined, marginTop: row[0].tile.drop ? `${row[0].tile.drop * 100}%` : undefined }}>
                 <ObjectTile tile={{ ...row[0].tile, align: 'center' }} index={row[0].index}/>
             </div>
             : <div key={row[0].index} className='mx-auto flex w-[90%] items-start gap-[clamp(12px,5vw,24px)]'>

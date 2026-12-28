@@ -40,8 +40,7 @@
       "mobile": {
         "width": 0.6,
         "order": 1,
-        "beside": true,
-        "drop": 0.3
+        "beside": true
       }
     },
     {
@@ -80,7 +79,8 @@
       "column": 0,
       "mobile": {
         "width": 0.36,
-        "order": 2
+        "order": 2,
+        "drop": 0.08
       }
     },
     {
@@ -97,7 +97,8 @@
       "mobile": {
         "width": 0.58,
         "order": 4,
-        "shift": 0.08
+        "shift": 0.12,
+        "drop": -0.1
       }
     },
     {
