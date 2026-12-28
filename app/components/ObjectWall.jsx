@@ -23,12 +23,29 @@ const toColumns = (objects, count) => {
 // Columns get different widths and starting heights so the wall feels hung by hand.
 const wide = [{ grow: 520, offset: 0 }, { grow: 400, offset: 72 }, { grow: 400, offset: 120 }]
 
-const Columns = ({ objects, layout, className }) => (
+// How wide each tile's picture shows, so the browser fetches it at about that size rather than the largest there is:
+// on desktop, its column's share of the wall times the tile's width (the wall stops growing at 1620px, about 1340px of
+// pictures on screen, at 90% zoom); on phones, its width in the line, or its share of a pair. A tile's desktop and phone
+// copies get the same list, so they ask for the same file.
+const sizesFor = (tiles) => {
+    const desktop = [], phone = []
+    const total = layout => layout.reduce((sum, column) => sum + column.grow, 0)
+    toColumns(tiles, wide.length).forEach((column, i) => {
+        for (const { tile, index } of column) desktop[index] = (wide[i].grow / total(wide)) * (tile.width ?? 1)
+    })
+    for (const row of toRows(tiles)) {
+        const pair = row.reduce((sum, { tile }) => sum + (tile.width ?? 1), 0)
+        for (const { tile, index } of row) phone[index] = row.length === 1 ? 0.92 * (tile.width ?? 1) : 0.83 * (tile.width ?? 1) / pair
+    }
+    return tiles.map((_, i) => `(min-width: 1800px) ${Math.ceil(1340 * desktop[i])}px, (min-width: 900px) ${Math.ceil(100 * desktop[i])}vw, ${Math.ceil(100 * phone[i])}vw`)
+}
+
+const Columns = ({ objects, layout, sizes, className }) => (
     <div className={`items-start gap-[clamp(10px,1.4vw,22px)] ${className}`}>
         {toColumns(objects, layout.length).map((column, i) => (
             <div key={i} className='flex min-w-0 flex-col gap-[clamp(56px,6.5vw,112px)]'
             style={{ flex: `${layout[i].grow} 1 0`, marginTop: layout[i].offset }}>
-                {column.map(({ tile, index }) => <ObjectTile key={index} tile={tile} index={index}/>)}
+                {column.map(({ tile, index }) => <ObjectTile key={index} tile={tile} index={index} sizes={sizes[index]}/>)}
             </div>
         ))}
     </div>
@@ -50,16 +67,16 @@ const toRows = (objects) => {
     return rows
 }
 
-const Line = ({ objects, className }) => (
+const Line = ({ objects, sizes, className }) => (
     <div className={`flex-col gap-16 ${className}`}>
         {toRows(objects).map((row) => row.length === 1
             ? <div key={row[0].index} style={{ transform: row[0].tile.shift ? `translateX(${row[0].tile.shift * 100}%)` : undefined, marginTop: row[0].tile.drop ? `${row[0].tile.drop * 100}%` : undefined }}>
-                <ObjectTile tile={{ ...row[0].tile, align: 'center' }} index={row[0].index}/>
+                <ObjectTile tile={{ ...row[0].tile, align: 'center' }} index={row[0].index} sizes={sizes[row[0].index]}/>
             </div>
             : <div key={row[0].index} className='mx-auto flex w-[90%] items-start gap-[clamp(12px,5vw,24px)]'>
                 {row.map(({ tile, index }) => (
                     <div key={index} className='min-w-0' style={{ flex: `${tile.width ?? 1} 1 0`, marginTop: tile.drop ? `${tile.drop * 100}%` : undefined }}>
-                        <ObjectTile tile={{ ...tile, width: 1, align: 'center' }} index={index}/>
+                        <ObjectTile tile={{ ...tile, width: 1, align: 'center' }} index={index} sizes={sizes[index]}/>
                     </div>
                 ))}
             </div>)}
@@ -68,10 +85,11 @@ const Line = ({ objects, className }) => (
 
 const ObjectWall = async () => {
     const tiles = [...objects, filmsTile(await getFilms())].filter(Boolean)
+    const sizes = sizesFor(tiles)
     return (
         <section aria-label='Objects' className='overflow-x-clip px-[clamp(16px,5.5vw,88px)] min-[900px]:px-20'>
-            <Columns objects={tiles} layout={wide} className='mx-auto hidden max-w-[1620px] min-[900px]:flex min-[900px]:gap-[68px]'/>
-            <Line objects={tiles} className='flex min-[900px]:hidden'/>
+            <Columns objects={tiles} layout={wide} sizes={sizes} className='mx-auto hidden max-w-[1620px] min-[900px]:flex min-[900px]:gap-[68px]'/>
+            <Line objects={tiles} sizes={sizes} className='flex min-[900px]:hidden'/>
         </section>
     )
 }

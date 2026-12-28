@@ -48,7 +48,8 @@ const edge = 'outline outline-1 -outline-offset-1 outline-black/[0.07]'
 // Every cover sits in a box as tall as the tallest book, bottom aligned, so the books stand on one level.
 // Under it: title and author, then my rating and my take in a line once I've read it, or how far through I am.
 // Clicking a book opens its details. `year` prints "Finished …" on cards that aren't already grouped by year.
-const Covers = ({ books, year = false, onOpen }) => {
+// `eager` loads the first row's covers straight away, for the covers at the top of the page.
+const Covers = ({ books, year = false, eager = false, onOpen }) => {
     const tallest = Math.max(...books.map(({ width, height }) => height / width))
     const ref = useReveal()
     return (
@@ -62,6 +63,8 @@ const Covers = ({ books, year = false, onOpen }) => {
                     <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                         {cover
                             ? <Image src={cover} alt='' width={width} height={height}
+                            // two covers a row on phones, four on tablets, five on wide screens
+                            sizes='(min-width: 1024px) 18vw, (min-width: 640px) 23vw, 46vw' loading={eager && i < 5 ? 'eager' : undefined}
                             className={`h-auto w-full rounded-sm ${edge} ${lift}`}/>
                             : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
                     </span>
@@ -248,7 +251,7 @@ const Reading = ({ books: allBooks }) => {
             {/* covers are split into sections; the shelf keeps every book on one shelf */}
             {view === 'covers'
                 ? <div className='grid gap-20'>
-                    {sections.map(({ key, label, books }) => (
+                    {sections.map(({ key, label, books }, s) => (
                         <section key={key} aria-labelledby={`books-${key}`}>
                             {/* headed like the Films page's lists, the count up by the label */}
                             <h2 id={`books-${key}`} className='mb-6 flex items-start text-[clamp(1rem,0.92rem+0.35vw,1.25rem)] leading-[1.2] tracking-[-0.01em]'>
@@ -258,14 +261,14 @@ const Reading = ({ books: allBooks }) => {
                                 so a new filter replays the reveal for the covers it shows */}
                             {key === 'read'
                                 ? <div className='grid gap-12'>
-                                    {byYear(books).map(({ year, books }) => (
+                                    {byYear(books).map(({ year, books }, y) => (
                                         <div key={year ?? 'earlier'} role='group' aria-label={year ? `Finished in ${year}` : 'Finished earlier'}>
                                             <h3 aria-hidden='true' className='mb-4 text-[13px] leading-[1.4] text-muted tabular-nums'>{year ?? 'Earlier'}</h3>
-                                            <Covers key={genre ?? 'all'} books={books} onOpen={setOpen}/>
+                                            <Covers key={genre ?? 'all'} books={books} eager={s === 0 && y === 0} onOpen={setOpen}/>
                                         </div>
                                     ))}
                                 </div>
-                                : <Covers key={genre ?? 'all'} books={books} onOpen={setOpen}/>}
+                                : <Covers key={genre ?? 'all'} books={books} eager={s === 0} onOpen={setOpen}/>}
                         </section>
                     ))}
                 </div>
