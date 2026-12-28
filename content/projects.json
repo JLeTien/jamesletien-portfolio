@@ -574,20 +574,29 @@
       "Socket.io"
     ],
     "cover": "/project-decipher-cover-2x.jpg",
-    "links": [],
+    "links": [
+      {
+        "label": "Play it",
+        "href": "https://decipher-28ft.onrender.com/"
+      }
+    ],
     "kind": "design",
     "sections": [
       {
         "heading": "How it plays",
-        "body": "Two teams, Orange and Teal, share a board of 25 words. Each team has one spymaster, who can see which words belong to which team, which are duds, and which is the burn card. On their turn, the spymaster sends a single word and a number, like “ocean 3”, to steer their agents towards that many of their own words. The agents keep guessing while they’re right. A dud or the other team’s word ends the turn, and the burn card loses the game outright."
+        "body": "Two teams, Green and Pink, share a board of 25 words. Each team has one spymaster, who can see which words belong to which team, which are duds, and which is the burn card. On their turn, the spymaster sends a single word and a number, like “ocean 3”, to steer their agents towards that many of their own words. The agents keep guessing while they’re right. A dud or the other team’s word ends the turn, and the burn card loses the game outright."
       },
       {
         "heading": "Teams, roles and spectators",
-        "body": "Everyone joins a room with a four-letter code, by link or QR code, and picks a team and a role: spymaster, agent, or spectator. Spectators can drop in mid-game and join a team when they’re ready. The host can move anyone to any seat at any time, shuffle the teams, set a turn timer, choose how many burn cards there are, and decide whether spectators get to see the key."
+        "body": "Everyone joins a room with a four-letter code, by link or QR code, and lands in “In the room” as a spectator, so you can see at a glance who has arrived. From there you take a seat: spymaster or agent, on either team. Spectators can drop in mid-game and join a team when they’re ready. The host can move anyone to any seat at any time, shuffle the teams, give the spymaster and the guessers their own timers, choose how many burn cards there are, set the room size, and decide whether spectators get to see the key."
       },
       {
         "heading": "A clue on every phone",
         "body": "When a spymaster sends a clue, it fills every phone’s screen for a moment, so nobody at the table misses it, then stays at the top of the screen with the guesses left. Agents tap a card to point at it, and their initials show up on everyone’s screen, so teammates can see what the others are thinking before anyone taps again to turn the card over."
+      },
+      {
+        "heading": "The look",
+        "body": "I tried three directions before settling on one I call Specimen, after a type specimen sheet printed in two fluorescent inks. The board is a single hairline grid with no gaps and square corners, and every card has a coordinate, A1 to E5, so you can call out “B5!” across the table. The teams are fluoro green and pink; duds come out hatched like a misprint and the burn card is solid ink with a cross, so every state reads without colour. Words are set in Inter Tight, and labels, coordinates and counts in JetBrains Mono. When a clue arrives it fills the screen in the team’s colour, with the word running up the side and the number cropped off the edge."
       },
       {
         "heading": "Under the hood",
