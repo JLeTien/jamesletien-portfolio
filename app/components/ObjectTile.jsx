@@ -40,7 +40,7 @@ const ObjectTile = ({ tile, index }) => {
     const { href, image, hoverImage, tucked, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
-        className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink`}
+        className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} key-name`}
         style={{ width: `${width * 100}%`, animationDelay: `${index * 55}ms` }}>
             <span className='block transition-transform duration-[225ms] ease-out group-hover:-translate-y-[3px] group-hover:scale-[1.025]'>
                 {image && pages
@@ -80,7 +80,7 @@ const ObjectTile = ({ tile, index }) => {
             {/* caption: names the object, swaps to the section it opens on hover */}
             <span className='relative grid pt-3.5 text-[13px] leading-[1.4]'>
                 <span className='col-start-1 row-start-1 transition duration-150 group-hover:-translate-y-[5px] group-hover:opacity-0'>
-                    <span className='block'>{object}</span>
+                    <span className='block'><span data-key>{object}</span></span>
                     <span className='block text-muted'>{detail}</span>
                 </span>
                 <span aria-hidden='true' className='col-start-1 row-start-1 translate-y-[5px] opacity-0 transition duration-150 group-hover:translate-y-0 group-hover:opacity-100'>

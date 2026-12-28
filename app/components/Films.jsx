@@ -139,10 +139,10 @@ const Grid = ({ films, size, featured = false, onOpen }) => {
             {films.map((film, i) => (
                 <li key={film.id} className={`${item} ${featured && i === 0 ? 'hidden sm:block' : ''} ${reveal}`}>
                     <button type='button' onClick={() => onOpen(film)} aria-haspopup='dialog'
-                    className={`group block w-full cursor-pointer ${large ? 'text-left sm:text-center' : 'text-center'}`}>
+                    className={`group key-name block w-full cursor-pointer ${large ? 'text-left sm:text-center' : 'text-center'}`}>
                         <Poster src={film.poster} sizes={image}/>
-                        {large && <span className='block pt-3.5 text-[13px] leading-[1.4] sm:hidden'>{film.title} <span className='text-muted'>{film.year}</span></span>}
-                        <span className={`mt-3 line-clamp-2 text-[13px] leading-[1.35] ${large ? 'max-sm:hidden' : ''}`}>{film.title}</span>
+                        {large && <span className='block pt-3.5 text-[13px] leading-[1.4] sm:hidden'><span data-key>{film.title}</span> <span className='text-muted'>{film.year}</span></span>}
+                        <span className={`mt-3 line-clamp-2 text-[13px] leading-[1.35] ${large ? 'max-sm:hidden' : ''}`}><span data-key>{film.title}</span></span>
                         <span className={`mt-1 flex-wrap items-center justify-center gap-x-2 text-[12px] leading-[1.4] text-muted ${large ? 'hidden sm:flex' : 'flex'}`}>
                             {film.year}
                             {film.rating != null && <Stars rating={film.rating} className='text-ink'/>}
@@ -394,7 +394,7 @@ const Films = ({ films, watchlist }) => {
                 <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
                     {views.map(({ key, label, Icon }) => (
                         <button key={key} type='button' aria-pressed={view === key} aria-label={label} title={label} onClick={() => setView(key)}
-                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none
                         ${view === key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
                             <Icon/>
                         </button>

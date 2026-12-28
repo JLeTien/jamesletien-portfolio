@@ -6,7 +6,7 @@ const ProjectCard = ({ project, index }) => {
     const { slug, title, summary, timeline, stack, cover } = project
     return (
         <Link href={`/projects/${slug}`}
-        className='group block animate-tile-in focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink'
+        className='group block animate-tile-in key-name'
         style={{ animationDelay: `${index * 55}ms` }}>
             <span className='block overflow-hidden rounded-sm'>
                 {cover
@@ -16,7 +16,7 @@ const ProjectCard = ({ project, index }) => {
 
             <span className='block pt-3.5 text-[13px] leading-[1.4]'>
                 <span className='flex items-baseline justify-between gap-4'>
-                    <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover:decoration-blue-600'>{title}</span>
+                    <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover:decoration-blue-600' data-key>{title}</span>
                     <span className='shrink-0 text-muted'>{timeline}</span>
                 </span>
                 <span className='mt-1 block max-w-[38ch] text-muted'>{summary}</span>

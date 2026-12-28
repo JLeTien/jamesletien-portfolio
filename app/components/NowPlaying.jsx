@@ -120,7 +120,7 @@ const NowPlaying = ({ initial, last }) => {
                         <Record image={track.image} spinning={turning}/>
                     </span>
                     <a href={track.link} target='_blank' rel='noreferrer' aria-label={`${track.name} on Spotify`}
-                    className='group relative block w-[var(--c)]'>
+                    className='group key-frame key-light relative block w-[var(--c)]'>
                         <Cover src={track.image} sizes='(min-width: 900px) 15vw, 28vw' eager className='shadow-[0_10px_30px_rgb(0_0_0/0.35)]'/>
                     </a>
                 </div>
@@ -153,9 +153,9 @@ const NowPlaying = ({ initial, last }) => {
                     <p className='flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-[1.4]'>
                         {track.link && (
                             <button type='button' onClick={press} onPointerEnter={ready} onFocus={ready} aria-expanded={player === 'on'}
-                            className='cursor-pointer text-white transition-colors hover:text-white/75'>{player === 'on' ? 'Hide player' : 'Play ▸'}</button>
+                            className='key-light cursor-pointer text-white transition-colors hover:text-white/75'>{player === 'on' ? 'Hide player' : 'Play ▸'}</button>
                         )}
-                        <a href={track.link} target='_blank' rel='noreferrer' className='text-white/75 transition-colors hover:text-white'>Open in Spotify ↗</a>
+                        <a href={track.link} target='_blank' rel='noreferrer' className='key-light text-white/75 transition-colors hover:text-white'>Open in Spotify ↗</a>
                     </p>
                 </div>
             </div>

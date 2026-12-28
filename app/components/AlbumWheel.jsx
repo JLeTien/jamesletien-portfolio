@@ -206,7 +206,7 @@ const AlbumWheel = ({ albums }) => {
             aria-activedescendant={`wheel-${front}`} onKeyDown={onKeyDown}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
             onPointerEnter={warmSpotify}
-            className='relative w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-blue-600
+            className='relative w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing key-frame key-inside
             [--c:clamp(118px,16vw,240px)] [perspective:1100px] [perspective-origin:50%_30%]
             [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]'
             style={{ '--n': n, '--s': apart, '--r': 'calc((var(--c) * var(--s)) / (2 * tan(calc(180deg / var(--n)))))', height: 'calc(var(--c) * 1.75)' }}>
@@ -244,11 +244,11 @@ const AlbumWheel = ({ albums }) => {
                             {album.artist}{album.n > 0 && <> · {plays(album.n)}{album.ms > 0 && <>, {spent(album.ms)}</>}</>}
                         </p>
                         <div className='mt-3 flex items-baseline gap-x-4 text-[13px] leading-[1.4]'>
-                            <button type='button' onClick={() => setPlaying((on) => !on)} className='cursor-pointer font-medium text-ink outline-none hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600'>
+                            <button type='button' onClick={() => setPlaying((on) => !on)} className='cursor-pointer font-medium text-ink outline-none hover:text-blue-600'>
                                 {playing ? 'Hide player' : 'Play ▸'}
                             </button>
-                            {album.link && <a href={album.link} target='_blank' rel='noreferrer' className='text-muted outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-blue-600'>Open in Spotify ↗</a>}
-                            <button type='button' onClick={spin} className='cursor-pointer text-muted outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-blue-600'>Spin again</button>
+                            {album.link && <a href={album.link} target='_blank' rel='noreferrer' className='text-muted outline-none hover:text-ink'>Open in Spotify ↗</a>}
+                            <button type='button' onClick={spin} className='cursor-pointer text-muted outline-none hover:text-ink'>Spin again</button>
                         </div>
                         {playing && (
                             <div className='mt-3 w-full'>
@@ -258,7 +258,7 @@ const AlbumWheel = ({ albums }) => {
                     </div>
                 ) : (
                     <button type='button' onClick={spin}
-                    className='mt-2 cursor-pointer rounded-full bg-ink px-5 py-2 text-[13px] leading-[1.4] font-medium text-ground outline-none transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2'>
+                    className='mt-2 cursor-pointer rounded-full bg-ink px-5 py-2 text-[13px] leading-[1.4] font-medium text-ground outline-none transition-transform hover:scale-[1.03] active:scale-[0.98] key-frame'>
                         Spin
                     </button>
                 )}

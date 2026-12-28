@@ -123,7 +123,7 @@ const Over = ({ ranges, value, onChange }) => (
     <div role='group' aria-label='Most played over' className='flex flex-wrap items-baseline gap-x-3.5 gap-y-1 text-[12px] leading-[1.4]'>
         {ranges.map((range) => (
             <button key={range.key} type='button' aria-pressed={value === range.key} onClick={() => onChange(range.key)}
-            className={`cursor-pointer rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+            className={`cursor-pointer rounded-sm transition-colors outline-none
             ${value === range.key ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[5px]' : 'text-muted hover:text-ink'}`}>
                 {range.label}
             </button>
@@ -211,7 +211,7 @@ const Recent = ({ songs, liked, now, updated }) => {
                     <div role='group' aria-label='Show' className='flex items-baseline gap-x-3.5 text-[12px] leading-[1.4]'>
                         {kinds.map(([kind, label]) => (
                             <button key={kind} type='button' aria-pressed={showing === kind} onClick={() => setShowing(kind)}
-                            className={`cursor-pointer rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                            className={`cursor-pointer rounded-sm transition-colors outline-none
                             ${showing === kind ? 'text-ink underline decoration-blue-600 decoration-2 underline-offset-[5px]' : 'text-muted hover:text-ink'}`}>
                                 {label}
                             </button>
@@ -220,7 +220,7 @@ const Recent = ({ songs, liked, now, updated }) => {
                 )}
             </Head>
             <div tabIndex={0} aria-label={`${showing === 'liked' ? 'Recently liked' : 'Recently played'}, scrolls`} data-own-scroll
-            className='h-[22rem] overflow-y-auto overscroll-y-contain outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-blue-600
+            className='h-[22rem] overflow-y-auto overscroll-y-contain outline-none [scrollbar-width:none] key-frame key-inside
             [mask-image:linear-gradient(to_bottom,black_calc(100%-4rem),transparent)] min-[900px]:h-auto min-[900px]:flex-1 min-[900px]:[contain:size] [&::-webkit-scrollbar]:hidden'>
                 <Revealing key={showing} className={`${listText} pb-12`}>
                     {list.map((song) => (
@@ -340,7 +340,7 @@ const Albums = ({ songs, range }) => {
                 <Revealing key={range} as='ol' className='mt-3 grid grid-cols-3 gap-[clamp(8px,1vw,14px)] min-[640px]:grid-cols-6'>
                     {albums.map((album, i) => (
                         <li key={album.id} className={`group/album relative hover:z-20 focus-within:z-20 ${reveal}`}>
-                            <a href={album.link} target='_blank' rel='noreferrer' className='group block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-600'
+                            <a href={album.link} target='_blank' rel='noreferrer' className='group block rounded-sm outline-none key-frame'
                             aria-label={`${i + 1}. ${album.name} by ${album.artists.join(', ')}, ${album.songs} of my top 50 songs`}>
                                 <Cover src={album.image} sizes='(min-width: 900px) 8vw, 30vw'/>
                             </a>

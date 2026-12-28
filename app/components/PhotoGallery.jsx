@@ -49,7 +49,7 @@ const PhotoGallery = ({ photos }) => {
                 <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
                     {views.map(({ key, label, Icon }) => (
                         <button key={key} type='button' aria-pressed={view === key} aria-label={label} title={label} onClick={() => setView(key)}
-                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none
                         ${view === key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
                             <Icon/>
                         </button>

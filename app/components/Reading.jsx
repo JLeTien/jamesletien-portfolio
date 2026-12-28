@@ -45,7 +45,7 @@ const Covers = ({ books, onOpen }) => {
             return (
             <li key={i} className={reveal}>
                 <button type='button' onClick={() => onOpen(book)} aria-haspopup='dialog'
-                className='group block w-full cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground'>
+                className='group block w-full cursor-pointer rounded-sm text-left outline-none key-name'>
                     <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                         {cover
                             ? <Image src={cover} alt='' width={width} height={height}
@@ -54,7 +54,7 @@ const Covers = ({ books, onOpen }) => {
                     </span>
 
                     <span className='block pt-3.5 text-[13px] leading-[1.4]'>
-                        <span className='block underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'>{title}</span>
+                        <span className='block underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] group-hover:decoration-blue-600'><span data-key>{title}</span></span>
                         <span className='block text-muted'>{author}</span>
                         {typeof read === 'number' && <span className='mt-1.5 block text-muted'>Finished {read}</span>}
                     </span>
@@ -89,8 +89,8 @@ const ShelfBook = ({ book, mm, scale, open = false, delay, onOpen }) => {
         aria-label={`${title} by ${author}${tbr ? ', to be read' : read ? `, read${typeof read === 'number' ? ` in ${read}` : ''}` : ''}`}
         onClick={() => onOpen(book)}
         onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(book) } }}
-        className={`group relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width,height] ${turn}
-        ${open ? 'w-[var(--w)] focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground' : 'w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]'}`}
+        className={`group key-frame relative shrink-0 cursor-pointer outline-none [perspective:1400px] transition-[width,height] ${turn}
+        ${open ? 'w-[var(--w)]' : 'w-[var(--d)] hover:w-[var(--w)] focus-visible:w-[var(--w)]'}`}
         style={{ '--w': `${coverWidth}px`, '--d': `${depth}px`, height: bookHeight, transitionDelay: delay }}>
             <div className={`absolute top-0 left-0 h-full w-[var(--w)] origin-left [transform-style:preserve-3d] transition-[transform,width] ${turn}
             ${open ? '[transform:translateX(0)_rotateY(0deg)]' : `[transform:translateX(calc(var(--d)/2))_rotateY(90deg)]
@@ -169,7 +169,7 @@ const Reading = ({ books: allBooks }) => {
                 <div role='group' aria-label='Layout' className='relative flex gap-1.5'>
                     {views.map(({ key, label, Icon }) => (
                         <button key={key} type='button' aria-pressed={view === key} aria-label={label} title={label} onClick={() => setView(key)}
-                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-600
+                        className={`grid size-[34px] place-items-center rounded-sm transition-colors outline-none
                         ${view === key ? 'text-ink' : 'text-muted hover:text-ink'}`}>
                             <Icon/>
                         </button>
@@ -198,7 +198,7 @@ const Reading = ({ books: allBooks }) => {
                 {/* on the shelf only: turn every book to face out, all in one line */}
                 {view === 'shelf' && (
                     <button type='button' aria-pressed={expanded} onClick={expand}
-                    className='ml-auto flex items-center gap-2 rounded-sm text-muted transition-colors outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 focus-visible:ring-offset-ground'>
+                    className='ml-auto flex items-center gap-2 rounded-sm text-muted transition-colors outline-none hover:text-ink'>
                         {expanded ? <FoldHorizontal {...icon} size={18}/> : <UnfoldHorizontal {...icon} size={18}/>}
                         {expanded ? 'Collapse' : 'Expand'}
                     </button>

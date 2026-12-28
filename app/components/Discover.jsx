@@ -192,8 +192,8 @@ const Row = ({ items, row, direction, still, hover, setHover, onOpen }) => {
                                     onPointerEnter={(e) => e.pointerType === 'mouse' && !motion.current.grab?.moved && enter(key, e.currentTarget)}
                                     onPointerLeave={(e) => e.pointerType === 'mouse' && leave(key)}
                                     onFocus={(e) => focus(key, e)} onBlur={() => leave(key)}
-                                    className='block w-full cursor-[inherit] rounded-md outline-offset-4'>
-                                        <span className={`block overflow-hidden rounded-md bg-step shadow-object transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
+                                    className='block w-full cursor-[inherit] rounded-md key-name'>
+                                        <span data-key className={`block overflow-hidden rounded-md bg-step shadow-object transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
                                         ${shown ? '-translate-y-1 scale-[1.03]' : ''} motion-reduce:transition-none`}>
                                             {playlist.image
                                                 ? <Image src={playlist.image} alt='' width={640} height={640} draggable={false}

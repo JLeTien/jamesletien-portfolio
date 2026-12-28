@@ -40,7 +40,7 @@ const Note = ({ post, index, latest, locked }) => {
             <Card {...(!locked && { href: `/journal/${post.slug}` })}
             className={`relative block rounded-[2px] bg-white px-[clamp(20px,2vw,30px)] pt-7 pb-6 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_14px_30px_-18px_rgb(0_0_0/0.28)]
             [rotate:var(--tilt)] ${locked ? 'select-none' : `group transition-[rotate,translate,box-shadow] duration-300 ease-out hover:[rotate:0deg] hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_22px_40px_-20px_rgb(0_0_0/0.35)]
-            focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink motion-reduce:transition-none`} ${index % 4 === 2 ? grid : ''}`}
+            key-name motion-reduce:transition-none`} ${index % 4 === 2 ? grid : ''}`}
             style={{ '--tilt': `${tilts[index % tilts.length]}deg` }}>
                 <span aria-hidden='true' className={`absolute h-6 w-[72px] ${tapes[index % tapes.length]}`} style={{ background: tapeColour(post.category) }}/>
 
@@ -53,7 +53,7 @@ const Note = ({ post, index, latest, locked }) => {
                 <h2 className={`mt-3 font-medium ${latest
                     ? 'text-[clamp(1.75rem,1.2rem+1.6vw,2.6rem)] leading-[1.06] tracking-[-0.03em]'
                     : 'text-[clamp(1.2rem,1.05rem+0.5vw,1.5rem)] leading-[1.2] tracking-[-0.02em]'}`}>
-                    <span className='underline decoration-transparent decoration-2 underline-offset-[5px] transition-[text-decoration-color] group-hover:decoration-blue-600'>{post.title}</span>
+                    <span className='underline decoration-transparent decoration-2 underline-offset-[5px] transition-[text-decoration-color] group-hover:decoration-blue-600' data-key>{post.title}</span>
                     <Draft draft={post.draft}/>
                 </h2>
 

@@ -23,7 +23,7 @@ const Dialog = ({ open, onClose, labelledBy, className = '', children }) => {
                 <>
                     {/* white behind the cross, so it stays clear over a photo */}
                     <button type='button' aria-label='Close' onClick={() => ref.current.close()}
-                    className='absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full bg-white/85 text-muted backdrop-blur-sm transition-colors hover:bg-step hover:text-ink focus-visible:bg-step focus-visible:text-ink focus-visible:outline-none'>
+                    className='absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full bg-white/85 text-muted backdrop-blur-sm transition-colors hover:bg-step hover:text-ink'>
                         <svg viewBox='0 0 16 16' aria-hidden='true' className='size-4'>
                             <path d='M3.5 3.5l9 9m0-9l-9 9' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round'/>
                         </svg>
