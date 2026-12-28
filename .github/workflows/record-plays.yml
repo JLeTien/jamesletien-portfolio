@@ -20,4 +20,4 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           if [ -z "$CRON_SECRET" ] || [ -z "$SITE_URL" ]; then echo "CRON_SECRET or SITE_URL is not set yet"; exit 0; fi
-          curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/spotify/record"
+          curl --fail --silent --show-error --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/spotify/record"

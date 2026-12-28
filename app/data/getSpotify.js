@@ -241,6 +241,28 @@ export async function refresh(name) {
     return { data, kept }
 }
 
+// Read afresh and save each of `names` whose saved copy is missing or older than `age` (ms), one at a time, stopping
+// if Spotify asks to wait. Lets the record job keep a recent copy of everything saved even when no one visits, so
+// there's always something to show if Spotify can't be reached later. Says which were saved.
+export async function refreshOld(names, age) {
+    if (!keeping) return []
+    const done = []
+    for (const name of names) {
+        if (await blocked()) break
+        try {
+            const [json] = await redis([['GET', key(name)]])
+            if (json && Date.now() - JSON.parse(json).at < age) continue
+            const [mine] = await redis([['SET', key(`reading:${name}`), 1, 'NX', 'EX', 60]])
+            if (mine !== 'OK') continue
+            await refresh(name)
+            done.push(name)
+        } catch (error) {
+            console.error(`Could not save ${name} from Spotify:`, error.message)
+        }
+    }
+    return done
+}
+
 // What's saved, read afresh first if it's grown old and Spotify can be asked (by one server at a time: the others
 // show what's saved meanwhile). Failing those, what the plays kept can stand in with. `ok` is false when what's shown
 // isn't from Spotify, so it's tried again soon.
