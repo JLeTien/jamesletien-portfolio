@@ -377,21 +377,23 @@ const shortDate = (time) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', m
 // With history kept, the big number is the songs played over the range chosen at the top (or since keeping began, if
 // that's more recent); without, it's today's.
 const Played = ({ recent, now, history, range, ranges }) => {
-    const days = []
+    // each day of Spotify's last plays (newest first), then each kept day, taking the kept count where it's as high
+    const byDay = new Map()
     for (const song of recent) {
         const day = dayOf(song.played)
-        if (days.at(-1)?.day !== day) days.push({ day, n: 0, ms: 0 })
-        days.at(-1).n++
-        days.at(-1).ms += song.duration ?? 0
+        const d = byDay.get(day) ?? { day, n: 0, ms: 0, more: false }
+        d.n++
+        d.ms += song.duration ?? 0
+        byDay.set(day, d)
     }
-    const kept = history?.days ?? {}
-    const partial = recent.length >= 50
-    const oldest = days.at(-1)
-    for (const d of days) {
-        const k = kept[d.day]
-        d.more = partial && d === oldest && !(k && k.n >= d.n)
-        if (k && k.n > d.n) Object.assign(d, k)
+    const oldest = recent.length >= 50 && byDay.get(dayOf(recent.at(-1).played))
+    if (oldest) oldest.more = true
+    for (const [day, k] of Object.entries(history?.days ?? {})) {
+        const d = byDay.get(day)
+        if (!d) byDay.set(day, { day, ...k, more: false })
+        else if (k.n >= d.n) Object.assign(d, k, { more: false })
     }
+    const days = [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day))
     const today = dayOf(now ?? recent[0].played)
     const yesterday = dayOf(new Date(`${today}T12:00:00Z`).getTime() - 86400000)
     const name = (day) => day === today ? 'Today' : day === yesterday ? 'Yesterday' : weekday(day)
@@ -402,7 +404,7 @@ const Played = ({ recent, now, history, range, ranges }) => {
     let big
     if (history) {
         const from = dayOf(new Date(`${today}T12:00:00Z`).getTime() - (reach[range] - 1) * 86400000)
-        const total = Object.entries(kept).filter(([day]) => day >= from).reduce((t, [, d]) => ({ n: t.n + d.n, ms: t.ms + d.ms }), { n: 0, ms: 0 })
+        const total = days.filter((d) => d.day >= from).reduce((t, d) => ({ n: t.n + d.n, ms: t.ms + d.ms }), { n: 0, ms: 0 })
         const short = dayOf(history.since) > from
         big = { ...total, when: short ? `since ${shortDate(history.since)}` : `in the last ${ranges.find((r) => r.key === range)?.short}` }
     } else {
@@ -568,9 +570,11 @@ const Listening = ({ head, hero, recent, top, ranges, liked, history, playlists,
                             {recent.length > 0 && <Recent songs={recent} liked={liked.recent ?? []} now={clock}/>}
                         </div>
 
-                        {/* on the right, what I play most, over the range chosen at its top */}
-                        {hasTop && (
-                            <section aria-labelledby='listening-most' className='flex min-w-0 flex-col'>
+                        {/* on the right, what I play most, over the range chosen at its top (and the figures, even if
+                            what I play most can't be had just now) */}
+                        {(hasTop || recent.length > 0) && (
+                            <section aria-labelledby={hasTop ? 'listening-most' : undefined} aria-label={hasTop ? undefined : 'Insights'} className='flex min-w-0 flex-col'>
+                                {hasTop && <>
                                 <Head id='listening-most' title='Most played'>
                                     <Over ranges={ranges} value={range} onChange={setRange}/>
                                 </Head>
@@ -581,8 +585,9 @@ const Listening = ({ head, hero, recent, top, ranges, liked, history, playlists,
                                     <Artists artists={artists} range={range} shown={shown} was={artistWas} over={over} than={than}/>
                                 </div>
                                 <div className='mt-4'><Albums songs={songs} range={range}/></div>
+                                </>}
                                 {/* the figures at the foot of the column, under a hairline */}
-                                <div className='mt-[clamp(12px,1vw,18px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]'>
+                                <div className={hasTop ? 'mt-[clamp(12px,1vw,18px)] border-t border-step pt-[clamp(14px,1.4vw,22px)]' : 'min-[900px]:mt-auto'}>
                                     <Insights recent={recent} liked={liked} now={clock} history={history} range={range} ranges={ranges}/>
                                 </div>
                             </section>
