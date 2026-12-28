@@ -9,7 +9,7 @@ const filmsTile = ([latest, ...earlier]) => latest && {
     href: '/films', image: latest.poster, spread: earlier.map((film) => film.poster).filter(Boolean).slice(0, 3), ratio: 1.5,
     width: 0.38, column: 2, object: latest.title,
     detail: <>{latest.year}{latest.rating != null && <>, <Stars rating={latest.rating} className='align-[-0.15em]'/></>}</>,
-    section: 'Films', note: 'latest watch', mobile: { width: 0.46, align: 'left' },
+    section: 'Films', note: 'latest watch', mobile: { width: 0.46, order: 6 },
 }
 
 // On desktop each tile sits in the column its `column` sets (0 to 2), so the wall can be arranged by hand;
@@ -34,14 +34,16 @@ const Columns = ({ objects, layout, className }) => (
     </div>
 )
 
-// Phones get one line down the middle, each tile at its `mobile` width. A tall, narrow tile (a book, a poster) next to
-// another one shares its row, the two side by side, the pair a little narrower than the screen so it lines up with the rest.
-const tall = (tile) => tile.ratio >= 1.4
+// Phones get one line down the middle, laid out by each tile's `mobile` settings (see home.js): tiles come in `order`,
+// at their `width`, nudged off centre by `shift`; one marked `beside` shares a row with the tile after it, the two sized
+// in proportion to their widths, and `drop` lowers a tile in its row so the pair don't sit on the same line.
 const toRows = (objects) => {
+    const tiles = objects.map((tile, index) => ({ tile: { ...tile, ...tile.mobile }, index }))
+        .sort((a, b) => (a.tile.order ?? a.index) - (b.tile.order ?? b.index))
     const rows = []
-    for (let i = 0; i < objects.length; i++) {
-        const pair = tall(objects[i]) && objects[i + 1] && tall(objects[i + 1])
-        rows.push(pair ? [{ tile: objects[i], index: i }, { tile: objects[i + 1], index: i + 1 }] : [{ tile: objects[i], index: i }])
+    for (let i = 0; i < tiles.length; i++) {
+        const pair = tiles[i].tile.beside && tiles[i + 1]
+        rows.push(pair ? [tiles[i], tiles[i + 1]] : [tiles[i]])
         if (pair) i++
     }
     return rows
@@ -50,11 +52,13 @@ const toRows = (objects) => {
 const Line = ({ objects, className }) => (
     <div className={`flex-col gap-16 ${className}`}>
         {toRows(objects).map((row) => row.length === 1
-            ? <ObjectTile key={row[0].index} tile={{ ...row[0].tile, ...row[0].tile.mobile, align: 'center' }} index={row[0].index}/>
+            ? <div key={row[0].index} style={{ transform: row[0].tile.shift ? `translateX(${row[0].tile.shift * 100}%)` : undefined }}>
+                <ObjectTile tile={{ ...row[0].tile, align: 'center' }} index={row[0].index}/>
+            </div>
             : <div key={row[0].index} className='mx-auto flex w-[90%] items-start gap-[clamp(12px,5vw,24px)]'>
                 {row.map(({ tile, index }) => (
-                    <div key={index} className='min-w-0 flex-1'>
-                        <ObjectTile tile={{ ...tile, ...tile.mobile, width: 1, align: 'center' }} index={index}/>
+                    <div key={index} className='min-w-0' style={{ flex: `${tile.width ?? 1} 1 0`, marginTop: tile.drop ? `${tile.drop * 100}%` : undefined }}>
+                        <ObjectTile tile={{ ...tile, width: 1, align: 'center' }} index={index}/>
                     </div>
                 ))}
             </div>)}

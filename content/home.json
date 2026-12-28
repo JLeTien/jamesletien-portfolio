@@ -21,8 +21,8 @@
       "note": "what I’ve built",
       "column": 0,
       "mobile": {
-        "width": 0.85,
-        "align": "left"
+        "width": 0.95,
+        "order": 0
       }
     },
     {
@@ -38,8 +38,10 @@
       "note": "on repeat",
       "column": 1,
       "mobile": {
-        "width": 0.62,
-        "align": "left"
+        "width": 0.6,
+        "order": 1,
+        "beside": true,
+        "drop": 0.3
       }
     },
     {
@@ -55,7 +57,8 @@
       "column": 2,
       "mobile": {
         "width": 0.7,
-        "align": "right"
+        "order": 3,
+        "shift": -0.08
       }
     },
     {
@@ -77,7 +80,7 @@
       "column": 0,
       "mobile": {
         "width": 0.36,
-        "align": "left"
+        "order": 2
       }
     },
     {
@@ -93,7 +96,8 @@
       "column": 1,
       "mobile": {
         "width": 0.58,
-        "align": "right"
+        "order": 4,
+        "shift": 0.08
       }
     },
     {
@@ -107,7 +111,8 @@
       "column": 2,
       "mobile": {
         "width": 0.48,
-        "align": "left"
+        "order": 5,
+        "beside": true
       }
     },
     {
@@ -124,7 +129,7 @@
       "column": 1,
       "mobile": {
         "width": 0.44,
-        "align": "right"
+        "order": 7
       }
     }
   ]

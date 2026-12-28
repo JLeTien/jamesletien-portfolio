@@ -39,7 +39,9 @@ const onTheGo = books.filter((book) => !book.tbr && !book.read)
 // one as wide as a page, lying on top of it, that turns over onto the left page as the book opens].
 // `column` is which of the three desktop columns the tile hangs in (0 left, 1 middle, 2 right).
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left' or 'right'.
-// On phones the wall is one column, and `mobile` overrides `width` and `align` there.
+// On phones the wall is one line down the middle, set by `mobile`: its `width`, then `order` (where it comes),
+// `shift` (nudged off centre, a fraction of the screen: -0.08 a little left, 0.08 a little right), `beside` (shares
+// a row with the next tile) and `drop` (lowered in that row, a fraction of its width, so the two sit at different heights).
 // `ratio` is the photo's height ÷ width, used for the placeholder until a photo is added.
 // Set `hidden: true` to take a tile off the wall for now without losing its details.
 // The Films tile isn't listed here: ObjectWall adds it last, built from my latest Letterboxd watch.
