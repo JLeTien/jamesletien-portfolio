@@ -578,6 +578,7 @@
       "Socket.io"
     ],
     "cover": "/project-liars-dice-cover-2x.jpg",
+    "wip": true,
     "links": [
       {
         "label": "Play it",

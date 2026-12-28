@@ -52,6 +52,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
   if (index === -1) notFound();
 
   const { title, summary, role, timeline, stack, cover, links, sections, kind } = projects[index];
+  const wip = "wip" in projects[index] && Boolean(projects[index].wip); // not ready yet: blur the cover, hold the links back
   const next = projects[(index + 1) % projects.length];
 
   const facts = [
@@ -81,7 +82,17 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
               <dt className="text-muted">Links</dt>
               {links.map(({ label, href }) => (
                 <dd key={href}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600">{label} ↗</a>
+                  {wip ? (
+                    // held back until it's finished: a note comes out on hover, or on tap (focus) on a phone
+                    <span tabIndex={0} aria-disabled="true" aria-describedby={`soon-${href}`} className="group/soon relative inline-block cursor-not-allowed text-muted outline-none">
+                      {label} ↗
+                      <span id={`soon-${href}`} role="tooltip" className="pointer-events-none absolute left-0 top-full z-10 mt-1.5 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[12px] text-white opacity-0 transition duration-200 group-hover/soon:translate-y-0 group-hover/soon:opacity-100 group-focus/soon:translate-y-0 group-focus/soon:opacity-100">
+                        Available soon
+                      </span>
+                    </span>
+                  ) : (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] hover:decoration-blue-600">{label} ↗</a>
+                  )}
                 </dd>
               ))}
             </div>
@@ -90,7 +101,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
 
         <div className="min-w-0">
           {cover
-            ? <ProjectCover src={cover} alt={title} eager width={1600} height={1000} sizes="(min-width: 900px) 75vw, 100vw" className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
+            ? <ProjectCover src={cover} alt={wip ? `${title}, work in progress` : title} wip={wip} eager width={1600} height={1000} sizes="(min-width: 900px) 75vw, 100vw" className="aspect-[16/10] h-auto w-full rounded-sm object-cover" />
             : <span role="img" aria-label={`Placeholder for ${title} screenshot`} className="block aspect-[16/10] w-full rounded-sm bg-step" />}
 
           <div className="mt-14 grid gap-10 text-[15px] leading-[1.6]">

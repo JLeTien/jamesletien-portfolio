@@ -3,14 +3,14 @@ import ProjectCover from './ProjectCover'
 
 // Surface-level view of a project — the whole card links through to its own page.
 const ProjectCard = ({ project, index }) => {
-    const { slug, title, summary, timeline, stack, cover } = project
+    const { slug, title, summary, timeline, stack, cover, wip } = project
     return (
         <Link href={`/projects/${slug}`}
         className='group block animate-tile-in key-name'
         style={{ animationDelay: `${index * 55}ms` }}>
             <span className='block overflow-hidden rounded-sm'>
                 {cover
-                    ? <ProjectCover src={cover} eager={index < 3} width={1200} height={900} sizes='(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
+                    ? <ProjectCover src={cover} alt={wip ? `${title}, work in progress` : ''} wip={wip} eager={index < 3} width={1200} height={900} sizes='(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' className='aspect-[4/3] h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>
                     : <span className='block aspect-[4/3] w-full bg-step transition-transform duration-500 ease-out group-hover:scale-[1.03]'/>}
             </span>
 

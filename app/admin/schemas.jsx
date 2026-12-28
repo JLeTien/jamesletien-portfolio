@@ -229,6 +229,7 @@ export const projects = {
         { key: 'role', label: 'Role' },
         { key: 'timeline', label: 'When', placeholder: 'Mar – Jul 2024' },
         { key: 'cover', label: 'Cover', type: 'image', hint: 'A photo, or the path to a video (.mp4) already in /public.', name: (project) => `project-${project.title}` },
+        { key: 'wip', label: 'Work in progress (cover blurred, links say “Available soon”)', type: 'checkbox' },
         { key: 'stack', label: 'Built with', type: 'strings', itemName: 'tool', hint: 'For design work, the tools you used.' },
         { key: 'links', label: 'Links', type: 'list', itemName: 'Link', newItem: () => ({ label: '', href: '' }), itemTitle: (l) => l.label,
             fields: [{ key: 'label', label: 'Name', keep: true }, { key: 'href', label: 'Link', type: 'url', keep: true, placeholder: 'https://' }] },
