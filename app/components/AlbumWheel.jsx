@@ -2,32 +2,31 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { Record } from './NowPlaying'
 import SpotifyPlayer, { warmSpotify } from './SpotifyPlayer'
 
 // Albums I've played, stood side by side round a wheel that turns in 3D, the one at the front full size and the rest
 // curving away. It turns slowly by itself; drag or fling it (or swipe sideways on a trackpad) to turn it, or press
-// Spin. When a spin or fling comes to rest, the album at the front is picked: it comes out towards you, its record
-// slides out of the sleeve, and what it is shows underneath, with Play. Clicking any cover turns to it and picks it.
+// Spin. When a spin or fling comes to rest, the album at the front is picked: it grows, the others fade
+// back, and what it is shows underneath, with Play. Clicking any cover turns to it and picks it.
 // The arrow keys turn it one album at a time and Enter picks the one at the front. With reduced motion it doesn't
 // turn by itself, and Spin picks one at random straight away.
 //
 // Each cover is placed round the wheel here, on an animation frame and outside React: where it sits, how it's turned,
 // and which is in front of which. That last part isn't left to the browser's 3D, which Safari gets wrong for a wheel
-// like this, drawing covers at the back over the ones in front. Covers facing away show a plain back. A cover's width
-// comes from CSS (`--c`); on a phone the wheel holds the first `phone` albums, edge to edge, and on a wider screen up
-// to all of them, closer together the more there are, overlapping like a stack, so it's never more than about three
-// covers across. A cover's picture loads only once the wheel is near the screen and the cover has come round towards
-// the front.
+// like this, drawing covers at the back over the ones in front. The covers stand side by side with a little gap, never
+// overlapping, so the more there are the bigger the wheel; covers facing away aren't drawn. A cover's width comes from
+// CSS (`--c`); on a phone the wheel holds the first `phone` albums, so it still curves, and on a wider screen all of
+// them. A cover's picture loads only once the wheel is near the screen and the cover has come round towards the front.
 
 // speeds are in albums a second, so it feels the same however many there are
 const drift = 0.16        // how fast it turns by itself
 const friction = 1.5      // how quickly a fling slows (the higher, the sooner)
 const settle = 1.4        // below this speed it eases into place
-const flung = 5           // a let-go faster than this picks what it stops on
+const flung = 3           // a let-go faster than this picks what it stops on
 const spun = [17, 34]     // how fast Spin sets it going, at least and at most
 export const phone = 16   // the most albums on a phone
 const tilt = 0.09         // how much higher the back of the wheel sits, as if seen from a little above
+const grow = 0.32         // how much bigger the picked one gets
 
 const zoom = () => Number(getComputedStyle(document.documentElement).zoom) || 1
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -51,20 +50,20 @@ const AlbumWheel = ({ albums: all }) => {
     const albums = narrow ? all.slice(0, phone) : all
     const n = albums.length
     const step = 360 / n
-    const apart = Math.min(1.1, 6 * Math.tan(Math.PI / n))  // how far apart the covers stand, in covers
+    const apart = 1.08  // how far apart the covers stand, in covers: side by side, a little gap between
     const stage = useRef(null)
     const covers = useRef([])
     // angle: how far round it's turned, in degrees (the album at the front is angle / step); v: how fast, in degrees a second;
     // mode: 'drift' (turning by itself), 'free' (after a fling, slowing), 'snap' (easing into place at `target`),
-    // 'held' (stopped, with one picked or while dragged); out: the one picked; shown: the one drawn out, `pull` of the way
-    // (0 to 1), which goes back in before another comes out; width: a cover's, in pixels
+    // 'held' (stopped, with one picked or while dragged); out: the one picked; shown: the one drawn bigger, `pull` of the way
+    // (0 to 1), which shrinks back before another grows; width: a cover's, in pixels
     const m = useRef({ angle: 0, v: 0, mode: 'drift', target: 0, frame: 0, last: 0, pick: false, drag: null, seen: false, near: false, wheelAt: 0, out: null, shown: null, pull: 0, width: 160 })
     const [front, setFront] = useState(0)
     const [picked, setPicked] = useState(null)
     const [playing, setPlaying] = useState(false)
     const [loaded, setLoaded] = useState(() => new Set())
 
-    // the one picked comes out (and the last one goes back) on the wheel's own frames
+    // the one picked grows (and the last one shrinks back) on the wheel's own frames
     useEffect(() => {
         m.current.out = picked
         m.current.run?.()
@@ -82,16 +81,18 @@ const AlbumWheel = ({ albums: all }) => {
                 const turn = mod(i * step - s.angle + 180, 360) - 180  // 0 at the front
                 const a = (turn * Math.PI) / 180
                 const near = Math.cos(a)
-                const pull = s.shown === i ? s.pull : 0
-                const x = r * Math.sin(a) - pull * w * 0.14
-                const z = r * (near - 1) + pull * w * 0.42
-                const y = r * (near - 1) * tilt - pull * w * 0.06
-                el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg)`
+                const mine = s.shown === i
+                const pull = mine ? s.pull : 0
+                const x = r * Math.sin(a)
+                const z = r * (near - 1) + pull * w * 0.1
+                const y = r * (near - 1) * tilt
+                el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg) scale(${(1 + grow * pull).toFixed(3)})`
                 el.style.zIndex = String(Math.round(1000 + z))
-                // the further round from the front, the fainter
-                el.style.setProperty('--o', String(Math.max(0.12, 0.25 + 0.75 * near)))
-                const back = near < 0 ? '1' : ''
-                if (el.dataset.back !== back) el.dataset.back = back
+                // the further round from the front, the fainter, and the rest fainter still while one is picked
+                const fade = s.shown != null && !mine ? 1 - 0.4 * s.pull : 1
+                el.style.setProperty('--o', String(Math.max(0.12, 0.25 + 0.75 * near) * fade))
+                const back = near < 0 ? 'hidden' : ''
+                if (el.style.visibility !== back) el.style.visibility = back
                 if (s.near && near > 0.3 && !el.dataset.load) {
                     el.dataset.load = '1'
                     ;(come ??= []).push(i)
@@ -266,21 +267,14 @@ const AlbumWheel = ({ albums: all }) => {
             className='relative isolate w-full cursor-grab touch-pan-y overflow-hidden outline-none select-none active:cursor-grabbing key-frame key-inside
             [--c:clamp(118px,16vw,240px)] [perspective:1100px] [perspective-origin:50%_30%]
             [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]'
-            style={{ height: 'calc(var(--c) * 1.75)' }}>
+            style={{ height: 'calc(var(--c) * 1.95)' }}>
                 {narrow != null && albums.map((a, i) => {
                     const out = picked === i
                     return (
                         <div key={a.id} id={`wheel-${i}`} role='option' aria-selected={out} aria-label={`${a.name}, ${a.artist}`} data-i={i}
                         ref={(el) => { covers.current[i] = el }}
-                        className='group absolute top-[18%] left-1/2 -ml-[calc(var(--c)/2)] size-(--c) will-change-transform'>
-                            {/* the record, sliding out of the sleeve when picked (behind the sleeve, being first) */}
-                            <span aria-hidden='true' className={`absolute inset-[4%] transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none
-                            ${out ? 'translate-x-[58%]' : 'translate-x-0'}`}>
-                                {out && <Record image={a.image} spinning={playing}/>}
-                            </span>
-                            {/* the back of the sleeve, for covers facing away: plain rather than the cover mirrored */}
-                            <span aria-hidden='true' className='absolute inset-0 hidden rounded-sm bg-[#e4e4e8] opacity-(--o) group-data-[back=1]:block'/>
-                            <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 group-data-[back=1]:hidden ${out ? 'shadow-lift' : 'shadow-object'}`}>
+                        className='absolute top-[16%] left-1/2 -ml-[calc(var(--c)/2)] size-(--c) will-change-transform'>
+                            <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 ${out ? 'shadow-lift' : 'shadow-object'}`}>
                                 {loaded.has(i) && (
                                     <Image src={a.image} alt='' width={360} height={360} loading='eager' sizes='(min-width: 900px) 240px, 120px'
                                     draggable={false} className='size-full object-cover'/>
