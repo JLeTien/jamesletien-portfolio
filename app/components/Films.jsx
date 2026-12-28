@@ -8,6 +8,7 @@ import Dialog from './Dialog'
 import { useReveal, reveal } from './useReveal'
 import { lift as rise } from './lift'
 import Stars from './Stars'
+import Count from './Count'
 import { day } from '../data/dates'
 
 // Letterboxd posters are 2:3.
@@ -330,8 +331,6 @@ const SortBy = ({ which, value, onChange, className = '' }) => (
     <Dropdown label='Sort by' options={sorts[which]} value={value} onChange={onChange} className={className}/>
 )
 
-// The count sits up by the label's top, like a footnote number.
-const Count = ({ n }) => <sup className='top-0 ml-[0.2em] text-[0.55em] leading-none font-medium tracking-normal text-muted tabular-nums'>{n}</sup>
 
 // Films I've watched, then below them films on my watchlist, each as a grid or a list and sorted as chosen;
 // any of them opens its details. The Watched and Watchlist tabs at the top scroll down to their list.

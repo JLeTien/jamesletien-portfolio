@@ -100,6 +100,8 @@ export const books = {
         { key: 'cover', label: 'Cover', type: 'image', name: (book) => `cover-${book.title}` },
         { key: 'summary', label: 'What it’s about', type: 'textarea', hint: 'A sentence or two.' },
         { key: 'review', label: 'How I found it', type: 'textarea', rows: 4, hint: 'Your review. A blank line starts a new paragraph.' },
+        { key: 'rating', label: 'My rating', type: 'number', min: 0, max: 5, step: 0.5, placeholder: 'Out of 5, halves allowed', hint: 'Shown as stars under the cover once it’s read.' },
+        { key: 'take', label: 'In a line', placeholder: 'What you thought, in a few words', hint: 'Shown under the cover once it’s read.' },
         { key: 'genres', label: 'Genres', type: 'chips', options: genres.map(({ key, label }) => ({ value: key, label })), keep: true },
         { key: 'publisher', label: 'Publisher', hint: 'Of your copy.' },
         { key: 'published', label: 'First published', type: 'number', placeholder: 'Year' },
@@ -109,6 +111,7 @@ export const books = {
     check: (list) => list.map((book, i) => !book.title?.trim() ? `Book ${i + 1} needs a title.`
         : !book.author?.trim() ? `“${book.title}” needs an author.`
         : book.size && !book.size.every((v) => v > 0) ? `“${book.title}” needs all three sizes, or none.`
+        : book.rating != null && !(book.rating >= 0 && book.rating <= 5 && book.rating * 2 === Math.round(book.rating * 2)) ? `“${book.title}”’s rating needs to be 0 to 5, in halves.`
         : null),
 }
 

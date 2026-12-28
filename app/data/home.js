@@ -21,6 +21,8 @@ export const profile = home.profile
 // the book first came out, and `translator` who translated it, if anyone. Each one is left out if it isn't set.
 // `summary` is a sentence or two on what the book is about, and `review` is a few lines on how I found it; in either,
 // a blank line starts a new paragraph.
+// Once a book is read, `rating` (0 to 5, in halves) shows as stars under its cover, and `take` is my view of it
+// in a line, shown under that. Both are left out if they aren't set.
 export const books = bookList
 
 // Books started but not finished; the reading tile counts them and fans their covers out from behind its own.
