@@ -49,7 +49,7 @@ const Covers = ({ books, onOpen }) => {
                     <span className='flex items-end' style={{ aspectRatio: 1 / tallest }}>
                         {cover
                             ? <Image src={cover} alt='' width={width} height={height}
-                            className='h-auto w-full rounded-sm transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_12px_24px_rgb(0_0_0/0.14)] motion-reduce:transition-none'/>
+                            className='h-auto w-full rounded-sm transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-lift motion-reduce:transition-none'/>
                             : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: width / height }}/>}
                     </span>
 

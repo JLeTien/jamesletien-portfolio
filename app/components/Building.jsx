@@ -262,7 +262,7 @@ const Building = () => {
                     </ol>
 
                     {level >= 0 && (
-                        <div aria-live='polite' className='absolute inset-x-3 bottom-3 max-h-[54%] overflow-y-auto overscroll-contain rounded-2xl border border-step bg-white/95 p-5 text-ink shadow-[0_24px_60px_rgb(47_44_40/0.14)] backdrop-blur
+                        <div aria-live='polite' className='absolute inset-x-3 bottom-3 max-h-[54%] overflow-y-auto overscroll-contain rounded-2xl border border-step bg-white/95 p-5 text-ink shadow-float backdrop-blur
                         min-[900px]:inset-x-auto min-[900px]:top-1/2 min-[900px]:right-[clamp(16px,4vw,64px)] min-[900px]:bottom-auto min-[900px]:max-h-[86%] min-[900px]:w-[min(400px,34%)] min-[900px]:-translate-y-1/2 min-[900px]:p-6'>
                             <LevelCard key={level} k={level} onGo={(k) => go(k)} onClose={() => go('overview')}/>
                         </div>

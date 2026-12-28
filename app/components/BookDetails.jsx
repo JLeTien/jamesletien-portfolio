@@ -43,7 +43,7 @@ const BookDetails = ({ book, genres, onClose }) => {
                     <div className='w-36 self-start min-[720px]:w-full'>
                         {book.cover
                             ? <Image src={book.cover} alt='' width={book.width} height={book.height} sizes='(min-width: 720px) 272px, 144px'
-                            className='h-auto w-full rounded-sm shadow-[0_10px_30px_rgb(0_0_0/0.16)]'/>
+                            className='h-auto w-full rounded-sm shadow-object'/>
                             : <span className='block w-full rounded-sm bg-step' style={{ aspectRatio: book.width / book.height }}/>}
                     </div>
 

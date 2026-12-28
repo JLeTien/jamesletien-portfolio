@@ -254,7 +254,7 @@ const FilmDetails = ({ film, onClose }) => {
                         {/* over a still, the poster rises into it */}
                         <div className={`relative w-28 self-start min-[720px]:w-full ${details?.still ? '-mt-20 min-[720px]:-mt-32' : ''}`}>
                             {film.poster
-                                ? <Image src={film.poster} alt='' {...poster} sizes='(min-width: 720px) 176px, 112px' className='h-auto w-full rounded-sm shadow-[0_10px_30px_rgb(0_0_0/0.2)]'/>
+                                ? <Image src={film.poster} alt='' {...poster} sizes='(min-width: 720px) 176px, 112px' className='h-auto w-full rounded-sm shadow-object'/>
                                 : <span className='block aspect-[2/3] rounded-sm bg-step'/>}
                         </div>
 

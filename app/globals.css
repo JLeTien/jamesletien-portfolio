@@ -5,6 +5,16 @@
   --color-ink: #1d1d1f;
   --color-muted: #6e6e73;
   --color-step: #e8e8ed;
+
+  /* the site's shadows, in three levels (plus a raised step for an object picked up or brought forward):
+     shadow-object   a cover, poster or record resting on the page
+     shadow-lift     the same object raised, on hover or at the front
+     shadow-float    a card or menu floating over the page
+     shadow-dialog   a dialog over everything */
+  --shadow-object: 0 10px 30px rgb(0 0 0 / 0.16);
+  --shadow-lift: 0 18px 40px rgb(0 0 0 / 0.22);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.04);
+  --shadow-dialog: 0 24px 80px rgb(0 0 0 / 0.18);
   --animate-tile-in: tile-in 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;

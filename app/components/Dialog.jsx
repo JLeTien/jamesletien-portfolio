@@ -17,7 +17,7 @@ const Dialog = ({ open, onClose, labelledBy, className = '', children }) => {
         <dialog ref={ref} onClose={onClose} aria-labelledby={labelledBy}
         // the dialog itself has no padding, so a click that lands on it rather than its contents is on the backdrop
         onClick={(event) => event.target === event.currentTarget && ref.current.close()}
-        className={`m-auto max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-ink shadow-[0_24px_80px_rgb(0_0_0/0.18)]
+        className={`m-auto max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-ink shadow-dialog
         backdrop:bg-black/25 backdrop:backdrop-blur-[2px] open:animate-dialog-in motion-reduce:open:animate-none ${className}`}>
             {open && (
                 <>

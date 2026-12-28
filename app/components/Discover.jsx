@@ -21,7 +21,7 @@ const zoom = () => Number(getComputedStyle(document.documentElement).zoom) || 1
 
 // What hovering a cover shows: what the playlist is, what it says about itself, and its first few songs.
 const Card = ({ playlist, side }) => (
-    <div className={`pointer-events-none absolute top-0 z-30 w-[17rem] rounded-xl bg-white p-4 text-left shadow-[0_12px_40px_rgb(0_0_0/0.14)]
+    <div className={`pointer-events-none absolute top-0 z-30 w-[17rem] rounded-xl bg-white p-4 text-left shadow-float
     ${side === 'left' ? 'right-full mr-3' : 'left-full ml-3'}`}>
         <p className='text-[12px] leading-[1.4] text-muted'>
             {playlist.collaborative ? 'Shared playlist' : 'Playlist'} · {count(playlist.total)}
@@ -193,7 +193,7 @@ const Row = ({ items, row, direction, still, hover, setHover, onOpen }) => {
                                     onPointerLeave={(e) => e.pointerType === 'mouse' && leave(key)}
                                     onFocus={(e) => focus(key, e)} onBlur={() => leave(key)}
                                     className='block w-full cursor-[inherit] rounded-md outline-offset-4'>
-                                        <span className={`block overflow-hidden rounded-md bg-step shadow-[0_8px_24px_rgb(0_0_0/0.10)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
+                                        <span className={`block overflow-hidden rounded-md bg-step shadow-object transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
                                         ${shown ? '-translate-y-1 scale-[1.03]' : ''} motion-reduce:transition-none`}>
                                             {playlist.image
                                                 ? <Image src={playlist.image} alt='' width={640} height={640} draggable={false}

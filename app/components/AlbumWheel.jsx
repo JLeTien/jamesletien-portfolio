@@ -225,7 +225,7 @@ const AlbumWheel = ({ albums }) => {
                                 </span>
                                 {/* the back of the sleeve, seen across the wheel, plain rather than the cover mirrored */}
                                 <span aria-hidden='true' className='absolute inset-0 rounded-sm bg-[#e4e4e8] opacity-(--o) [backface-visibility:hidden] [transform:rotateY(180deg)]'/>
-                                <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 [backface-visibility:hidden] ${out ? 'shadow-[0_24px_48px_rgb(0_0_0/0.3)]' : 'shadow-[0_8px_20px_rgb(0_0_0/0.12)]'}`}>
+                                <span className={`absolute inset-0 overflow-hidden rounded-sm bg-step opacity-(--o) transition-shadow duration-500 [backface-visibility:hidden] ${out ? 'shadow-lift' : 'shadow-object'}`}>
                                     <Image src={a.image} alt='' width={420} height={420} sizes='(min-width: 900px) 240px, 120px' draggable={false} className='size-full object-cover'/>
                                 </span>
                             </div>

@@ -345,7 +345,7 @@ const Albums = ({ songs, range }) => {
                                 <Cover src={album.image} sizes='(min-width: 900px) 8vw, 30vw'/>
                             </a>
                             <div aria-hidden='true'
-                            className={`pointer-events-none invisible absolute top-0 w-[clamp(11rem,14vw,14rem)] translate-y-1 rounded-xl bg-white p-3 opacity-0 shadow-[0_12px_40px_rgb(0_0_0/0.16)]
+                            className={`pointer-events-none invisible absolute top-0 w-[clamp(11rem,14vw,14rem)] translate-y-1 rounded-xl bg-white p-3 opacity-0 shadow-float
                             transition-[opacity,translate,visibility] duration-200 group-focus-within/album:visible group-focus-within/album:translate-y-0 group-focus-within/album:opacity-100
                             group-hover/album:visible group-hover/album:translate-y-0 group-hover/album:opacity-100 motion-reduce:transition-none
                             ${i % 3 === 2 || (i % 6 >= 4) ? 'right-[calc(100%+10px)]' : 'left-[calc(100%+10px)]'} max-[639px]:hidden`}>
@@ -508,7 +508,7 @@ const PlaylistDetails = ({ playlist, onClose }) => (
             <div className='grid gap-y-8 p-6 sm:p-10'>
                 <div className='grid items-end gap-x-8 gap-y-5 sm:grid-cols-[11rem_minmax(0,1fr)]'>
                     <div className='w-32 sm:w-full'>
-                        <Cover src={playlist.image} sizes='(min-width: 640px) 176px, 128px' lift={false} className='shadow-[0_10px_30px_rgb(0_0_0/0.15)]'/>
+                        <Cover src={playlist.image} sizes='(min-width: 640px) 176px, 128px' lift={false} className='shadow-object'/>
                     </div>
                     <div className='min-w-0'>
                         <p className='text-[13px] leading-[1.4] text-muted'>{playlist.collaborative ? 'Shared playlist' : 'Playlist'}</p>
@@ -678,7 +678,7 @@ const Listening = ({ head, hero, recent, updated, top, ranges, liked, history, p
             {playlists.length > 0 && (
                 <div aria-hidden='true' className={`pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center transition-opacity duration-300 min-[900px]:flex
                 ${holding ? 'opacity-100' : 'opacity-0'}`}>
-                    <span className='relative overflow-hidden rounded-full bg-white/90 px-3.5 py-1.5 text-[12px] leading-[1.4] text-muted shadow-[0_6px_24px_rgb(0_0_0/0.08)] backdrop-blur-sm'>
+                    <span className='relative overflow-hidden rounded-full bg-white/90 px-3.5 py-1.5 text-[12px] leading-[1.4] text-muted shadow-float backdrop-blur-sm'>
                         <span className='absolute inset-y-0 left-0 bg-blue-600/12 transition-[width] duration-150 ease-out' style={{ width: `${push * 100}%` }}/>
                         <span className='relative'>Keep scrolling to discover ↓</span>
                     </span>

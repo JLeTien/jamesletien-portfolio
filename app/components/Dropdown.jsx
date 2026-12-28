@@ -70,7 +70,7 @@ const Dropdown = ({ label, options, value, onChange, align = 'right', className 
             {/* the choices, on a card that drops in under the button */}
             <ul ref={list} id={`${id}-list`} role='listbox' tabIndex={-1} aria-labelledby={`${id}-label`}
             aria-activedescendant={open ? `${id}-${active}` : undefined} onKeyDown={onListKey}
-            className={`absolute top-full z-30 mt-1.5 min-w-[11rem] origin-top rounded-xl bg-white p-1 text-ink shadow-[0_12px_32px_rgb(0_0_0/0.12),0_0_0_1px_rgb(0_0_0/0.04)] outline-none
+            className={`absolute top-full z-30 mt-1.5 min-w-[11rem] origin-top rounded-xl bg-white p-1 text-ink shadow-float outline-none
             transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${align === 'right' ? 'left-0 sm:right-0 sm:left-auto' : 'left-0'}
             ${open ? 'scale-100 opacity-100' : 'pointer-events-none invisible scale-95 opacity-0'}`}>
                 {options.map((option, i) => (
