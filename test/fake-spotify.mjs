@@ -17,6 +17,10 @@ export const track = (name, artist = 'X') => ({
 export const recentPlays = (names) => names.map((name, i) => ({ track: track(name), played_at: new Date(Date.now() - 60e3 - i * 300e3).toISOString(), context: null }))
 let recent = recentPlays(['a', 'b'])
 export const setRecent = (names) => { recent = recentPlays(names) }
+// my playlists: one public, one private, and someone else's public one I follow
+const playlist = (name, owner, open) => ({ id: id(name), name, public: open, collaborative: false, description: '', images: [], external_urls: {},
+    owner: { id: owner, display_name: owner }, items: { total: 1 } })
+const playlists = [playlist('Mine', 'me', true), playlist('Hidden', 'me', false), playlist('Theirs', 'someone', true)]
 
 export function start() {
     const server = http.createServer((req, res) => {
@@ -35,7 +39,8 @@ export function start() {
             return send(200, { items: path.endsWith('tracks') ? [track('a')] : [{ id: id('aX'), name: 'Artist X', images: [{ url: 'https://i.scdn.co/image/artistX', width: 640 }], external_urls: {} }] })
         }
         if (path === '/me') return send(200, { id: 'me', external_urls: { spotify: 'https://open.spotify.com/user/me' } })
-        if (path === '/me/playlists') return send(200, { items: [] })
+        if (path === '/me/playlists') return send(200, { items: playlists })
+        if (/^\/playlists\/\w+\/items$/.test(path)) return send(200, { items: [{ item: track('p') }], next: null })
         if (path === '/me/tracks') {
             const offset = Number(url.searchParams.get('offset') ?? 0)
             const items = spotify.liked.slice(offset, offset + 50).map(({ id: name, added }) => ({ track: track(name), added_at: added }))

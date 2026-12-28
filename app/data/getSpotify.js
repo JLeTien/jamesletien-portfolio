@@ -105,6 +105,9 @@ const larger = (url) => url
     ?.replace('/image/ab67706c0000da84', '/image/ab67706c0000bebb')
     .replace('/image/ab67616d00001e02', '/image/ab67616d0000b273')
 
+// A playlist to show: public, and made by me.
+const mine = (playlist, me) => Boolean(playlist?.public && me?.id && playlist.owner?.id === me.id)
+
 // The largest picture, which next/image scales down to the size shown.
 const picture = (images) => larger(images?.slice().sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url) ?? null
 
@@ -172,13 +175,13 @@ const reads = {
         },
     },
 
-    // My public playlists (ones I made, and public ones I follow), each with its first songs. Private playlists are left out.
+    // The public playlists I made, each with its first songs. Private ones, and other people's I follow, are left out.
     playlists: {
         fresh: 3 * 60 * 60 * 1000,
         empty: { playlists: [], profile: null },
         read: async () => {
             const [me, list] = await Promise.all([spotify('/me'), spotify('/me/playlists?limit=50')])
-            const playlists = await Promise.all((list?.items ?? []).filter((playlist) => playlist?.public).map(async (playlist) => {
+            const playlists = await Promise.all((list?.items ?? []).filter((playlist) => mine(playlist, me)).map(async (playlist) => {
                 const items = []
                 for (let offset = 0; offset < Math.min(playlist.items?.total ?? 0, perPlaylist); offset += 50) {
                     const page = await spotify(`/playlists/${playlist.id}/items?limit=50&offset=${offset}`)
@@ -320,7 +323,8 @@ export async function getPlaylists() {
     'use cache'
     const { data, life } = await saved('playlists')
     cacheLife(life)
-    return data
+    // a copy saved before only mine were kept may still hold others' (theirs name an owner)
+    return { ...data, playlists: data.playlists.filter((playlist) => !playlist.owner) }
 }
 
 export async function getLiked() {

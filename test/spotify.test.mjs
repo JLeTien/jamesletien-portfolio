@@ -99,6 +99,15 @@ test('liked songs: one page, the last 50 and how many in all', async () => {
     assert.equal(spotify.hits.filter((path) => path === '/v1/me/tracks').length, 1)
 })
 
+test('playlists: only the public ones I made', async () => {
+    const { data } = await s.refresh('playlists')
+    assert.deepEqual(data.playlists.map((playlist) => playlist.name), ['Mine'])
+    assert.equal(data.playlists[0].tracks[0].name, 'Song p')
+    // a copy saved before, with someone else's in it, shows only mine
+    db.str.set('listening:spotify:playlists', { v: JSON.stringify({ at: Date.now(), data: { profile: null, playlists: [{ name: 'Mine', owner: null }, { name: 'Theirs', owner: 'someone' }] } }), until: 0 })
+    assert.deepEqual((await s.getPlaylists()).playlists.map((playlist) => playlist.name), ['Mine'])
+})
+
 // last, as the wait Spotify asks for is kept in memory too
 test('Spotify asks to wait: nothing asked until then, stand-ins from the plays kept, artists with photos', async () => {
     await s.getRecentlyPlayed()
