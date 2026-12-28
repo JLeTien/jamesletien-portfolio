@@ -561,5 +561,38 @@
         "body": "A Next.js app and a Socket.io server on Render keep every phone in step. The server rolls the dice and keeps them to itself, sending each player only their own until the cups are lifted, so nobody can peek at anyone else’s dice from their phone."
       }
     ]
+  },
+  {
+    "slug": "decipher",
+    "title": "Decipher",
+    "summary": "A word game for two teams of spies on everyone’s phones: one-word clues, 25 words, and one card you must never touch.",
+    "role": "Personal project",
+    "timeline": "Dec 2026",
+    "stack": [
+      "Claude Code",
+      "Next.js",
+      "Socket.io"
+    ],
+    "cover": "/project-decipher-cover-2x.jpg",
+    "links": [],
+    "kind": "design",
+    "sections": [
+      {
+        "heading": "How it plays",
+        "body": "Two teams, Orange and Teal, share a board of 25 words. Each team has one spymaster, who can see which words belong to which team, which are duds, and which is the burn card. On their turn, the spymaster sends a single word and a number, like “ocean 3”, to steer their agents towards that many of their own words. The agents keep guessing while they’re right. A dud or the other team’s word ends the turn, and the burn card loses the game outright."
+      },
+      {
+        "heading": "Teams, roles and spectators",
+        "body": "Everyone joins a room with a four-letter code, by link or QR code, and picks a team and a role: spymaster, agent, or spectator. Spectators can drop in mid-game and join a team when they’re ready. The host can move anyone to any seat at any time, shuffle the teams, set a turn timer, choose how many burn cards there are, and decide whether spectators get to see the key."
+      },
+      {
+        "heading": "A clue on every phone",
+        "body": "When a spymaster sends a clue, it fills every phone’s screen for a moment, so nobody at the table misses it, then stays at the top of the screen with the guesses left. Agents tap a card to point at it, and their initials show up on everyone’s screen, so teammates can see what the others are thinking before anyone taps again to turn the card over."
+      },
+      {
+        "heading": "Under the hood",
+        "body": "Like Liar’s Dice, it is a Next.js app with a Socket.io server that keeps every phone in step. The key never leaves the server except to the spymasters’ phones, so agents can’t find it in their browser. The words come from an original list of 519 everyday nouns, many with two meanings, like pitch, seal and trunk, which is what lets one clue reach across several cards."
+      }
+    ]
   }
 ]
