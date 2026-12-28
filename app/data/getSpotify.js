@@ -105,6 +105,15 @@ const larger = (url) => url
     ?.replace('/image/ab67706c0000da84', '/image/ab67706c0000bebb')
     .replace('/image/ab67616d00001e02', '/image/ab67616d0000b273')
 
+// `work` on each of `items`, at most `at` at a time; the results in the same order.
+const inTurn = async (items, at, work) => {
+    const done = []
+    let next = 0
+    const worker = async () => { while (next < items.length) { const i = next++; done[i] = await work(items[i]) } }
+    await Promise.all(Array.from({ length: Math.min(at, items.length) }, worker))
+    return done
+}
+
 // A playlist to show: public, and made by me.
 const mine = (playlist, me) => Boolean(playlist?.public && me?.id && playlist.owner?.id === me.id)
 
@@ -181,7 +190,8 @@ const reads = {
         empty: { playlists: [], profile: null },
         read: async () => {
             const [me, list] = await Promise.all([spotify('/me'), spotify('/me/playlists?limit=50')])
-            const playlists = await Promise.all((list?.items ?? []).filter((playlist) => mine(playlist, me)).map(async (playlist) => {
+            // their songs a few playlists at a time, not all at once, which Spotify can take for too many requests
+            const playlists = await inTurn((list?.items ?? []).filter((playlist) => mine(playlist, me)), 3, async (playlist) => {
                 const items = []
                 for (let offset = 0; offset < Math.min(playlist.items?.total ?? 0, perPlaylist); offset += 50) {
                     const page = await spotify(`/playlists/${playlist.id}/items?limit=50&offset=${offset}`)
@@ -199,7 +209,7 @@ const reads = {
                     owner: playlist.owner?.id === me?.id ? null : playlist.owner?.display_name ?? null,  // null when it's mine
                     tracks: items.filter((entry) => entry.item && !entry.is_local).map((entry, i) => ({ ...shape(entry.item), id: `${entry.item.id}-${i}` })),
                 }
-            }))
+            })
             return { playlists, profile: me?.external_urls?.spotify ?? null }
         },
     },
