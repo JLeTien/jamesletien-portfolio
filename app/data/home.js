@@ -42,8 +42,9 @@ const onTheGo = books.filter((book) => !book.tbr && !book.read)
 // `column` is which of the three desktop columns the tile hangs in (0 left, 1 middle, 2 right), and `stack` where it
 // comes down that column (lower first; by default its place in this list, so 10 puts it below the rest).
 // `width` shrinks a tile to a fraction of its column (default 1); it's centred unless `align` is 'left' or 'right'.
-// `nudge` moves it sideways from there, a fraction of its column's width (-0.05 a little left, 0.05 a little right);
-// desktop only, as phones have their own `shift`.
+// `nudge` moves it sideways from there, a fraction of its column's width (-0.05 a little left, 0.05 a little right).
+// `rise` pulls it up into the gap above it, a fraction of that gap (0.5 halves it, 1 closes it, more pulls it up beside the tile above; below 0 pushes it down). Both are desktop only,
+// as phones have their own `shift` and `drop`.
 // On phones the wall is one line down the middle, set by `mobile`: its `width`, then `order` (where it comes),
 // `shift` (nudged off centre, a fraction of the screen: -0.08 a little left, 0.08 a little right), `beside` (shares
 // a row with the next tile) and `drop` (moved down, or up when negative, a fraction of the row's width: in a pair, so

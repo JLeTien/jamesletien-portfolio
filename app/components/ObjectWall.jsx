@@ -7,7 +7,7 @@ import ObjectTile from './ObjectTile'
 // It comes from the feed, so it changes whenever I log a film; with nothing logged there's no tile.
 const filmsTile = ([latest, ...earlier]) => latest && {
     href: '/films', image: latest.poster, spread: earlier.map((film) => film.poster).filter(Boolean).slice(0, 3), ratio: 1.5,
-    width: 0.5, align: 'right', column: 2, object: latest.title,
+    width: 0.5, align: 'right', nudge: 0.08, rise: 1.8, column: 2, object: latest.title,
     detail: <>{latest.year}{latest.rating != null && <>, <Stars rating={latest.rating} className='align-[-0.15em]'/></>}</>,
     section: 'Films', note: 'latest watch', mobile: { width: 0.46, order: 6 },
 }
@@ -45,7 +45,7 @@ const sizesFor = (tiles) => {
 const Columns = ({ objects, layout, sizes, className }) => (
     <div className={`items-start gap-[clamp(10px,1.4vw,22px)] ${className}`}>
         {toColumns(objects, layout.length).map((column, i) => (
-            <div key={i} className='flex min-w-0 flex-col gap-[clamp(56px,6.5vw,112px)]'
+            <div key={i} className='flex min-w-0 flex-col gap-(--wall-gap) [--wall-gap:clamp(56px,6.5vw,112px)]'
             style={{ flex: `${layout[i].grow} 1 0`, marginTop: layout[i].offset }}>
                 {column.map(({ tile, index }) => <ObjectTile key={index} tile={tile} index={index} sizes={sizes[index]}/>)}
             </div>
@@ -73,12 +73,12 @@ const Line = ({ objects, sizes, className }) => (
     <div className={`flex-col gap-16 ${className}`}>
         {toRows(objects).map((row) => row.length === 1
             ? <div key={row[0].index} style={{ transform: row[0].tile.shift ? `translateX(${row[0].tile.shift * 100}%)` : undefined, marginTop: row[0].tile.drop ? `${row[0].tile.drop * 100}%` : undefined }}>
-                <ObjectTile tile={{ ...row[0].tile, align: 'center', nudge: 0 }} index={row[0].index} sizes={sizes[row[0].index]}/>
+                <ObjectTile tile={{ ...row[0].tile, align: 'center', nudge: 0, rise: 0 }} index={row[0].index} sizes={sizes[row[0].index]}/>
             </div>
             : <div key={row[0].index} className='mx-auto flex w-[90%] items-start gap-[clamp(12px,5vw,24px)]'>
                 {row.map(({ tile, index }) => (
                     <div key={index} className='min-w-0' style={{ flex: `${tile.width ?? 1} 1 0`, marginTop: tile.drop ? `${tile.drop * 100}%` : undefined }}>
-                        <ObjectTile tile={{ ...tile, width: 1, align: 'center', nudge: 0 }} index={index} sizes={sizes[index]}/>
+                        <ObjectTile tile={{ ...tile, width: 1, align: 'center', nudge: 0, rise: 0 }} index={index} sizes={sizes[index]}/>
                     </div>
                 ))}
             </div>)}
