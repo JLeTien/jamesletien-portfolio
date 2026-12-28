@@ -38,11 +38,11 @@ const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [],
 const ObjectTile = ({ tile, index, sizes = '(min-width: 900px) 35vw, 92vw' }) => {
     // the first few tiles are on screen as the page opens, so their pictures load straight away
     const loading = index < 3 ? 'eager' : undefined
-    const { href, image, hoverImage, tucked, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', object, detail, section, note } = tile
+    const { href, image, hoverImage, tucked, record, spread = [], shake, pages, ribbons, ratio, width = 1, align = 'center', nudge = 0, object, detail, section, note } = tile
     return (
         <Link href={href} aria-label={`${section}, ${note}`}
         className={`group block animate-tile-in ${{ left: 'mr-auto', right: 'ml-auto' }[align] ?? 'mx-auto'} ${pages ? 'relative z-10' : ''} key-name`}
-        style={{ width: `${width * 100}%`, animationDelay: `${index * 55}ms` }}>
+        style={{ width: `${width * 100}%`, animationDelay: `${index * 55}ms`, ...(nudge && { position: 'relative', left: `${nudge * 100}%` }) }}>
             <span className='block transition-transform duration-[225ms] ease-out group-hover:-translate-y-[3px] group-hover:scale-[1.025]'>
                 {image && pages
                     ? <OpeningBook cover={image} pages={pages} ribbons={ribbons} ratio={ratio} sizes={sizes}/>

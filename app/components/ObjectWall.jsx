@@ -13,10 +13,12 @@ const filmsTile = ([latest, ...earlier]) => latest && {
 }
 
 // On desktop each tile sits in the column its `column` sets (0 to 2), so the wall can be arranged by hand;
-// a tile without one is dealt in turn. Tiles keep their original order for the arrival animation.
+// a tile without one is dealt in turn. Down a column, tiles come in `stack` order (by default, their place in the
+// list). Tiles keep their original order for the arrival animation.
 const toColumns = (objects, count) => {
     const columns = Array.from({ length: count }, () => [])
     objects.forEach((tile, index) => columns[count > 1 && tile.column != null ? tile.column % count : index % count].push({ tile, index }))
+    for (const column of columns) column.sort((a, b) => (a.tile.stack ?? a.index) - (b.tile.stack ?? b.index))
     return columns
 }
 
@@ -71,12 +73,12 @@ const Line = ({ objects, sizes, className }) => (
     <div className={`flex-col gap-16 ${className}`}>
         {toRows(objects).map((row) => row.length === 1
             ? <div key={row[0].index} style={{ transform: row[0].tile.shift ? `translateX(${row[0].tile.shift * 100}%)` : undefined, marginTop: row[0].tile.drop ? `${row[0].tile.drop * 100}%` : undefined }}>
-                <ObjectTile tile={{ ...row[0].tile, align: 'center' }} index={row[0].index} sizes={sizes[row[0].index]}/>
+                <ObjectTile tile={{ ...row[0].tile, align: 'center', nudge: 0 }} index={row[0].index} sizes={sizes[row[0].index]}/>
             </div>
             : <div key={row[0].index} className='mx-auto flex w-[90%] items-start gap-[clamp(12px,5vw,24px)]'>
                 {row.map(({ tile, index }) => (
                     <div key={index} className='min-w-0' style={{ flex: `${tile.width ?? 1} 1 0`, marginTop: tile.drop ? `${tile.drop * 100}%` : undefined }}>
-                        <ObjectTile tile={{ ...tile, width: 1, align: 'center' }} index={index} sizes={sizes[index]}/>
+                        <ObjectTile tile={{ ...tile, width: 1, align: 'center', nudge: 0 }} index={index} sizes={sizes[index]}/>
                     </div>
                 ))}
             </div>)}
