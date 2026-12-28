@@ -1,8 +1,10 @@
 import { cacheLife } from 'next/cache'
+import { keepCopy, lastCopy } from './lastCopy'
 
 // Films come straight from the Letterboxd diary feed, so nothing is copied into the site:
 // log a film (with a review, if you like) on Letterboxd and it shows up here within the hour.
 // The feed holds the latest 50 or so diary entries; anything older drops off the page.
+// When the feed can't be read, the page shows the last copy that was (see lastCopy.js).
 const feed = 'https://letterboxd.com/jamesletien/rss/'
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -61,12 +63,15 @@ export async function getFilms() {
         const response = await fetch(feed)
         if (!response.ok) throw new Error(`Letterboxd answered ${response.status}`)
         const films = parse(await response.text())
+        // the diary is never really empty, so an empty feed means Letterboxd sent something else
+        if (films.length === 0) throw new Error('Letterboxd sent a feed with no films in it')
+        await keepCopy('films', films)
         cacheLife('hours')
         return films
     } catch (error) {
-        // try again soon rather than holding an empty page for an hour
+        // show the last good copy, and try again soon rather than holding it for an hour
         console.error('Could not read the Letterboxd feed:', error)
         cacheLife('minutes')
-        return []
+        return lastCopy('films')
     }
 }

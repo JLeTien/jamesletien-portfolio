@@ -1,8 +1,8 @@
 import { createClient } from 'redis'
 
 // The Redis database added to the project from Vercel's Storage tab, found through the REDIS_URL environment variable
-// Vercel adds for it (KV_URL works too). It keeps my Spotify plays (plays.js) and what was last read from Spotify
-// (getSpotify.js). Without one, `keeping` is false and nothing is kept.
+// Vercel adds for it (KV_URL works too). It keeps my Spotify plays (plays.js), what was last read from Spotify
+// (getSpotify.js) and the last films read from Letterboxd (lastCopy.js). Without one, `keeping` is false and nothing is kept.
 const address = process.env.REDIS_URL ?? process.env.KV_URL
 export const keeping = Boolean(address)
 

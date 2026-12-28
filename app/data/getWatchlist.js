@@ -1,6 +1,7 @@
 import { cacheLife } from 'next/cache'
 import { decode } from './getFilms'
 import { findFilm, getFilmDetails } from './getFilmDetails'
+import { keepCopy, lastCopy } from './lastCopy'
 
 // The films on my Letterboxd watchlist, newest added first. Letterboxd has no feed for a watchlist, so this reads the
 // public watchlist page (and any further pages), which lists each film's name, year and link; the poster and details
@@ -25,7 +26,7 @@ const parse = (html) => [...html.matchAll(/<div[^>]*data-component-class="LazyPo
     })
     .filter((film) => film.slug && film.title)
 
-// The watchlist as Letterboxd lists it, or [] when it can't be read.
+// The watchlist as Letterboxd lists it, or the last copy read (see lastCopy.js) when it can't be read.
 async function getEntries() {
     'use cache'
     try {
@@ -37,13 +38,14 @@ async function getEntries() {
             films.push(...parse(html))
             if (!html.includes(`/watchlist/page/${n + 1}/`)) break
         }
+        await keepCopy('watchlist', films)
         cacheLife('hours')
         return films
     } catch (error) {
-        // try again soon rather than holding an empty watchlist for an hour
+        // show the last good copy, and try again soon rather than holding it for an hour
         console.error('Could not read the Letterboxd watchlist:', error)
         cacheLife('minutes')
-        return []
+        return lastCopy('watchlist')
     }
 }
 
