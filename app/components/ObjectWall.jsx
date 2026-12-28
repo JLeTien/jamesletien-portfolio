@@ -7,7 +7,7 @@ import ObjectTile from './ObjectTile'
 // It comes from the feed, so it changes whenever I log a film; with nothing logged there's no tile.
 const filmsTile = ([latest, ...earlier]) => latest && {
     href: '/films', image: latest.poster, spread: earlier.map((film) => film.poster).filter(Boolean).slice(0, 3), ratio: 1.5,
-    width: 0.5, align: 'right', nudge: 0.08, rise: 2.4, column: 2, object: latest.title,
+    width: 0.5, align: 'right', nudge: 0.08, rise: 3, column: 2, object: latest.title,
     detail: <>{latest.year}{latest.rating != null && <>, <Stars rating={latest.rating} className='align-[-0.15em]'/></>}</>,
     section: 'Films', note: 'latest watch', mobile: { width: 0.46, order: 6 },
 }
