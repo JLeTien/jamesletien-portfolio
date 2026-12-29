@@ -1,12 +1,14 @@
 import Image from 'next/image'
+import CoverVideo from './CoverVideo'
 
-// A project's cover: a still image, or a short silent loop when `src` is an .mp4.
+// A project's cover: a still image, or a short silent loop when `src` is an .mp4 (with a still of its first frame
+// beside it, named like the video plus -poster.jpg, shown until the loop loads).
 // Stills are served at quality 90, and `sizes` says how wide the cover shows so the right resolution is fetched.
 // `eager` loads it straight away rather than when it nears the screen, for a cover at the top of the page.
 // `wip` blurs it out under a "Work in progress" label, for a project that isn't ready to show yet.
 const ProjectCover = ({ src, alt = '', width, height, sizes, eager = false, wip = false, className }) => {
     const media = src.endsWith('.mp4')
-        ? <video src={src} aria-label={alt || undefined} autoPlay muted loop playsInline preload='metadata' className={className}/>
+        ? <CoverVideo src={src} poster={src.replace(/\.mp4$/, '-poster.jpg')} eager={eager} aria-label={alt || undefined} className={className}/>
         : <Image src={src} alt={alt} width={width} height={height} sizes={sizes} quality={90} loading={eager ? 'eager' : undefined} className={className}/>
     if (!wip) return media
     return (
