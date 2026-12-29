@@ -608,5 +608,58 @@
         "body": "A Next.js app and a Socket.io server on Render keep every phone in step. The server rolls the dice and keeps them to itself, sending each player only their own until the cups are lifted, so nobody can peek at anyone else’s dice from their phone."
       }
     ]
+  },
+  {
+    "slug": "adherence-montreal",
+    "title": "Adherence Montreal",
+    "summary": "A bouldering clothing brand I’m designing, starting with its graphics before any of the clothes.",
+    "role": "Brand & graphic design",
+    "timeline": "Dec 2026 – present",
+    "stack": [
+      "Figma"
+    ],
+    "links": [],
+    "kind": "design",
+    "draft": true,
+    "sections": [
+      {
+        "heading": "Overview",
+        "body": "Placeholder. What Adherence Montreal is: a clothing brand made for boulderers, and why I’m starting with the graphics."
+      },
+      {
+        "heading": "Why bouldering",
+        "body": "Placeholder. How much I’ve been bouldering lately, and why it’s become my passion."
+      },
+      {
+        "heading": "The name",
+        "body": "Placeholder. Why Adherence, and where Montreal comes in."
+      },
+      {
+        "heading": "Logo ideas",
+        "body": "Placeholder. My first logo designs for the t-shirts, from my Figma file, Adherence Montreal.",
+        "pictures": [
+          {
+            "caption": "Logo idea 1"
+          },
+          {
+            "caption": "Logo idea 2"
+          },
+          {
+            "caption": "Logo idea 3"
+          },
+          {
+            "caption": "Logo idea 4"
+          }
+        ]
+      },
+      {
+        "heading": "What the graphics need",
+        "body": "Placeholder. What I’ll need to design before any of the clothing:\n- A wordmark: the name set in type, for chests, labels and tags\n- A symbol: a mark that still works small and on its own\n- Colours: a small palette that prints well on fabric\n- Type: one or two typefaces, and how they pair\n- Graphics: prints and patterns drawn from bouldering, like holds, chalk, tape and grades\n- Placements: where each graphic sits on a shirt (chest, back or sleeve) and how it’s printed\n- The small pieces: a neck label, a hang tag and stickers\n- Mockups: the graphics on shirts, to judge them at real size"
+      },
+      {
+        "heading": "After the graphics",
+        "body": "Placeholder. The clothing itself: which blanks, fits and fabrics, and who makes them."
+      }
+    ]
   }
 ]
