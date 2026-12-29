@@ -233,6 +233,7 @@ export const projects = {
         { key: 'timeline', label: 'When', placeholder: 'Mar – Jul 2024' },
         { key: 'cover', label: 'Cover', type: 'image', hint: 'A photo, or the path to a video (.mp4) already in /public.', name: (project) => `project-${project.title}` },
         { key: 'wip', label: 'Work in progress (cover blurred, links say “Available soon”)', type: 'checkbox' },
+        { key: 'draft', label: 'TBC (still being written up)', type: 'checkbox' },
         { key: 'stack', label: 'Built with', type: 'strings', itemName: 'tool', hint: 'For design work, the tools you used.' },
         { key: 'links', label: 'Links', type: 'list', itemName: 'Link', newItem: () => ({ label: '', href: '' }), itemTitle: (l) => l.label,
             fields: [{ key: 'label', label: 'Name', keep: true }, { key: 'href', label: 'Link', type: 'url', keep: true, placeholder: 'https://' }] },
@@ -240,6 +241,9 @@ export const projects = {
             fields: [
                 { key: 'heading', label: 'Heading', keep: true },
                 { key: 'body', label: 'Text', type: 'textarea', hidden: (s) => s.diagram, hint: 'Each new line is a new paragraph. Start lines with 1., 2., 3. for a numbered list, or with - for dot points.' },
+                { key: 'pictures', label: 'Pictures', type: 'list', itemName: 'Picture', hidden: (s) => s.diagram, newItem: () => ({ caption: '' }), itemTitle: (p) => p.caption,
+                    hint: 'Shown two across under the text. One without a photo yet shows as a grey square.',
+                    fields: [{ key: 'src', label: 'Photo', type: 'image', name: (p) => `project-picture-${p.caption || 'untitled'}` }, { key: 'caption', label: 'Caption' }] },
                 { key: 'diagram', label: 'Diagram', type: 'custom', render: ({ item }) => item.diagram
                     ? <p className='rounded-xl bg-white px-3.5 py-2.5 text-[13px] leading-[1.45] text-muted'>This section is a diagram. It stays as it is; change it on a computer.</p>
                     : null },

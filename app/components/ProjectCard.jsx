@@ -4,7 +4,7 @@ import ProjectCover from './ProjectCover'
 
 // Surface-level view of a project — the whole card links through to its own page.
 const ProjectCard = ({ project, index }) => {
-    const { slug, title, summary, timeline, stack, cover, wip } = project
+    const { slug, title, summary, timeline, stack, cover, wip, draft } = project
     return (
         <Link href={`/projects/${slug}`}
         className='group block animate-tile-in key-name'
@@ -20,7 +20,11 @@ const ProjectCard = ({ project, index }) => {
 
             <span className='block pt-3.5 text-[13px] leading-[1.4]'>
                 <span className='flex items-baseline justify-between gap-4'>
-                    <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover:decoration-blue-600' data-key>{title}</span>
+                    <span>
+                        <span className='underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover:decoration-blue-600' data-key>{title}</span>
+                        {/* still being written up, like a journal draft */}
+                        {draft && <span className='ml-2 inline-block rounded-full bg-step px-2 py-0.5 align-middle text-[11px] leading-none text-muted'>TBC</span>}
+                    </span>
                     <span className='shrink-0 text-muted'>{timeline}</span>
                 </span>
                 <span className='mt-1 block max-w-[38ch] text-muted'>{summary}</span>

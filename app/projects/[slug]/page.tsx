@@ -1,4 +1,5 @@
 import { Suspense, ViewTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHead from "../../components/PageHead";
@@ -16,6 +17,24 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   return project ? { title: project.title, description: project.summary } : {};
+}
+
+// A section's pictures, two across, each with a caption under it. One without a picture yet (no `src`) shows as a
+// grey square, so a write-up can lay out what's to come.
+type Picture = { src?: string; caption?: string };
+function Pictures({ pictures }: { pictures: Picture[] }) {
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-[clamp(10px,1.4vw,22px)]">
+      {pictures.map(({ src, caption }, i) => (
+        <figure key={src ?? i} className="m-0">
+          {src
+            ? <Image src={src} alt={caption ?? ""} width={1200} height={1200} sizes="(min-width: 900px) 37vw, 50vw" quality={90} className="aspect-square h-auto w-full rounded-sm bg-step object-contain" />
+            : <span role="img" aria-label={caption ? `Placeholder for ${caption}` : "Placeholder picture"} className="block aspect-square w-full rounded-sm bg-step" />}
+          {caption && <figcaption className="mt-2 text-[13px] leading-[1.4] text-muted">{caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  );
 }
 
 // A section's text: each line is a paragraph; lines that start "1.", "2." and so on make a numbered list,
@@ -89,6 +108,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
 
   const { title, summary, role, timeline, stack, cover, links, sections, kind } = projects[index];
   const wip = "wip" in projects[index] && Boolean(projects[index].wip); // not ready yet: blur the cover, hold the links back
+  const draft = "draft" in projects[index] && Boolean(projects[index].draft); // still being written: tagged TBC
   const next = projects[(index + 1) % projects.length];
 
   const facts = [
@@ -101,7 +121,7 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
     <>
       <PageHead title={title}>
         {backLink}
-        <PageIntro description={summary} />
+        <PageIntro description={summary} status={draft ? "TBC" : ""} />
       </PageHead>
 
       <article className="grid gap-x-[clamp(24px,3vw,48px)] gap-y-10 px-[clamp(16px,5.5vw,88px)] pb-24 min-[900px]:grid-cols-[200px_1fr]">
@@ -144,14 +164,17 @@ async function Project({ params }: Pick<PageProps<"/projects/[slug]">, "params">
           </ViewTransition>
 
           <div className="mt-14 grid gap-10 text-[15px] leading-[1.6]">
-            {/* text stays at a comfortable reading width; a diagram uses the full column */}
+            {/* text stays at a comfortable reading width; a diagram or pictures use the full column */}
             {sections.map((section) => {
               const diagram = "diagram" in section ? section.diagram : null;
+              const pictures = "pictures" in section ? (section.pictures as Picture[]) : null;
               return (
-                <section key={section.heading} className={diagram ? "my-4" : "max-w-[38rem]"}>
+                <section key={section.heading} className={diagram ? "my-4" : pictures ? "" : "max-w-[38rem]"}>
                   <h2 className="mb-2 text-[13px] font-medium text-muted">{section.heading}</h2>
                   {/* a diagram with `rows` reads top to bottom, one with `columns` left to right */}
-                  {diagram ? ("rows" in diagram ? <StackDiagram {...diagram} /> : <FlowDiagram {...diagram} />) : <Body text={"body" in section ? section.body ?? "" : ""} />}
+                  {diagram ? ("rows" in diagram ? <StackDiagram {...diagram} /> : <FlowDiagram {...diagram} />) : <div className="max-w-[38rem]"><Body text={"body" in section ? section.body ?? "" : ""} /></div>}
+                  {/* pictures, if any, follow the text and use the full column */}
+                  {pictures && pictures.length > 0 && <Pictures pictures={pictures} />}
                 </section>
               );
             })}
