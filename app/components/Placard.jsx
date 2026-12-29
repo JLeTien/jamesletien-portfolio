@@ -3,7 +3,7 @@ import { profile } from '@/app/data/home'
 const Placard = () => {
     return (
         <a href={profile.resume} target='_blank' rel='noopener noreferrer' className='group grid gap-0.5 text-[13px] leading-[1.45]'>
-            <span className='text-[15px] font-medium tracking-[-0.01em]'>{profile.name}</span>
+            {/* my name is the page's title just above, so the placard starts at my role */}
             <span>{profile.role}, <span className='block'>{profile.location}</span></span>
             <span className='text-muted'>{profile.current}</span>
             <span className='mt-[18px] justify-self-start underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover:decoration-blue-600'>
