@@ -9,14 +9,15 @@ const ribbon = 'opacity-0 transition-opacity duration-150 delay-[700ms] group-ho
 
 // A book that opens on hover: the cover swings round its spine to show the left page on its back,
 // the right page waits underneath, and the spread slides to sit centred over the closed book, each page the cover's size.
-// The cover is stretched to the pages' height, and reaches a little past the spine, so no page edge peeks out from under it.
+// The cover is stretched to the pages' height, and reaches a little past the spine, so no page edge peeks out from under it
+// (its width and height give that stretched shape, 4% wider than the picture).
 const OpeningBook = ({ cover, pages: [left, right], ribbons: [under, over] = [], ratio, sizes }) => (
     <span className={`relative block origin-bottom-left [perspective:1600px] group-hover:[transform:translateX(50%)] ${turn}`}>
         <Image src={right} alt='' width={600} height={1207} sizes='(min-width: 900px) 25vw, 50vw'
         className={`absolute top-0 left-0 h-auto w-full ${inside}`}/>
 
         <span className={`relative block origin-left [transform-style:preserve-3d] group-hover:[transform:rotateY(-180deg)] ${turn}`}>
-            <Image src={cover} alt='' width={1200} height={Math.round(1200 * ratio)} sizes={sizes} className='-ml-[4%] w-[104%] max-w-none object-fill [backface-visibility:hidden]' style={{ aspectRatio: 1.04 / ratio }}/>
+            <Image src={cover} alt='' width={1248} height={Math.round(1200 * ratio)} sizes={sizes} className='-ml-[4%] w-[104%] max-w-none object-fill [backface-visibility:hidden]' style={{ aspectRatio: 1.04 / ratio }}/>
             <Image src={left} alt='' width={600} height={1207} sizes='(min-width: 900px) 25vw, 50vw'
             className={`absolute top-0 left-0 h-auto w-full [backface-visibility:hidden] [transform:rotateY(180deg)] ${inside}`}/>
         </span>
